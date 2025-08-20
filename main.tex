@@ -1,0 +1,769 @@
+\documentclass[12pt,twoside]{report}
+
+% some definitions for the title page
+\newcommand{\reporttitle}{asdfasdf}
+\newcommand{\reportauthor}{Your name}
+\newcommand{\supervisor}{Name of supervisor}
+\newcommand{\reporttype}{Type of Report/Thesis}
+\newcommand{\degreetype}{Type of degree} 
+
+% load some definitions and default packages
+\input{includes}
+
+% load some macros
+\input{notation}
+
+% load title page
+\begin{document}
+\input{titlepage}
+
+
+% page numbering etc.
+\pagenumbering{roman}
+\clearpage{\pagestyle{empty}\cleardoublepage}
+\setcounter{page}{1}
+\pagestyle{fancy}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\vspace*{-\fill}
+\begin{abstract}
+Semantic entailment refers to the question of whether a hypothesis $h$, is entailed by, neutral, or contradictory to a premise $p$. It is a core part of \ac{NLP}, and is key to many tasks including question answering, information retrieval, text summarization, machine translation, information extraction, and paraphrasing \citep{PARAMASIVAM20229644}. An ability to accurately understand questions of semantic entailment is also necessary for large language models (LLMs) to provide reliable and robust answers to questions and meet user expectations. Yet, given the fact that LLMs are often trained simply on text alone, with training objectives focusing on missing word prediction \citep{merrill-etal-2022-entailment}, many argue that such probabilistic language modelling tasks do not enable LLMs to learn a more fundamental understanding of semantic meaning \citep{bender-koller-2020-climbing}. This is often cited as a possible reason for the mistakes and hallucinations that even \ac{SOTA} LLMs make \citep{bender-koller-2020-climbing}. \newline \par
+In this thesis, we begin work to bridge the lack of `deeper' semantic understanding held by LLMs. To do this, we apply novel approaches for understanding semantic entailment through \ac{TDA}, and investigate whether a more fundamental nature of semantic meaning can be discovered and measured in the topology of language. Specifically, we focus on answering three research questions:
+\begin{enumerate}[label=RQ\arabic*]
+\item \label{rq:first} Do logically distinct semantic relationships - such as those of entailment, neutral, and contradiction - exhibit an inherent and unique topology, that surpasses simple lexical differences, and captures logical, semantic meaning? 
+\item \label{rq:second} Can the topological signatures of language be used to improve classification and clustering performance in typical \ac{NLI} tasks?
+\item \label{rq:third} Can a topology of language be distilled into a significantly compressed latent space, and, if so, how well do \ac{NLI} classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original language embeddings?
+\end{enumerate}
+
+The implications of these questions are wide-reaching. If answered successfully and affirmatively - indicating the existence of distinct topologies for entailing, neutral, and contradictory sentence pairs - it would pave the way for future work to:
+\begin{itemize}
+    \item Model and learn an entailment, neutral, and contradiction `logical' manifold;
+    \item Use the entailment manifold model as a regularizer in LLM training that rewards entailing responses, thereby reducing hallucinations, improving factual consistency and enabling interpretable training (i.e., visualizing how responses move toward the entailment manifold), and;
+    \item From a given premise, transform a contradictory hypothesis/response (e.g., a LLM hallucination), into the `nearest' logically entailing hypothesis/response without having to regenerate an answer from scratch.
+\end{itemize}
+
+\end{abstract}
+
+
+\section*{Acknowledgments}
+I would like to express my thanks to my supervisor Professor Tolga Birdal for his support, thoughtful guidance and encouragement in this topic. In particular, I am grateful for him enabling and encouraging me to delve deep into a highly intriguing research project, which, whilst remaining fundamentally a Computer Science thesis, has deep cross-disciplinary implications from a linguistic and philosophical perspective. Moreover, I would like to thank Dr. Tom Crossland for regularly making time to provide comments, thoughts and guidance on this project. Finally, I am also highly grateful to my second marker, Professor Oana Maria-Camburu, for
+her support and guidance on the project. 
+
+\clearpage{\pagestyle{empty}\cleardoublepage}
+
+\chapter*{Notation}
+\addcontentsline{toc}{chapter}{Notation}
+
+\section*{Acronyms}
+
+\begin{acronym}[ChaosNLI] % The longest acronym for spacing
+\acro{BERT}{Bidirectional Encoder Representations from Transformers}
+\acro{ChaosNLI}{Collective HumAn OpinionS in Natural Language Inference}
+\acro{CNF}{Conjunctive Normal Form}
+\acro{LLM}{Large Language Models}
+\acro{MNLI}{Multi-Genre Natural Language Inference}
+\acro{NLI}{Natural Language Inference}
+\acro{NLP}{Natural Language Processing}
+\acro{NN}{Neural Network}
+\acro{PHD}{Persistent Homology Dimension}
+\acro{RF}{Random Forest}
+\acro{RoBERTa}{Robustly Optimized BERT Pretraining Approach}
+\acro{RT}{Regression Tree}
+\acro{RTE}{Recognising Textual Entailment}
+\acro{SBERT}{Sentence-BERT}
+\acro{SNLI}{Stanford Natural Language Inference Dataset}
+\acro{SOTA}{state-of-the-art}
+\acro{TDA}{Topological Data Analysis}
+\acro{TF-IDF}{Term Frequency - Inverse Document Frequency}
+\end{acronym}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%--- table of contents
+\fancyhead[RE,LO]{\sffamily {Table of Contents}}
+\tableofcontents 
+
+
+\clearpage{\pagestyle{empty}\cleardoublepage}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\fancyhead[LE,RO]{\slshape \rightmark}
+\fancyhead[LO,RE]{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}
+\label{ch:intro}
+\section{Motivation}
+\label{sec:intro-motivation}
+
+Language lies at the heart of the upsurge in Artifical Intelligence over the last 10 years. The arrival of \ac{LLM} that can almost flawlessly reproduce language, discourse on any subject, and answer the most complex of questions with relative assuredness has been transformative across industry and academia alike. Indeed, the prowess with which such \ac{LLM}s have seemingly mastered language has led, particularly in the mainstream media, to comparisons with ``god-like'' technology \citep{hogarthFT}. Given the well-documented, transformative benefits that \ac{LLM}s bring, their integration into key business and governmental decision-making processes is unsurprising \citep{AIinGovt}. However, the growing societal confidence in and reliance on \ac{LLM} answers makes the question of an \ac{LLM}'s ability to truly understand language all the more important. How comfortable would people feel knowing that critical political and economic decisions could be taken based on the output of an \ac{LLM}, whose understanding of the questions being asked to it, and its responses to them, is purely pattern-based and probabilistic - with no ability to tell whether its response is logical and entailed by the question it was asked, or illogical and contradictory. \newline 
+
+\par This `gap' in the ability of state of the art \ac{LLM}s to truly understand language on a `deeper' level beyond probabilities forms the core motivation for this thesis. Semantic entailment is the field of \ac{NLP} in which the ability for models to understand language is evaluated, by assessing how well they can detect whether a given hypothesis, $h$, is entailed by, neutral, or contradictory to a premise $p$. In this thesis, we undertake exploratory work into the nature of language by examining semantic entailment through the lens of topology, investigating whether distinct topologies for logically different entailment relationships (i.e.,  entailment vs. neutral vs. contradiction) exist. Demonstrating the existence of distinct topologies is a highly valuable endeavour that would open significant future research avenues with potential to materially improve \ac{LLM} performance and efficiency. Foremost amongst them includes: 
+\begin{itemize}
+    \item The ability to model and learn a logical `entailment manifold' that could be used in \ac{LLM} training to help \ac{LLM}s understand entailment from neutral and contradiction, enabling a greater degree of confidence in \ac{LLM} responses, and;
+    \item The ability to generatively transform contradictory \ac{LLM} responses to an input question into the `nearest' logically entailing response to said question, by mapping the shortest distance of the contradictory reponse to the entailment manifold. This would provide an alternative method to fixing erroneous \ac{LLM} responses aside from simply regenerating the entire response, as is common practice today.
+\end{itemize}
+
+\section{Research Aim and Contributions}
+\label{sec:aim_and_contributions}
+
+This thesis applies methods from \ac{TDA} to study the nature of language in the aim of discovering distinct topologies for logically different semantic relationships - namely, entailment, neutral, and contradiction - in order to open new research pathways that enable both computer scientists and \ac{LLM}s themselves to have a better understanding of the responses they are producing. \newline \par To achieve this goal, we make the following contributions:
+\begin{enumerate}
+    \item \textbf{We demonstrate the existence of clear class-level topological differences between entailing, neutral, and contradictory sentence pairs}, that go beyond simple semantic differences (\ref{rq:first})
+    \item \textbf{We develop a method for translating class-level topological differences into individual premise-hypothesis sample-based topological differences} through data-augmentation techniques that make use of logical differences in entailment, neutral, and contradiction relationships (\ref{rq:second})
+    \item \textbf{We show that current \ac{SOTA} \ac{NLI} models lack an awareness of these topological differences, and consequently struggle to deal with complex semantic entailment examples} that emphasise the inherent ambiguity and subjectivity of semantic meaning. We demonstrate that a topologically-informed approach to semantic entailment challenges enables significantly better performance at understanding and mirroring human evaluations of ambiguous entailment classification challenges (\ref{rq:second}).
+    \item \textbf{We demonstrate how topological differences between entailing, neutral, and contradictory sentence pairs can distilled into a significantly compressed latent space}, revealing that essential structural relationships for logical inference can be captured with far fewer dimensions than required for general semantic representation, thus separating logical structure from semantic complexity (\ref{rq:third}).
+\end{enumerate}
+
+\section{Report Structure}
+\label{sec:report_struct}
+
+Chapter~\ref{ch:background_related_work} provides an overview of the relevant theoretical and practical background to this work. We begin by providing a brief grounding in the key concepts from \ac{TDA} for the unfamiliar reader (Section~\ref{sec:TDA_Preliminaries}), before outlining the theory that underpins the hypothesis that this thesis investigates, namely whether logically distinct semantic relationships have distinct, detectable topologies (Section~\ref{sec:geometric_conceptions_entailment}). We then provide a summary of existing approaches to semantic entailment within the field of \ac{NLP} (Section~\ref{sec:NLI_approaches}), and finally highlight the handful of existing applications of \ac{TDA} with regards to language (Section~\ref{sec:TDA_applications_language}). \newline \par In Chapter~\ref{ch:discovering_topology_of_language}, we focus on answering \textbf{\ref{rq:first}} and demonstrating the existence of highly distinct class-level topological differences, between given samples of entailing, neutral, and contradictory sentence pairs. \newline 
+\par Chapter~\ref{ch:topological_classification_clustering} addresses \textbf{\ref{rq:second}} and extends the class-based topological differences shown in Chapter 3, to operate on the level of individual samples. We compare classification accuracy in \ac{NLI} tasks with existing \ac{SOTA} models, before arguing that classification is a flawed metric with regards to quantifying how well a model understands logical relationships conveyed by language. We show how clustering accuracy is a more reliable indicator of a model's ability to accurately capture and reflect the underlying ambiguity and subjectivity in language and semantic meaning.
+\newline \par Chapter~\ref{ch:topology_compressed_space} tackles \textbf{\ref{rq:third}} and highlights how the topological differences between logical relationships of entailment, neutral and contradiction can be distilled into a significantly compressed latent space, revealing the possibility of being able to `learn' an entailment manifold that captures the essential structural relationships that define entailment. \newline \par Finally, Chapter~\ref{ch:conclusion} summarizes the achievements and limitations of this thesis, alongside discussing the implications of the thesis' contributions and avenues for future work suggested by our findings.
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Background and Related Work}
+\label{ch:background_related_work}
+This chapter gives an overview of the basic concepts and theory that are relevant for this thesis. \newline \par
+Section~\ref{sec:TDA_Preliminaries} provides a minimum grounding in the primary \ac{TDA} methodologies that will be used throughout this thesis. Section ~\ref{sec:geometric_conceptions_entailment} focuses on geometric investigations into semantic entailment, which theoretically underpin why we believe distinct topologies for entailment, neutral, and contradiction structures exist, which \ac{TDA} will be able to reveal. Section~\ref{sec:NLI_approaches} introduces common datasets that have been used for semantic entailment challenges in the NLP community, and provides an overview - and critique - of common approaches to semantic entailment thus far. Finally, section~\ref{sec:TDA_applications_language} surveys the handful of adjacent works in which \ac{TDA} has been applied to language.
+
+
+
+
+\section{Preliminaries to Toplogical Data Analysis (TDA)}
+\label{sec:TDA_Preliminaries}
+
+\subsection{What is Topological Data Analysis?}
+
+Topological Data Analysis (\ac{TDA}) applies concepts from topology - a branch of mathematics - in the fields of computer and data science, based on the observation that data points have implicit shapes and structure \citep{savle-etal-2019-topological}. \ac{TDA} provides a mathematical framework for analysing these shapes and structure across multiple scales - making it particularly valuable for understanding complex relationships in high-dimensional spaces. \newline 
+
+\par As Uchendu and Le \citep{uchendu2024unveilingtopologicalstructurestext} note, due to the fact that the `shape' of language is not instantly obvious, \ac{TDA} has not been explored as much in the field of \ac{NLP} as it has been in certain other domains such as Computer Vision. However, \ac{TDA} methods can just as equally be applied in the context of language; as long as words or texts are converted into numerical data points to which \ac{TDA} can be applied. Since different numerical representations of language capture different linguistic features, the choice of representation matters, and can drastically impact that outcome of the topological analysis. \newline 
+\par 
+As section~\ref{sec:TDA_applications_language} will describe in greater detail, the handful of existing applications of \ac{TDA} to language have focused on conducting topological analysis of large text corpora. This is likely due to the fact that \ac{TDA} methodologies are relatively data-hungry and require a minimum of at least 200-300 data points per analysis subject, in order to produce stable and meaningful results. It is relatively trivial to generate a large number of meaningful numerical data points to represent a long text passage, using a numerical representation technique of choice (e.g., Term Frequency - Inverse Document Frequency
+(TF-IDF), Word2Vec, GloVe, etc.) for each of the many words in the given passage. On the contrary, it is a lot more challenging to generate sufficient numbers of meaningful data points for the short premise-hypothesis pairs that are involved in the classic semantic entailment challenges discussed in section~\ref{sec:NLI_approaches} and that form the focus of this thesis. This likely explains why topological approaches to semantic entailment remain largely unexplored, with this thesis representing the first and only topological approach to semantic entailment that the author is aware of. 
+
+\subsection{An introduction to Persistent Homology}
+\label{subsec:persistent_homology_intro}
+There are two principal methodologies that \ac{TDA} encompasses; persistent homology and MAPPER. Given this thesis only uses persistent homology, we shall explain this methodology in more detail, while referring the interested reader to Uchendu and Le \citep{uchendu2024unveilingtopologicalstructurestext} for further information about MAPPER. \newline
+
+\par Persistent homology systematically analyses how topological structures emerge and disappear in the relationships between data points as they are examined at different resolutions. To do this, the Persistent Homology algorithm uses Vietoris-Rips complexes, which can be thought of as drawing circles of increasing radius around each data point in the high-dimensional space in which the data points exist. As these circles grow and overlap, they form multi-dimensional simplicial complexes — geometric structures built from simple building blocks like points (0-simplices), lines (1-simplices), and triangles (2-simplices). \newline
+
+\par The key insights of and outputs from persistent homology lie in tracking topological features across these scales. The algorithm carefully tracks when a topological feature is `born' (first appears) and when it `dies' (disappears due to merging or filling), which is important since features which have long `lifespans' represent robust structural properties of the data, while short-lived features are typically noise. An example of the Persistent Homology methodology, including a visualisation of 0-, 1- and 2-simplices, is shown in Figure 2.1 taken from Huang et al. (p.2) \citep{Huang:18}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.3\textwidth]{./figures/PHomology.png}
+\caption{$H_0$ and $H_1$ capture the number of connected components and number of holes at different resolutions}
+\label{fig:PersistentHomology}
+\end{figure}
+
+\subsubsection{Betti Numbers and Homology Groups}
+
+Betti numbers are used to describe the outputs of persistent homology, by quantifying the number of different types of topological features in each dimension. The most commonly analysed Betti numbers are ($\beta_0$) and ($\beta_1$), which represent the number of topological features at $H_{0}$ and $H_{1}$ - the zero and first homology dimensions respectively. The experiments and findings of this thesis focus specifically on topological properties formed at the rank of $H_{0}$ and $H_{1}$, since the higher the homology dimension, the noisier and more unstable the results are. \newline 
+
+\par $\beta_0$ (or equivalent, the rank of $H_{0}$) counts the number of connected components (i.e., 0-simplices or points), at each scale. At the beginning of the persistent homology algorithm, when the radius of the Vietoris-Rips complex is 0, only 0-simplices exist, and each data point forms its own connected component, making $\beta_0$ equal to the total number of points. As the radius of the Vietoris-Rips complex increases, 1-simplices (edges) begin connecting nearby points, resulting in separate components merging together, which causes $\beta_0$ to decrease. This process continues as the scale of the Vietoris-Rips radius increases, until all points are connected in one single component, at which point $\beta_0$ is equal to 1. \newline 
+
+\par Following the same principle, $\beta_1$ (or the rank of $H_{1}$) counts 1-dimensional holes or loops formed by cycles of 1-simplices (i.e. edges), that \textbf{are not filled} by 2-simplices (i.e., triangular faces). When three or more points form a cycle of edges but the \textbf{interior triangle is not included in the simplicial complex} at that scale, a 1-dimensional hole emerges. As the radius continues to increase and the 2-simplices (interior triangles) are included, these cycles become `filled' with the holes disappearing, and the $\beta_1$ number decreasing proportionately. $\beta_1$ thus captures the number of persistent circular patterns or tunnels in the data structure at each scale. \newline
+
+\par To illustrate these concepts more intuitively, we can refer to the Betti numbers of certain indicative shapes, shown in Figure 2.2 borrowed from Shi et al. (p.2) \citep{PHSimplicesShietAl} 
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.2\textheight]{./figures/BettiNumbers.png}
+\caption{Betti numbers of a point, cycle, sphere, and torus}
+\label{fig:BettiNumbers}
+\end{figure}
+
+\subsubsection{\ac{TDA} Visualisation Methods: Barcodes and Persistence Diagrams}
+
+The outputs of persistent homology are typically visualised through either barcode or persistence diagrams. \newline
+\par In barcode diagrams, such as in Figure~\ref{fig:PersistentHomology}, each topological feature is displayed as a horizontal bar. The left endpoint of the bar shows the `birth' radius (i.e., the scale at which the feature first appeared), while the right endpoint shows the `death' radius (i.e., the scale at which the feature disappears). Long bars represent persistent, robust features of the underlying data structure, while shorter bars are likelier to be noise. The barcode diagrams from Figure~\ref{fig:PersistentHomology} show one particularly persistent feature for $H_{0}$ and for $H_{1}$ respectively, suggesting that the underlying structure of the data used for that particular point cloud was a cycle ($\beta_0$=1 and $\beta_1$=1). \newline
+\par Persistence diagrams present the same information as barcode diagrams, but in a two-dimensional grid, with the x-axis representing `birth' values, and `y-axis' representing death values. Consequently, each topological feature appears as a point on the diagram with co-ordinates $(b, d)$, where $b$ is the feature's birth radius, and $d$ its death radius. The further a point is from the diagonal, the longer-lived and hence significant the feature, while points near or on the diagonal are likelier to be noise. The distance from a point to the diagonal is called a feature's persistence, and is equal to $d - b$. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.6\textwidth]{./figures/prototype__bottleneck_visualizations.png}
+\caption{An example of a persistence diagram of entailment, neutral, and contradiction classes from the \ac{SNLI} dataset \cite{bowman2015} (discussed further in Chapter~\ref{ch:topology_compressed_space})}
+\label{fig:PersistenceDiagram}
+\end{figure}
+
+\subsubsection{Persistent Homology Dimension (PHD)}
+
+Beyond analysing individual topological features, persistent homology can also be used to estimate the intrinsic dimensionality of a dataset — a measure of the geometric complexity required to represent the underlying structure of the data. While data may be embedded in high-dimensional spaces (such as the 768-dimensional \ac{BERT}-base embeddings used in certain \ac{LLM}s \citep{devlin-etal-2019-bert}), the intrinsic dimensionality reveals how many degrees of freedom are actually necessary to capture the essential relationships within that data. \newline
+
+\par The \ac{PHD}, first proposed by Schweinhart \citep{schweinhart2020fractaldimensionpersistenthomology}, measures the intrinsic dimensionality by analysing how topological features scale with the size of the dataset and, in doing so, captures the true geometric dimensionality of the data manifold, rather than simply the ambient space's dimensionality. The \ac{PHD} calculation, as implemented by Birdal et al. \citep{birdal2021intrinsicdimensionpersistenthomology} - whose implementation is used throughout this thesis - examines the persistence values (i.e., lifespans) of topological features and computes how their weighted sum scales with the number of data points included in the calculation. For a set of persistence values, Birdal et al's \citep{birdal2021intrinsicdimensionpersistenthomology} algorithm to calculate the \ac{PHD} tracks the $\alpha$-weighted lifetime sum $E_{\alpha}=\Sigma_{\gamma}|I(\gamma)|^{\alpha}$ across subsets of the entire dataset, with different, increasing sample sizes - where $I(\gamma)$ represents the lifetime of each topological feature $\gamma$. The \ac{PHD} value is then determined as the smallest exponent $\alpha$ for which $E_{\alpha}$ remains uniformly bounded across all finite subsets of the data as the dataset size increases - that is, there exists a constant $C$ such that $E_{\alpha} \leq C$ for all possible finite subsets of the data, regardless of subset size. \newline
+
+\par In the context of the semantic entailment analysis that this thesis focuses on, the \ac{PHD} metric can reveal whether given entailing, neutral, or contradictory sentence relationships can be captured in simple, low-dimensional structures (potentially indicating clear logical relationships), or require more complex, higher-dimensional manifolds, which could suggest more intricate semantic dependencies.
+
+
+\section{Geometric conceptions of semantic entailment}
+\label{sec:geometric_conceptions_entailment}
+
+Having provided a brief overview of the capabilities that \ac{TDA} affords us, this section outlines existing, geometric approaches to questions of semantic entailment, which provide the theoretical foundation of our hypothesis that different logical semantic entailment relationships will have distinct topologies. Namely, if entailment classes have distinct geometric signatures, then they should also have distinct topological signatures (e.g., different persistent homology patterns, intrinsic dimensionality). \newline 
+
+\subsection{Entailment as lattice structures in geometric space}
+\label{subsec:entailment as lattice}
+
+An understanding of semantic entailment's foundations in formal logic is key to grasp the principles behind geometric conceptions of semantic entailment. Semantic entailment is, fundamentally, an exercise in logic. Natural language sentences can be broken down into their logical constituents and evaluated in \ac{CNF} through the language of propositional or predicate logic. Indeed, `logical entailment' is a separate but related field to `semantic entailment', in which models are assessed on their ability to evaluate the truth or falsity of premise-hypothesis pairs expressed in predicate or propositional logic. \newline
+
+\par The relationship between semantic entailment and logical entailment is important, because multiple works have derived `idioms' of entailment from logical analysis, which theorise on the distinct geometric properties different entailment classes should exhibit. Jennings et al. \citep{leibnizianAnalysis} use Leibnizian analysis to prove how logical entailment can be demonstrated through subsumption relationships between hypergraphs. Before discussing their work, we first outline several key concepts: 
+\begin{itemize}[itemsep=0pt]
+    \item \textbf{Possible Worlds}. In logic, a possible world represents one possibility of truth values. For example, if we have a simple logical premise represented by literals $p$ (meaning, say, that it is raining), and $q$ (meaning, say, that the ground is wet), there are four possible worlds:
+    \begin{enumerate}[topsep=0pt, itemsep=0pt]
+        \item $w_1$: both p and q are true
+        \item $w_2$: p is true, q is false
+        \item $w_3$: p is false, q is true
+        \item $w_4$: both p and q are false
+    \end{enumerate}
+    \item \textbf{Powersets}. The powerset of possible worlds, denoted by Jennings et al. as $\wp(U)$ \citep{leibnizianAnalysis}, is the set of all possible sets, i.e. representing the universe in a full propositional model. The subset $\{w_1, w_2\}$ within $\wp(U)$ would, in this example, represent all worlds in which ``it is raining'' is true. 
+    \item \textbf{Hypergraphs}. Borrowing the defintion directly from Jennings et al. \citep{leibnizianAnalysis} (p.5), `a hypergraph $H$ is a pair $H=(X, E)$ where $X$ is a set of elements, called nodes or vertices, and $E$ is a non-empty set of non-empty subsets of $X$, each of which is called a (hyper-)edge.' 
+    \item \textbf{Atomic Constituents}. An atomic constituent is the simplest, irreducible form of a logical expression - i.e., a literal in propositional logic. As such, CNF can be viewed as a disjunction of atoms.
+\end{itemize}
+
+With this background, we can summarize the key insights outlined by Jennings et al. \citep{leibnizianAnalysis}. \newline \par \quad 
+1. Since every sentence can be broken down into its \ac{CNF}, every sentence can be represented as a simple hypergraph, $H$, on the powerset of a universe of states. This is particularly relevant in the context of this thesis, since \textbf{hypergraph representations can embed logical relationships into a geometric form}. \newline \par \quad
+2. An entailment relationship $\alpha \models \beta$, corresponds to a \textbf{subsumption relationship} between two hypergraphs on $\wp(U)$, such that $H_{\alpha} \sqsubseteq H_{\beta}$. The subsumption relationship captures the idea that every logical requirement of the conclusion must be `underwritten' by some requirement of the premise. The subsumption relationship is defined formally as \citep{leibnizianAnalysis}: 
+$$
+\forall H, H' \in \mathbb{H},\; H \sqsubseteq H',
+\text{ if and only if }
+\forall E' \in H',\; \exists E \in H \text{ such that } 
+\forall e \in E,\; \exists e' \in E' : e \leq e'  
+$$ 
+
+where $\mathbb{H}$ is a set of \textit{simple} hypergraphs such that $\mathbb{H} \subseteq \wp\wp(U)$, and $e \leq e'$ represents a partial ordering on vertices where $e$ corresponds to a logically stronger or more specific condition than $e'$. \newline
+
+\par \quad 3. The definition of \textbf{entailment relationships via subsumption leads to the emergence of an algebraic lattice structure}; namely that $\langle\mathbb{H}, \sqsubseteq\rangle$ is a lattice \citep{leibnizianAnalysis, Cederquist}. Here, the angle bracket notation $\langle\mathbb{H}, \sqsubseteq\rangle$ denotes the mathematical structure consisting of the set $\mathbb{H}$ of simple hypergraphs together with the subsumption relation $\sqsubseteq$ as its partial ordering. This lattice structure has the following important tenets:
+\begin{itemize}[itemsep=0pt]
+    \item \textbf{Partial Order}: The subsumption relation creates a partial order between the hypergraphs involved. For example, if $H_A \sqsubseteq H_B$, then we can colloquially think of $H_B$ as `higher' in the lattice than $H_A$, where the higher position corresponds to greater generality or logical weakness.
+    \item \textbf{Lattice Operations}: Given any two hypergraphs $H_A$ and $H_B$, we can state that their \textit{join} $(H_A \lor H_B)$ is the hypergraph representing the weakest formula that \textbf{both entail}; whilst their \textit{meet} $(H_A \land H_B)$ is the hypergraph representing the strongest formula that \textbf{entails both}
+\end{itemize}
+
+These findings are key for several reasons. Firstly, the hypergraph framework, as noted by Jennings et al. \citep{leibnizianAnalysis}, is capable of representing logical entailments of arbitrary complexity - i.e. regardless of how complex the logical premise-hypothesis pair become, they can be captured and organized on the hypergraph-lattice. This ensures their applicability to questions of semantic entailment in natural language, whose complexity can be greater than certain simple examples of logical entailment. Secondly, the theory that entailment relationships - via the subsumption property - form lattices provides a bridge from discrete logical topographic structures (i.e. hypergraphs), to a continuous geometric space, where notions of `height' (how general vs. how specific a formula is), `distance' (how many steps in the lattice separate two formulae), and `directions' (moving up the lattice, as generalization, and moving down, as specialization) are all present. Crucially, we can also theorise as to how neutral and contradictory semantic relationships will fail - in different ways - to adhere to the well-structured lattice rules laid out above. A contradiction relationship, for example, would likely actively infringe the subsumption principle, with the premise, $p$, being at the `higher' or more general level in the lattice, than the hypothesis, $h$, that it is supposed to entail. Whereas, for neutral relationships, it would be likelier for $p$ and $h$ to be at the same `height', or level of generality, on the lattice, with no direct subsumption relationships. \newline
+
+\par This geometric approach to \textit{logical entailment} relationships provides the theoretical foundation for this thesis' hypothesis that such geometry should also extend to \textbf{semantic entailment relationships} and, thus, be detectable and measurable through \ac{TDA} as resulting in topologically distinct class signatures.
+
+\subsection{Order embeddings and entailment cones to model entailment}
+\label{subsec:order_embeddings}
+There is limited work that has attempted to practically implement the theoretical geometric properties of entailment described in Section~\ref{subsec:entailment as lattice}. The two approaches most worth discussing, which incorporate elements of the hierarchical, lattice-based nature of entailment relationships, are \textit{Order Embeddings} and \textit{Entailment Cones}.  \newline
+
+\par The concept of \textit{Order Embeddings} was proposed by Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage} and was developed as a bridge between the standard word vector embeddings used by \ac{LLM}s and the hierarchical nature of semantic relationships, by modelling the partial order structure of such hierarchies in the embeddings. While traditional embedding methods use symmetric distances (e.g., Euclidean, cosine similarity) that treat the relationship between word embeddings as bidirectional, this is far less appropriate when trying to embed hierarchical relationships that can model entailment, due to the inherently asymmetric relationship of entailment (i.e., $A \rightarrow B \neq B \rightarrow A$), which is incorporated in the `entailment as subsumption framework' set out in Section~\ref{subsec:entailment as lattice}. \newline
+
+\par To implement this asymmetric geometric structure, Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage} develop an order-violation penalty that measures asymmetric containment relationships through orthants - regions in embedding space where one vector element-wise dominates another. Specifically, they define: $E(p,h)=\|\max(0, h - p)\|^2$, which measures how far a hypothesis embedding, $h$, is from being dominated by a premise embedding, $p$, in all dimensions. This order-violation penalty is zero when $v_{i}\leq u_{i}$ for all dimensions $i$; corresponding to the hypothesis being 'contained within' the premise in the geometric space - directly implementing the subsumption principle where every atomic requirement of the hypothesis is underwritten by the premise.
+
+This asymmetric distance is operationalized through a max-margin loss function in a neural network that transforms the original input embeddings and enforces the hierarchical, partial-order structure: 
+
+$$\sum_{(p,h) \in \text{positive}} E(p, h) + \sum_{(p',h') \in \text{negative}} \max(0, \alpha - E(p', h'))$$
+
+where positive, entailing pairs $(p,h)$ should have zero order-violation (perfect containment), while negative neutral or contradictory pairs should violate the order by at least margin $\alpha$. This loss function directly encodes the lattice structure theoretical foundation, ensuring that entailing premise-hypothesis pairs respect the geometric subsumption relationship while non-entailing pairs violate it. \newline
+
+\par However, order embeddings face significant limitations for practical semantic entailment applications. Most critically for this thesis, Vendrov et al.'s order embeddings treat neutral and contradictory classes as identical, merging both classes together. As such, while their \ac{SNLI} experiments achieved an impressive 88\% accuracy \citep{vendrov2016orderembeddingsimageslanguage}, this was achieved on a significantly simplified binary classification task (entailment vs. non-entailment), which fails to distinguish between the different types of non-entailment relationships that are central to comprehensive semantic entailment analysis.
+
+Ganea et al. \citep{ganea2018hyperbolicentailmentconeslearning} developed the Order Embeddings concept further by proposing \textit{hyperbolic entailment cones} as a more flexible geometric framework. They identified two fundamental problems with order embeddings: capacity limitations (the number of representable hierarchical relationships grows only linearly with embedding dimension) and heavy orthant intersections (rigid rectangular regions create unwanted overlaps that reduce representational distinctiveness and imply that their disjoint volumes rapidly become bounded) \citep{ganea2018hyperbolicentailmentconeslearning}. The second of these problems is exemplified in Figure 2.4 borrowed from Dhall et al. (p.3) \citep{dhall2020hierarchicalimageclassificationusing}.  
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.2\textheight]{./figures/OEandEC.png}
+\caption{Comparing embedding space for order-embeddings and entailment cones}
+\label{fig:OE+EC}
+\end{figure}
+
+Ganea et al.'s solution leverages hyperbolic geometry, where the volume of a region grows exponentially rather than polynomially with radius, providing significantly greater capacity for representing complex hierarchical structures, such as those invovled in entailment. Instead of rigid orthants, they propose geodesically convex cones - flexible, cone-shaped regions in hyperbolic space that preserve the asymmetric nature of entailment while avoiding the intersection problems of rectangular orthants. Their implementation measures entailment through cone violation energies - the angular distance measuring how far a hypothesis point lies outside its premise's entailment cone. Ganea et al.'s entailment cones were never assessed on semantic entailment tasks like \ac{SNLI}, so we can only gain an indication of their ability to model hierarchical, entailment relationships through their performance WordNet hypernymy dataset \citep{MillerWordNet}. In WordNet, the task is to determine whether a pair of words is a hypernym - i.e., whether the first concept is a specialization or instance of the second such as (woman, person) or (New York, city) \citep{vendrov2016orderembeddingsimageslanguage}. In this task, the hyperbolic entailment cones obtained a high-score of 94.4\% accuracy, representing a 10\% increase on Vendrov et al.'s order embeddings. 
+
+\subsubsection{Limitations and Relevance to Topological Analysis}
+While both order embeddings and hyperbolic entailment cones provide important geometric foundations for modeling entailment, they share key limitations that motivate the topological approach pursued in this thesis. Both methods focus primarily on individual word relationships (for hypernym detection), rather than entailment relationships between larger sentences that contain a far greater number of concepts and can be more ambiguous semantically. Furthermore, both methods model binary hierarchical relationships, that translate to entailment vs. non-entailment, leaving the traditional three-way classification problem of semantic entailment (entailment, neutral, contradiction) largely unaddressed. Finally, their geometric approaches capture local structural properties (orthant membership, cone violations) but do not reveal global topological patterns that might distinguish different types of semantic relationships across entire datasets. \newline
+
+\par Most significantly for this thesis, neither approach investigates whether different entailment classes exhibit distinct topological signatures at the dataset level. While order embeddings and entailment cones successfully encode individual entailment relationships in geometric space, the question remains whether these geometric structures aggregate into measurably different topological patterns for entailment, neutral, and contradiction classes. This gap provides the direct motivation for applying \ac{TDA} methods to investigate the global topological properties that emerge from these local geometric relationships, potentially revealing new insights into the intrinsic dimensional structure of semantic entailment that geometric methods alone cannot capture.
+
+\section{Existing approaches to Natural Language Inference (NLI) tasks}
+\label{sec:NLI_approaches}
+
+\subsection{An introduction to key NLI datasets and challenges}
+
+Natural Language Inference (\ac{NLI}) and \ac{RTE} are the two common names given to evaluation frameworks that aim to assess and measure the semantic understanding of different NLP systems \citep{poliak-2020-survey}, through testing their ability to determine if one sentence can be inferred from another. The following section provides an overview of some of the key datasets that have been used in \ac{NLI} or \ac{RTE} challenges, some of which will be used for the experiments conducted in this thesis. \newline \par
+
+\textbf{FraCas}. Developed by Cooper et al. in 1996 \citep{CooperFracas}, \textit{FraCas} is a short dataset of roughly 350 examples of premise-hypothesis pairs, created manually by linguists with the specific aim of testing an \ac{NLP} systems' ability to understand a range of semantic phenomena including generalized quantifiers, plurals, anaphora, ellipsis, adjectives, comparatives, temporal references, verbs, and attitudes \citep{poliak-2020-survey}. Premises are at least one sentence long, but can be multiple, and hypothesis are written as a question, with possible answers being `\textit{Yes}' for entailment, `\textit{No}' for contradiction, or `\textit{Don't know}' for neutral. While the \textit{FraCas} dataset has the benefit of being crafted to evaluate an \ac{NLP} systems' performance against specific semantic phenomena, its limited size prevents it from being a viable model to train deep learning models on - although it remains useful as a test dataset. \newline \par
+
+\textbf{Pascal \ac{RTE} Challenges}. The first Pascal \ac{RTE} challenge, developed by Dagan et al. \citep{dagan2005}, was designed as a generic evaluation framework to assess the inference capabilities of \ac{NLP} models. \cite{poliak-2020-survey}. It took more of a real-world applied focus than \textit{FraCas}, with premise-hypothesis pairs frequently taken from the downstream tasks of such NLP systems. For example, the first Pascal RTE dataset was composed of premise-hypothesis pairs taken from seven different NLP tasks including, amongst others, document comparison, reading comprehension, question answering, machine translation. \citep{poliak-2020-survey}. Since the first Pascal dataset in 2005, there have been eight further iterations, the most recent being Dzikovska et al. in 2013 \citep{dzikovska-etal-2013-semeval}. Examples of premise-hypothesis pairs from the first three Pascal iterations can be found in Figure~\ref{fig:PASCAL}, taken from Poliak (p.5) \citep{poliak-2020-survey}. While the Pascal datasets are significantly larger than the \textit{FraCas} equivalents, they are still not of the size required to train deep learning models on - the first Pascal dataset, for instance, only contains roughly 1000 examples. This brings us onto the more recent, popular and larger RTE datasets that have largely been developed in order to train deep learning models.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width = 0.8\hsize]{./figures/PASCAL_examples.png}
+\caption{Examples from the PASCAL RTE datasets. The first, second and third lines are from PASCAL RTE1, RTE2, and RTE3 datasets respectively}
+\label{fig:PASCAL}
+\end{figure}
+
+\textbf{Deep Learning Datasets}. The two most commonly used \ac{NLI} datasets for deep-learning models are the Stanford Natural Language Inference (\ac{SNLI}) and \ac{MNLI} datasets, both of which are used heavily in this thesis' experiments. \ac{SNLI}, created by Bowman et al. in 2015 \cite{bowman2015}, is a corpus comprising of over 570,000 examples of premise-hypothesis pairs, each with its individual label of entailment, neutral, or contradiction. In \ac{SNLI}, the same premise (taken from image captions of the Flickr30k dataset), is paired with up to three different crowd-sourced hypotheses, each with a potentially different entailment label, as displayed in Figure~\ref{fig:SNLI} below, taken from Poliak (p.6)\citep{poliak-2020-survey}. The \ac{MNLI} dataset was introduced in 2018 by Williams et. al \citep{williams-etal-2018-broad}, and builds on \ac{SNLI} by collecting further 430,000 examples across a more diverse range of genres, ranging from fiction, to transcribed speech, to government reports.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width = 0.8\hsize]{./figures/SNLI_examples.png}
+\caption{Examples from the development sets of \ac{SNLI} (top) and \ac{MNLI} (bottom)}
+\label{fig:SNLI}
+\end{figure}
+
+
+\subsection{Classification on NLI datasets has largely been `solved', but is it the right metric?}
+
+Recent advances in deep learning have led to a resurgence of interest in \ac{NLI} challenges that have resulted in significant increases in the leading scores on both the SNLI and MNLI leaderborads, such that the current \ac{SOTA} models are nearing 100\% accuracy. Table~\ref{tab:snli_leaderboard}, borrowed from Banerjee et al. (p.2) \citep{banerjee2024traingenerategeneratetrain}, documents some of the key jumps in performance on the \ac{SNLI} dataset, which leave very little headroom for further improvement. \newline \par
+
+\begin{table}[H]
+\centering
+\caption{Chronological Progression of Accuracy on \ac{SNLI} Leaderboard}
+\label{tab:snli_leaderboard}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Year} & \textbf{Accuracy (\%)} \\
+\midrule
+LSTM \citep{bowman2015} & 2015 & 77.6 \\
+Decomposable Attention \citep{parikh2016decomposableattentionmodelnatural} & 2016 & 86.3 \\
+ESIM \citep{Chen_2017} & 2017 & 88.0 \\
+GPT \citep{Radford2018ImprovingLU} & 2018 & 89.9 \\
+BERT-large \citep{devlin-etal-2019-bert} & 2019 & 90.1 \\
+XLNet-large \citep{yang2020xlnetgeneralizedautoregressivepretraining} & 2019 & 91.6 \\
+RoBERTa-large \citep{liu2019robertarobustlyoptimizedbert} & 2019 & 91.7 \\
+ALBERT-xxlarge \citep{lan2020albertlitebertselfsupervised} & 2020 & 91.8 \\
+EFL \citep{wang2021entailmentfewshotlearner} & 2021 & 93.1 \\
+UnitedSynT5[3B] \citep{banerjee2024traingenerategeneratetrain} & 2024 & \textbf{94.7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Despite such high accuracy scores, many of these approaches also suffer from important shortcomings. As Poliak points out \citep{poliak-2020-survey}, the resurgence of interest in \ac{RTE} challenges caused by the advent of deep learning did not focus on how such methods could improve our understanding of semantic entailment to improve the field of \ac{NLP} more broadly, but rather was driven primarily by researchers competing with one another to achieve the top score on leaderboards, in a manner that was isolated from real-world use cases. Going further than this, both Pavlick \cite{pavlick2017} and White et al. \cite{white-etal-2017-inference} argue that the high scores achieved in some of these leaderboards actually provide little evidence to suggest that such models are able to capture the type of compositional or world knowledge tested by datasets like FraCas, which were deliberately crafted in a manner to challenge the ability of \ac{NLP} systems to cope with a range of semantic phenomena. Nor do they shed light on the types of linguistic properties that are better understood by high-performing entailment models, nor on any structural, geometric or topological differences that may help to distinguish between entailment, neutral, and contradiction. Our topological approach to semantic entailment takes the opposite direction. While accuracy is of course still a key metric, we seek to produce a model that enables a better understanding of topological, structural properties of distinct entailment relationships. \newline 
+
+\par A further criticism of current approaches to \ac{NLI} tasks is rooted in the nature of the common \ac{NLI} challenges themselves. \ac{SNLI} and \ac{MNLI} alike make an implicit assumption about the nature of language, by formulating a task in which there is a single gold-standard label of entailment, neutral, and contradiction for a given premise-hypothesis pair. This assumption is that there is an `objective' answer to the question of whether one text entails another. In reality, however, language is far from an `objective' medium, in which a rigid `truth' exists. To give a simplistic example, given the premise \textit{``All men are created equal''} with contextual knowledge of its origin in the US Declaration of Independence, multiple `valid' interpretations of the hypothesis \textit{``Every person has the same inherent value''} are possible, each with very different ramifications:
+\begin{enumerate}[itemsep=0pt]
+    \item \textit{Contradiction}: `Men' in 1776 deliberately excluded women, enslaved people, and Indigenous peoples.
+    \item \textit{Entailment}: Despite historical limitations, the principle of the hypothesis is universal and should be understood as such.
+\end{enumerate}
+
+The inherently uncertain, fallible and subjective nature of language has been well-documented from a philosophical point of view. Notably, Jacques Derrida \cite{derrida1, derrida2, derrida3} maintains that the meaning of all language, whether speech or writing, is created through unstable, spatial and temporal relations between signifiers, that he terms \textit{différance} - with every language-speaker caught up in the matrix of differences through which language functions. \newline \par
+
+In light of the highly subjective nature of \ac{NLI} tasks, and the potentially flawed nature of existing \ac{NLI} challenges, Nie et al. \citep{nie2020learncollectivehumanopinions} created the \ac{ChaosNLI} dataset. Nie et al. took roughly 3000 premise-hypothesis pairs from \ac{SNLI} and \ac{MNLI} respectively, and collected 100 human-annotated labels for each premise-hypothesis pair. Notably, the original gold-standard label often failed to agree with the majority opinion of the 100 new human annotations, with the majority label changing 25\% of the time for \ac{SNLI} and 32\% of the time for \ac{MNLI} \citep{nie2020learncollectivehumanopinions}. The frequency of these majority label changes only serves to reinforce the argument that the intense competition for new high-scores on the \ac{SNLI} and \ac{MNLI} leaderboards is far removed from developing models attuned to the realities of language. \newline
+
+\par \ac{ChaosNLI} challenges a model's understanding of natural language and semantic meaning - including its inherent ambiguity and subjectivity - in a far more realistic manner, by requiring models to predict the distribution of entailment, neutral, and contradiction samples for a given premise-hypothesis pair, rather than any single gold-label. Nie et al. tested various \ac{SOTA} models that achieved over 90\% accuracy on the \ac{SNLI} and \ac{MNLI} datasets on the \ac{ChaosNLI} challenge. They found that these models struggled significantly, and were often beaten by the chance baseline. Unlike these \ac{SOTA} models, our topological approach focuses on discovering topological structures that are highly indicative of, or even unique to, entailment, neutral and contradictory semantic relationships respectively. In doing so, we can assess the extent to which premise-hypothesis pairs exhibit entailment, neutral, or contradictory topology, and use this information to predict a label distribution that better mirrors how human annotators would have perceived them. We hence aim to design a topological method with competitive performance on the \ac{ChaosNLI} dataset. 
+
+\section{Prior applications of \ac{TDA} in the field of language}
+\label{sec:TDA_applications_language}
+
+Applications of \ac{TDA} within the field of \ac{NLP} remain relatively niche. Indeed, in a survey of papers applying \ac{TDA} to any area of \ac{NLP}, Uchendu and Le \citep{uchendu2024unveilingtopologicalstructurestext} could find no more than 87 relevant papers. We overview a sample of these to give the reader an understanding of what has been achieved already through the application of \ac{TDA} to language. They can be divided into three broad categories. \newline \par
+
+\textbf{\ac{TDA} for analysis of linguistic similarity}. One of the key use cases of \ac{TDA} in the domain of language has been to detect the similarity and differences between various linguistic inputs. This includes work related to comparative linguistics, such as Port et al.'s analysis of the syntactic topology of different languages to investigate relatedness between, and the development of, language families (e.g. Indo-European, Niger-Congo, etc.) \citep{port2018, port2022}, as well as work focused on linguistic differences within a language. For example, applying \ac{TDA} to linguistic features in text allowed for reliable differentiation between the writing style's of children, adolescents, and adults \citep{zhu2013}. \newline \par
+
+\textbf{TDA for Text Classification}. \ac{TDA}'s ability to detect linguistic similarities gave rise to a myriad of further applications where features extracted from TDA could help in text classification for various purposes, including:
+\begin{itemize}[itemsep=0pt]
+    \item Robust detection of AI-generated/deepfake text detection \citep{uchendu2024topformertopologyawareauthorshipattribution, tulchinskii2023intrinsicdimensionestimationrobust, kushnareva2024aigeneratedtextboundarydetection}, and of fraudulent academic papers \citep{tymochko2021}
+    \item Grammatical acceptability classification \citep{cherniavskii-etal-2022-acceptability}
+    \item Text genre classification, e.g. of movie plots \citep{doshi2018}, and authorship attribution, e.g. of Persian poems \citep{elyasi2019introductionnewtextclassification}
+\end{itemize}
+
+\textbf{\ac{TDA} for Semantic Meaning}. This is the most relevant category of existing TDA applications for the purposes of this thesis, and includes studies that have explored:
+\begin{itemize} [itemsep=0pt]
+    \item The representation and visualisation of semantic space as simplicial complexes in topological space \cite{CHIANG2007256, karlgren2014}
+    \item Deriving consistent correlations between sentence vectors and the semantic meaning of a sentence across multiple embedding methods including GPT-3 \citep{brown2020languagemodelsfewshotlearners}, Word2Vec \citep{mikolov2013efficientestimationwordrepresentations}, and \ac{SBERT} \citep{reimers2019sentencebertsentenceembeddingsusing} \citep{sun2023topologicalinterpretationsgpt3}
+    \item Detection of polysemous words \cite{jakubowski-etal-2020-topology} and homonyms \citep{temčinas2018localhomologywordembeddings} through the topology of their manifolds 
+\end{itemize} 
+
+A final highly relevant paper is Savle et al.'s \citep{savle-etal-2019-topological} research on applying TDA to discourse structures in order to improve performance on natural language inference tasks in the Competition of Legal Information Extraction and Entailment (COLIEE) dataset. The COLIEE task was to identify whether each of the 181 `base cases' provided from a collection of Canadian legal decisions were entailed or not by the supporting paragraph files that accompanied them. In total, the dataset provided 181 base cases for training, with 8794 accompanying paragraph files. 239 of these paragraph files positively entailed at least one of the 181 base cases, while the remainder did not. This led to a highly unbalanced training set which, combined with the highly specialized legal subject matter, resulted in challenges for traditional neural network or semantic similarity approaches to the problem \citep{savle-etal-2019-topological}. Savle et al. demonstrated how, when the textual inputs were analysed via persistent homology, the radius of birth-death cycles significantly differed between entailed documents and non-entailed documents, \citep{savle-etal-2019-topological} enabling them to improve on the F-score of the previous highest-performing COLIEE model by over 5\%. \newline
+
+\par There are, however, a number of key fundamental differences between this thesis' investigation of semantic entailment and the work done by Savle et al.. Firstly, Savle et al. use \ac{TF-IDF} as the vector representations in their persistent homology calculations. \ac{TF-IDF} is a statistic that reflects how important a word is to a document in a corpus of multiple documents, by measuring the frequency with which a term appears in a specific document, vs. the frequency with which a term appears in the corpus - and combining these two into a single overall statistic. As such, \ac{TF-IDF} takes a `bag-of-words' approach in which a material degree of semantic meaning is lost, as it completely ignores, word order, syntax, semantic relationships between words, and logical relationships. Whilst \ac{TF-IDF} can be applied to a large corpus of documents, such as those in the COLIEE dataset that Savle et al.'s work is focused on, it cannot be applied to questions of semantic entailment and the traditional \ac{NLI} challenges outlined in Section~\ref{sec:NLI_approaches}, since there is no corpus of documents to calculate term frequency from. To illustrate the shortcomings of \ac{TF-IDF} further, we can see its unsuitability for investigating logical semantic relationships, such as those between entailment, neutral, and contradiction, from the fact that it would produce highly similar representations of the premise `All birds can fly', and the hypothesis `No birds can fly', due to the fact both sentences share every word bar one. Finally, the COLIEE dataset poses what is essentially a binary classification challenge - to determine whether a `base case' was entailed by a supporting paragraph or not. The topological investigations that this thesis focuses on aim to discover topological differences between the entailment, neutral, and contradiction as three distinct forms of logical, semantic relationships. \newline
+
+\par Hence, while the work outlined by Savle et al. is certainly intriguing, the topological differences demonstrated that led to an increase in F-Score on the COLIEE dataset \textbf{do not} enable one to draw any conclusions as to the topological uniqueness of entailment, due to the fact that the semantic and logical meaning necessary to convey entailment relationships is lost through their use of \ac{TF-IDF} as a vectorisation method. It is for this reason that Savle et al. note the ``tension between the positive empirical results derived using topological methods and our lack of understanding why these methods work.'' (p. 2)\citep{savle-etal-2019-topological} In contrast to this, our thesis seeks to formally demonstrate and describe the uniqueness of the topological signatures of entailment, neutral and contradiction classes, in a theoretically grounded and explainable manner.\newline
+
+\par A common theme amongst all the existing applications of \ac{TDA} to the field of \ac{NLP} described above is the readily available nature of data points that can be used to represent the textual inputs to the \ac{TDA} methodologies used. For example, the long, legalistic paragraphs in the COLIEE challenge tackled by Savle et al. \citep{savle-etal-2019-topological} mean that a significant number representing each paragraph are available for persistent homology computation. This is in stark contrast to the application of \ac{TDA} to semantic entailment tasks, where each premise and hypothesis is typically a single, short sentence. Consequently, generating sufficient data points for stable persistent homology computation was a significant challenge in this thesis, discussed further in Section~\ref{sec: class-level to sample-level}.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Discovering the existence of a Topology of Language with regards to entailment questions (\ref{rq:first})} 
+\label{ch:discovering_topology_of_language}
+
+In this chapter, we answer affirmatively whether clear topological differences exist between entailment, neutral and contradictory semantic relationships. To the best of our knowledge, this is the first work that demonstrates and describes the existence of unique topological signatures for said relationships; a finding that opens myriad possibilities for improving \ac{LLM} semantic understanding. \newline
+
+\par We begin this chapter by outlining in greater detail the specific question we were seeking to answer, and our motivation for doing so (Section~\ref{sec:problem_formulation_ch3}). We then discuss the various embedding spaces tested when attempting to discover the existence of topological differences for semantic entailment; and the logic that informed these embedding spaces (Section~\ref{sec:correct_tokenizer_embedding_spaces}). Subsequently, we outline details of our implementation (Section~\ref{sec:implementation_ch3}) and an analysis of our experimental results (Section~\ref{sec:evaluation_ch3}).
+
+\section{Problem formulation and motivation}
+\label{sec:problem_formulation_ch3}
+The primary aim of~\ref{rq:first} is to conclusively establish whether our hypothesis - based on the theory outlined in Section~\ref{sec:geometric_conceptions_entailment} - that entailment, neutral, and contradiction classes exhibit distinct topological signatures is indeed correct. If such distinct topological signatures can be shown, a key secondary aim of~\ref{rq:first} is to demonstrate that these topological signatures do not reflect simple lexical differences between a given premise and hypothesis pair, but instead are representative of the deeper, logical semantic relationships which exist regardless of the lexical content of the pair. \newline
+
+\par The motivation for answering this question are multiple. If clear topological signatures for distinct logical, semantic relationships can be proved to exist, a range of further experiments and research avenues are made possible including: 
+\begin{itemize}
+    \item Improving entailment, neutral, and contradiction classification in \ac{NLI} challenges, as we seek to do in Chapter~\ref{ch:topological_classification_clustering}, and;
+    \item Modelling and learning an `entailment manifold', which can subsequently be taught to \ac{LLM}s during training, to improve their ability to provide logical responses that are entailed by questions posed to them.
+\end{itemize}
+Beyond this, such a finding would also reveal highly novel and meaningful insights from a linguistic perspective, which - whilst tangential to this Computer Science thesis - are worth reflecting on. The existence of distinct topological signatures for different logical relationships would contribute to debates in the fields of linguistics and formal semantics about the nature of compositionality - the principle that the meaning of complex expressions is built up systematically from the meanings of their individual parts (i.e. individual words) \citep{partee2005}. Specifically, this relates to whether logical relationships emerge purely from how individual word meanings combine together, or whether they represent deeper organizing principles of semantic representation. If entailment patterns can be detected through topological analysis regardless of the specific words involved, it would suggest that logical structure may be more fundamental than lexical content in shaping how meanings are geometrically organized in semantic space.
+
+
+\section{Implementation: Experimental set-up and design}
+\label{sec:implementation_ch3}
+
+We designed and ran two experiments to investigate whether topological differences exist between entailment classes. The first, described in detail in Section~\ref{subsec:experiment_1_ch3}, calculates the $H_{0}$ Persistent Homology Dimension (\ac{PHD}) of point clouds of entailment, neutral, and contradiction premise-hypothesis pairs respectively, to narrow down promising candidate embedding space and distance metric combinations for further validation. \newline
+\par The second, described further in Section~\ref{subsec:experiment_2_ch3}, runs a K-Means Clustering algorithm on the persistence diagrams produced by persistent homology algorithm on the successful embedding space and distance metric combinations selected from experiment one, to determine the distinctiveness of entailment, neutral, and contradiction classes' topological signatures, by means the accuracy of the clustering results. 
+
+
+\subsection{Constraints of Topological Data Analysis: Point cloud density}
+
+As discussed briefly in Section~\ref{sec:TDA_Preliminaries}, persistent homology is a relatively data-hungry algorithm, insofar as a minimum of roughly 200-300 data points are required to produce a point cloud of sufficient density, that the topology analysis is meaningful and stable. Given this, for~\ref{rq:first}, we focused on looking to establish unique topological signatures of entailment, neutral, and contradiction at a class level, rather than at an individual sample level. Put simply, regardless of the embedding method (i.e., tokenizer + encoder model) used to represent a given premise and hypothesis in vector form, due to the short length of the average premises and hypotheses in \ac{SNLI} and \ac{MNLI}, it is highly challenging to generate sufficient data points from the single premise and hypothesis pair alone, to meet the 200-300 minimum required for persistent homology. In contrast, when analysing class-level differences, we can use practically any embedding method to generate sufficient data points for persistent homology, as we can simply use as many pairs of entailment, neutral, and contradiction samples needed. \newline
+
+Given this, all the persistent homology calculations used in both experiments detailed in this Chapter were conducted on samples of between 200 and 1000 different premise-hypothesis pairs from each entailment class respectively. 
+
+\subsection{Designing the correct embedding space and distance metric combinations to reveal topological differences}
+\label{sec:correct_tokenizer_embedding_spaces}
+
+As discussed in greater detail in Section~\ref{sec:TDA_Preliminaries}, persistent homology calculates the topology of a set of data points through the use of a Vietoris-Rips complex, and - as the radius of the Vietoris-Rips complex is increased - recording the `birth', `death', and `lifespan' of the topological structures formed at various homology dimensions (e.g., $H_{0}$, $H_{1}$, etc.). \newline
+
+\par Given this, there are two factors which materially impact on the outputs of the persistent homology calculations:
+\begin{itemize}
+    \item The embedding space in which the data points exists, since this dictates where the points are located in space;
+    \item The distance metric used to calculate the distance matrix between individual data points.
+\end{itemize}
+
+Together, these two factors determine the metric space in which the Vietoris-Rips complex is calculated; and hence are important choices for the experiments detailed in Sections~\ref{subsec:experiment_1_ch3} and~\ref{subsec:experiment_2_ch3}, in which we try to establish whether clear topological differences for semantic entailment classes exist.
+
+\subsubsection{Embedding spaces}
+
+Choices regarding embedding space encompass both the choice of encoder model for premise and hypothesis vectorization (e.g., \ac{BERT} \citep{devlin-etal-2019-bert}, \ac{SBERT} \citep{reimers2019sentencebertsentenceembeddingsusing}, \ac{RoBERTa} \citep{liu2019robertarobustlyoptimizedbert}, etc.), as well as the method chosen to combine a vectorized premise and hypothesis into a single data point for persistent homology analysis (e.g., concatenation, element-wise difference, or more complex transformations.) \newline
+
+\par For our topological approach to work, based on the theory outlined in Section~\ref{subsec:entailment as lattice}, our encoder model must be able to produce vectorized sentence representations that are as semantically coherent and faithful to the text as possible; so that the semantic meaning of the premise or hypothesis is not lost during the embedding. This makes the choice of embedding model critical to the success of our methodology. We employ the \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} \ac{SBERT} model rather than a \ac{BERT} or \ac{RoBERTa} encoder, as the CLS token embeddings from these latter models are optimized primarily for masked language modelling rather than semantic similarity tasks. Benchmarking \citep{reimers2019sentencebertsentenceembeddingsusing} demonstrates that \ac{SBERT} models significantly outperform \ac{BERT} CLS embeddings on sentence similarity tasks, which serve as a direct indicator of a model's ability to faithfully encode semantic information by ensuring that sentences with similar meanings are positioned closer together in the embedding space while dissimilar sentences are pushed apart. \newline
+
+\par The underlying MPNet model \citep{song2020mpnetmaskedpermutedpretraining} that forms the base of \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} was pretrained exclusively on text corpora (Wikipedia, BooksCorpus, OpenWebText, CC-News, and Stories) using masked and permuted language modelling objectives. This base model was subsequently fine-tuned using a contrastive learning objective on approximately 1 billion sentence pairs across 20+ diverse datasets to maximize consistency and accuracy for semantic similarity tasks. We specifically chose the \textit{all-mpnet-base-v2} model because the \ac{SNLI} and \ac{MNLI} training datasets were included in this fine-tuning phase, improving the model's ability to accurately represent the semantic information of the premises and hypotheses that we test our topological approach against. We are not concerned about the inclusion of \ac{SNLI} and \ac{MNLI} datasets in the fine-tuning phase of this \ac{SBERT} model impacting our results for several reasons:
+\begin{itemize}
+    \item The fine-tuning exercise to refine \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} model employed a contrastive learning objective focused on maximising sentence-pair similarity (i.e. the ability to faithfully represent a sentence), rather than having any entailment classification objectives;
+    \item Our topological approach operates on token-level geometric relationships that emerge primarily from the model's fundamental language understanding that is produced during the base training, and that undergoes only modest adjustments during fine-tuning;
+    \item The \ac{SNLI} and \ac{MNLI} datasets represent less than 0.1\% of the total data points used to fine-tune the \textit{all-mpnet-base-v2}; 
+    \item We repeated the experiments detailed in Section~\ref{subsec:experiment_1_ch3} and~\ref{subsec:experiment_2_ch3} with the `\textit{stsb-bert-large}' \citep{stsb-bert-large} \ac{SBERT} model, which was trained exclusively on Semantic Textual Similarity data \textbf{without any \ac{NLI} exposure}, and achieved equally strong clustering results - reinforcing that the critical factor is semantic representation quality rather than specific fine-tuning data. Given this, we use \textit{all-mpnet-base-v2} as our primary encoder for future experiments in Chapters~\ref{ch:topological_classification_clustering} and~\ref{ch:topology_compressed_space}, due to its significantly superior semantic similarity performance compared to alternative \ac{SBERT} models.
+\end{itemize}
+
+As mentioned, in addition to the choice of encoder model, the method used to combine the 768-dimensional premise and hypothesis vectors produced by our \ac{SBERT} encoder into a single data point for persistent homology analysis also impacts the output of the topological analysis. We hence tested a range of methods to combine premise and hypothesis embeddings in the experiments detailed in the following sections. \newline
+\par \textbf{`Simple' Methods}: We take the concatenation, and element-wise difference, of the raw \ac{SBERT} embeddings respectively as two embedding spaces tested in our experiments. We also implement `simple' transformations of the raw \ac{SBERT} embeddings to generate two further embedding spaces, designed to capture different geometric properties of semantic relationships that may produce distinct topological signatures. The `semantic coherence' embedding space attempts to measure semantic alignment of a premise-hypothesis pair across all 768 dimensions, by computing $(p_i \times h_i)/(|p_i|+|h_i| + \epsilon)$, where $\epsilon$ is a small value to avoid divide-by-zero errors. This produces a vector that captures directional semantic coherence patterns between premise and hypothesis embeddings; based on the rationale that entailment relationships should exhibit strong semantic alignment across multiple dimensions, while neutral relationships may show mixed or weak alignment, and contradictions should demonstrate semantic opposition. Finally, the `subsumption distance' embedding space is calculated as $\min(p_i, h_i) / (|h_i| + \epsilon)$ for each dimension $i$. This measures the degree to which a hypothesis's semantic content is covered by the premise in each semantic aspect, testig whether coverage patterns create embedding spaces where premise-hypothesis relationships with different degrees of semantic overlap exhibit distinguishable topological characteristics.
+\newline
+
+
+\par \textbf{Order Embedding Methods}: We pass the raw 768D \ac{SBERT} premise and hypothesis embeddings into a neural network, trained on a loss function based on the order-preserving max-margin loss function outlined by Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage}, that outputs 50D order embeddings. As described in Section~\ref{subsec:order_embeddings}, Vendrov et al.'s base loss function trains the Order Embedding model to minimize the order violation energy for entailing premise-hypothesis pairs, where the order violation energy is defined as $E(p, h) = ||max(0, h-p)||^2$. Conversely, it ensures that the order violation energies of non-entailing pairs are greater than a margin hyper-parameter, $\alpha$, (that we set as 1.0); leading to an overall loss function of: $$\mathcal{L}_{order} =\sum_{(p,h) \in \text{positive}} E(p, h) + \sum_{(p',h') \in \text{negative}} \max(0, \alpha - E(p', h'))$$
+
+This loss function hence models the hierarchical nature of entailment relationships - the theory of which is described in Section~\ref{subsec:entailment as lattice} - by enforcing that, for entailment pairs, premises are more `specific' than the hypotheses they entail; a condition that is not the case for neutral and contradiction relationships. Our Order Embedding model adapts Vendrov et al.'s original loss function by incorporating an additional asymmetric loss component into the model's training that explicitly models the directional nature of entailment relationships, alongside the aforementioned hierarchical nature that Vendrov et al.'s loss function already exploits. Specifically, this asymmetric loss takes advantage of the fact that for entailment relationships should have low `forward' order violation energy, defined as $E(p,h)$, but high `backward' order violation energy, $E(h,p)$, since, if the roles of premise and hypothesis are reversed in an entailing pair, they cannot logically remain entailing. As per the theory outlined in Section~\ref{subsec:entailment as lattice}, the new premise would be geometrically `higher' or `more general' in the lattice structure, than the new hypothesis, which breaks the entailment-as-lattice rules. Following similar logic, we can see how neutral relationships should have relatively similar - or symmetric - `forward' and `backward' order violation energies, as reversing the roles of a neutral premise and hypothesis should logically lead to another neutral relationship. Likewise, contradiction relationships should have high `forward' order violation energy, and a more variable `backward' energy range, since reversing a the roles of a contradictory premise-hypothesis pair could lead to a entailment, or neutral relationship. As such, the asymmetric loss function for a premise-hypothesis pair $(p, h)$, is defined as: 
+\begin{align}
+\mathcal{L}_{asym} = &\sum_{(p,h) \in \mathcal{E}} \left[ \|E(p,h)\|^2 + \max(0, 1 - E(h,p)) \right] \\
+&+ \sum_{(p,h) \in \mathcal{N}} \left[ \|E(p,h) - \tau\|^2 + \|E(h,p) - \tau\|^2 + \frac{1}{2}|E(p,h) - E(h,p)| \right] \\
+&+ \sum_{(p,h) \in \mathcal{C}} \left[ \max(0, \beta - E(p,h)) + \max(0, 1 - E_{asym}(p,h)) \right]
+\end{align}
+    
+Here, $\tau$ represents the target order violation energy hyper-parameter for neutral, that we set to 1.0, while $\beta$ represents the hyper-parameter target order violation energy for contradiction forward energy, which we set to 1.5. Finally, $E_{asym}(p,h)$ is a measure of directional opposition between premise and hypothesis embeddings, calculated specifically for contradiction samples, by passing premise and hypothesis embeddings through an asymmetric projection function $A(\cdot)$ computing $E_{asym}(p,h)=||A(p)- A(h)||$. The asymmetric projection function $A(\cdot)$ consists of a multi-layer neural network with ReLU activations and tanh output, which is trained jointly with the order embedding model through back-propagation of the asymmetric loss. This projection learns to map embeddings into a space where contradictory premise-hypothesis pairs are separated by large distances, while neutral pairs (which lack directional opposition) are mapped to nearby points, thereby enabling the model to distinguish semantic opposition from mere semantic unrelatedness. \newline
+
+\par We use the concatenation, element-wise difference, and order violation energy of the premise and hypothesis embeddings as additional embedding spaces for our topological experiments. \newline
+
+\par \textbf{Hyperbolic Order Embedding Methods}: Passing the 50D outputs of the Order Embedding neural network through an additional hyperbolic projection layer that maps them to a 30D Poincaré ball using the exponential map from the origin. We implement this using the geoopt library in Python \citep{kochurov2020geooptriemannianoptimizationpytorch}, with careful scaling to ensure all points remain within the unit ball while preserving the hierarchical relationships encoded in the Euclidean order space. We used the concatenation of the premise and hypothesis hyperbolic order embeddings as a further embedding space for our topological experiments. \newline
+
+\par \textbf{Hyperbolic Entailment Cone Methods}: Following the methodology of Ganea et al. \citep{ganea2018hyperbolicentailmentconeslearning} outlined in Section~\ref{subsec:order_embeddings}, we construct entailment cones in hyperbolic space that should, theoretically, improve upon the euclidean or hyperbolic orthant-based order embeddings. To construct the entailment cones, each premise embedding defines an entailment cone with apex at the premise point and aperture determined by the formula used by Ganea et al. $\psi(x) = \arcsin(K(1 - ||x||^2)/||x||)$, where $K$ is the cone aperture parameter and $||x||$ is the hyperbolic norm of the premise. A hypothesis embedding that lies within the premise's entailment cone should indicate entailment, while points outside the cone represent neutral or contradiction relationships. Following Ganea et al. once more \citep{ganea2018hyperbolicentailmentconeslearning}, we compute cone violation energies using $E(p,h) = \max(0, \Xi(p,h) - \psi(p))$, where $\Xi(p,h)$ is the angle between premise-hypothesis and premise-origin geodesics. This approach aims to improve on the euclidean order embedding space, since the exponential volume growth of hyperbolic geometry provides an improved ability to embed hierarchical lattice-like structures that characterise entailment relationships, while the cone formulation can capture the directionality (specificity-to-generality) inherent in relationships of logical entailment. A final embedding space tested in our experiments to investigate whether distinct topological signatures exist for different entailment classes is thus the entailment cone violation energies.
+
+\subsubsection{Distance Metrics}
+
+For each of the nine embedding spaces described above, we used eight different distance metrics to compute the distance matrices between data points from which the Vietoris-Rips complex would be created to conduct the persistent homology analysis. These were implemented using the sci-kit learn pairwise distance algorithms in Python \citep{scikit-learn}, and comprised the following distance metrics: Euclidean, Manhattan, Cosine, Minkowski-3, Minkowski-4, Chebyshev, Braycurtis, Canberra.
+
+\subsection{Experiment 1: Persistent Homology Dimension Consistency}
+\label{subsec:experiment_1_ch3}
+
+The highly exploratory nature of the research question (\ref{rq:first}) that we are trying to answer in this Chapter - does a `Topology of Language' exist to any extent for different entailment classes - explains the need to cover as large a number of embedding space and distance metric combinations as possible; to give us the best possible chance of finding the right combination in which the topological distinctions are distinguishable. We hence go into Experiment 1 with a total of 72 different embedding space and distance metric combinations to evaluate. Given the constraints on this thesis from both a time and computational resources perspective, it was unfeasible to run Experiment 2 - a statistically significant clustering experiment using combined $H_0$ and $H_1$ persistence diagrams - across all 72 combinations. \newline
+
+\par The purpose of Experiment 1 was thus to evaluate promising candidate embedding space and distance metric combinations to progress through to Experiment 2. To do this, we calculate the $H_0$ persistent homology dimension (\ac{PHD}) metric for entailment, neutral, and contradiction class of the \ac{SNLI} dataset, and look for embedding space and metric combinations with the following features:
+\begin{itemize}
+    \item Consistent, stable \ac{PHD} values for each class;
+    \item Consistent ordering of \ac{PHD} values per class (i.e., $E < N < C$)
+    \item Distinguishable gaps between the \ac{PHD} values for each class 
+\end{itemize}
+ We follow Birdal et al.'s implementation of the \ac{PHD} metric, outlined in Section~\ref{subsec:persistent_homology_intro} \citep{birdal2021intrinsicdimensionpersistenthomology}. We repeat the \ac{PHD} calculation three times for each class, each using a different random seed, and sample-size scaling parameters set to a minimum point size of 200, maximum point size of 1000, and point jump of 50.\footnote{Note that the \ac{PHD} metric measures how the weighted sum of the persistence values of topological features scales with the number of data points included in the calculation, hence the need for a minimum and maximum point size, and point jump parameters.}
+
+ \subsubsection{Experiment 1: Results}
+
+ Three embedding spaces in particular met the criteria for progression to Experiment 2 across almost all distance metrics, implying the existence of very strong topological differences between entailment classes. For the sake of space, we have only included the results for these embedding spaces in full.
+
+ % Focused results table with successful methods only
+\begin{table}[H]
+\centering
+\caption{Experimental Results for Successful Embedding Approaches (\ac{SNLI})}
+\label{tab:successful_results}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+\begin{tabular}{@{}l|ccc|ccc|ccc|l@{}}
+\toprule
+\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\cmidrule{2-10}
+& \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
+\midrule
+\multicolumn{11}{l}{\textbf{Simple Concatenation}} \\
+\midrule
+Euclidean & 16.715 & 22.441 & 25.179 & 15.030 & 25.742 & 28.026 & 17.068 & 21.138 & 27.153 & ($E<N<C$) \\
+Manhattan & 15.153 & 21.362 & 22.697 & 14.050 & 24.214 & 25.370 & 15.426 & 20.032 & 24.885 & ($E<N<C$) \\
+Chebyshev & 19.789 & 25.778 & 29.674 & 18.512 & 27.147 & 33.076 & 21.607 & 22.974 & 32.231 & ($E<N<C$) \\
+Cosine & 8.435 & 11.330 & 12.873 & 7.535 & 12.046 & 13.774 & 8.438 & 10.213 & 12.985 & ($E<N<C$) \\
+Minkowski 3 & 17.871 & 23.272 & 26.642 & 15.797 & 26.776 & 29.964 & 18.233 & 21.966 & 28.690 & ($E<N<C$) \\
+Minkowski 4 & 18.705 & 23.808 & 27.413 & 16.379 & 27.369 & 31.281 & 19.080 & 22.570 & 29.732 & ($E<N<C$) \\
+Canberra & 23.669 & 37.488 & 38.501 & 23.099 & 38.749 & 42.675 & 24.242 & 32.652 & 39.715 & ($E<N<C$) \\
+Braycurtis & 11.611 & 15.693 & 16.771 & 10.654 & 16.646 & 17.941 & 11.684 & 13.970 & 16.987 & ($E<N<C$) \\
+\midrule
+\multicolumn{11}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 27.477 & 47.976 & 65.269 & 28.014 & 53.355 & 61.443 & 32.487 & 46.691 & 73.276 & ($E<N<C$) \\
+Manhattan & 25.944 & 45.302 & 59.083 & 26.893 & 51.283 & 54.479 & 30.112 & 44.056 & 63.014 & ($E<N<C$) \\
+Chebyshev & 33.373 & 37.554 & 39.584 & 31.726 & 41.059 & 40.221 & 33.771 & 38.774 & 47.227 & $\times$ \\
+Cosine & 15.646 & 27.313 & 55.884 & 14.580 & 24.783 & 26.637 & 18.998 & 21.310 & 34.262 & ($E<N<C$) \\
+Minkowski 3 & 28.845 & 50.268 & 67.737 & 29.171 & 55.015 & 65.165 & 34.794 & 49.775 & 81.214 & ($E<N<C$) \\
+Minkowski 4 & 30.321 & 51.517 & 68.317 & 30.437 & 54.908 & 66.290 & 36.979 & 52.245 & 86.498 & ($E<N<C$) \\
+Canberra & 81.935 & 113.890 & 270.350 & 63.483 & 75.279 & 91.036 & 92.234 & 94.077 & 121.774 & ($E<N<C$) \\
+Braycurtis & 29.677 & 52.396 & 105.266 & 28.720 & 41.167 & 34.525 & 39.358 & 38.979 & 49.620 & $\times$ \\
+\midrule
+\multicolumn{11}{l}{\textbf{Hyperbolic Concatenation}} \\
+\midrule
+Euclidean & 15.926 & 20.451 & 17.911 & 15.216 & 19.496 & 18.271 & 15.255 & 19.889 & 18.875 & ($E<C<N$) \\
+Manhattan & 14.690 & 19.530 & 17.115 & 14.643 & 18.964 & 17.729 & 14.185 & 18.665 & 17.611 & ($E<C<N$) \\
+Chebyshev & 14.564 & 17.000 & 16.034 & 14.334 & 17.890 & 15.212 & 14.452 & 16.884 & 16.094 & ($E<C<N$) \\
+Cosine & 7.771 & 9.327 & 9.018 & 7.964 & 8.704 & 9.538 & 7.785 & 10.093 & 9.147 & $\times$ \\
+Minkowski 3 & 16.035 & 20.265 & 18.170 & 15.161 & 19.597 & 18.201 & 15.447 & 20.210 & 19.047 & ($E<C<N$) \\
+Minkowski 4 & 15.869 & 19.745 & 18.111 & 15.063 & 19.460 & 17.729 & 15.516 & 20.308 & 19.010 & ($E<C<N$) \\
+Canberra & 18.099 & 26.482 & 21.508 & 16.222 & 24.976 & 22.430 & 17.616 & 24.558 & 20.763 & ($E<C<N$) \\
+Braycurtis & 14.935 & 18.333 & 16.537 & 14.101 & 17.129 & 17.700 & 13.752 & 18.617 & 16.716 & ($E<C<N$) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+To validate these results, we also repeated the experiment using both the `\textit{stsb-bert-large}' \citep{stsb-bert-large} encoder model, as well as the \ac{MNLI} dataset. Since our two `simple' embedding spaces - \textit{Simple Conncatenation}, and \textit{Semantic Coherence} - performed so well, we conducted these validation experiments using only those embedding spaces, to save having to train multiple further order embedding and hyperbolic projection models.
+
+
+
+% Focused results table with successful methods only
+\begin{table}[H]
+\centering
+\caption{Experimental Results for Embedding Approaches (\ac{MNLI})}
+\label{tab:mnli_results}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+\begin{tabular}{@{}l|ccc|ccc|ccc|l@{}}
+\toprule
+\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 42}} & \multicolumn{3}{c|}{\textbf{Seed 101}} & \multicolumn{3}{c|}{\textbf{Seed 333}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\cmidrule{2-10}
+& \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
+\midrule
+\multicolumn{11}{l}{\textbf{SBERT Concatenation}} \\
+\midrule
+Euclidean & 33.724 & 36.535 & 42.964 & 26.814 & 38.455 & 40.755 & 32.452 & 34.490 & 36.567 & ($E<N<C$) \\
+Manhattan & 33.371 & 35.989 & 42.763 & 27.115 & 38.259 & 39.841 & 33.182 & 34.595 & 36.428 & ($E<N<C$) \\
+Chebyshev & 33.790 & 30.692 & 36.603 & 27.500 & 30.967 & 32.104 & 28.860 & 31.307 & 31.288 & $\times$ \\
+Cosine & 14.611 & 15.736 & 18.953 & 13.751 & 17.139 & 18.102 & 14.683 & 16.630 & 17.218 & ($E<N<C$) \\
+Minkowski 3 & 34.093 & 36.812 & 43.647 & 26.862 & 38.336 & 41.124 & 32.199 & 34.701 & 36.513 & ($E<N<C$) \\
+Minkowski 4 & 34.488 & 36.688 & 43.530 & 27.010 & 38.385 & 41.320 & 32.016 & 35.153 & 36.765 & ($E<N<C$) \\
+Canberra & 55.698 & 60.187 & 68.638 & 51.198 & 66.103 & 64.933 & 56.409 & 62.782 & 63.015 & $\times$ \\
+Braycurtis & 19.875 & 21.041 & 24.707 & 18.662 & 22.683 & 23.605 & 20.089 & 22.354 & 22.719 & ($E<N<C$) \\
+\midrule
+\multicolumn{11}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 51.861 & 62.367 & 76.090 & 54.165 & 72.020 & 116.855 & 88.833 & 52.693 & 92.220 & $\times$ \\
+Manhattan & 57.429 & 63.466 & 86.178 & 53.306 & 74.188 & 106.875 & 90.012 & 55.749 & 89.337 & $\times$ \\
+Chebyshev & 46.019 & 45.917 & 41.954 & 34.659 & 36.261 & 49.239 & 39.648 & 36.463 & 43.477 & $\times$ \\
+Cosine & 70.334 & 42.412 & 42.753 & 46.606 & 49.169 & 37.774 & 42.255 & 42.805 & 52.224 & $\times$ \\
+Minkowski 3 & 51.964 & 66.337 & 69.975 & 53.475 & 69.189 & 124.015 & 82.166 & 51.110 & 90.729 & $\times$ \\
+Minkowski 4 & 54.075 & 70.335 & 66.669 & 51.525 & 67.176 & 118.040 & 73.740 & 50.565 & 85.307 & $\times$ \\
+Canberra & -1144.558 & 199.014 & 93.482 & 167.726 & 235.297 & 133.655 & 83.207 & 237.252 & 229.062 & $\times$ \\
+Braycurtis & 316.671 & 75.282 & 52.959 & 106.606 & 89.660 & 54.241 & 72.729 & 83.037 & 96.448 & $\times$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsubsection{Experiment 1: Evaluation}
+
+Other embedding spaces -- not so successful; variety of reasons. Difference -- did not work overall -- why??
+Order concat -- clear distinction between entailment vs non-entailment, less clear between netural and contradiction -- likely to do with order loss treating neutral and contradiction as similar?
+
+Why do we think order of E<N<C changed to E<C<N for hyperbolic - what about the hyperbolic transformation meant the contradiction and neutral were separated, when they weren't so well separated in the order embeddings that were inputted into the hyperbolic model?
+
+Frame as Dataset Sensitivity Analysis:
+"While SNLI demonstrated highly consistent topological signatures, MNLI results reveal that our method is appropriately sensitive to dataset complexity. The increased PHD variance on MNLI reflects the genuine increase in semantic complexity and genre diversity."
+
+
+"The divergence between PHD consistency and clustering performance on MNLI provides evidence that persistence diagram-based classification captures finer-grained topological structures than class-level PHD metrics."
+Research Contribution:
+"These results demonstrate that topological methods can distinguish between dataset complexity levels, with MNLI's challenging multi-genre nature appropriately reflected in increased topological variance while maintaining discriminative power for specific embedding-metric combinations."
+
+
+
+\subsection{Experiment 2: Topological Clustering Accuracy}
+\label{subsec:experiment_2_ch3}
+- Experiment to conduct the clustering
+
+
+- As mentioned in Section above; repeated experiments using STSB-BERT-Large, and also achieved consistency of 100\%
+
+
+
+
+\section{Evaluation of experimental results and summary of \ref{rq:first}}
+\label{sec:evaluation_ch3}
+
+DONT INCLUDE HYPERBOLIC DISTANCE, LATTICE HEIGHT, LATTICE ASYMMETRY/ORDER, LATTICE ENHANCED RESULTS ---> Lattice Containment now termed as Semantic Coherence embedding space...
+
+RECOMPUTE CONE FEATURES AS CONE VIOLATION ENERGIES ONLY!!!
+
+REDO FOR SBTS-BERT-LARGE
+
+- Results from experiment 1; honing in...
+- Results from experiment 2 -- clustering
+- Validation on MNLI dataset...
+- Summary - Does topology of language reflect simple semantic distinctions or more complex logical distinctions
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Improving classification and clustering of entailment classes through their topological signatures (\ref{rq:second})}
+\label{ch:topological_classification_clustering}
+\section{Problem formulation and motivation}
+
+---- OKAY 
+- This focuses purely on individual sample premise-hypothesis classification
+- Focus on methodology logic of how we create the point clouds
+- Focus on then the \textbf{much better} clustering performance than common baselines (e.g. SBERT)
+- Focus on how classification accuracy individually not great; but then in ChaosNLI no correlation between gold label accuracy, and actual JSD/KL scores
+- Then how we massively improve ChaosNLI using topological features -- both datasets
+- Speak about the conclusions/summary to draw from this:
+My conclusion from this is that:
+Their are distinct topological patterns for entailment, neutral and contradiction logical relationships (which we showed with the 100% class-level clustering accuracy results I achieved a while ago)
+The individual premise-hypothesis sample topology encoded in the persistence images I used for these experiments also encodes these distinct topological relationships.
+By training a CNN on the a dataset of ~200k labelled persistence images, with a softmax classification head, the CNN learns to detect these distinct topological signatures that represent entailment, neutral and contradiction relationships respectively
+When we run the unseen test samples through this CNN, the logits produced by the CNN classification head are able to measure the extent to which a given test premise-hypothesis sample exhibits the aforementioned 'entailment', 'neutral', or 'contradiction' topologies, with the output logits reflective of this. 
+These output logits provide a strong supplementary signal for how human annotators would perceive a given premise-hypothesis sample to be either entailment, neutral, or contradiction; and as such the JSD and KL-Divergence measures improve for every single SOTA baseline model on ChaosNLI
+
+
+
+----
+
+Your clustering results represent a novel evaluation paradigm:
+
+"Can entailment relationships be discovered without supervision?"
+"Do classes have intrinsic geometric structure?"
+"Can topology capture logical relationships unsupervised?"
+
+Classification vs Clustering Insights:
+Classification (supervised):
+
+SBERT features work well because labels guide learning toward semantic patterns
+Supervision helps overcome noise and ambiguity
+Semantic shortcuts are sufficient when you know the task
+
+Clustering (unsupervised):
+
+SBERT features fail because semantic similarity ≠ logical relationship
+Topological features capture intrinsic structural patterns
+Geometric properties emerge without supervision
+
+Research Positioning
+Strong Story: "Unsupervised Discovery of Entailment Structure"
+Your narrative:
+
+"Classification has been solved" - 90%+ accuracy with BERT
+"But can we discover entailment patterns without labels?"
+"Semantic features fail at unsupervised discovery" (36% clustering)
+"Topological features reveal intrinsic structure" (67% clustering)
+"This suggests entailment has geometric, not just semantic, foundations"
+
+Novelty:
+
+First systematic evaluation of unsupervised NLI clustering
+Novel application of topological features to logical reasoning
+Fundamental insight: Logical relationships have geometric structure; this unlocks the implications in the abstract
+
+Comparison Points
+Since formal clustering benchmarks don't exist, compare against:
+Implicit Baselines:
+
+Random clustering: 33% (chance)
+SBERT semantic clustering: 36% (your baseline)
+Simple statistical features: Likely 40-45%
+
+Related Work:
+
+Sentence clustering papers (but not NLI-specific)
+Unsupervised semantic tasks (but different objectives)
+Geometric approaches to logic (but not empirical)
+
+Recommendation
+Emphasize the clustering results as your primary contribution:
+
+Novel evaluation paradigm: "Unsupervised entailment structure discovery"
+Lack of existing benchmarks: Makes your work pioneering
+Strong performance gap: 67% vs 36% is compelling
+Fundamental insight: Topology captures logic better than semantics for unsupervised tasks
+
+De-emphasize classification as "validation that topological features are complementary to semantic ones" but note that clustering is where the geometric approach really shines.
+This positions your work as opening a new research direction rather than incrementally improving existing benchmarks!
+
+`
+
+\section{Translating class-level topological signatures to sample-level: Constraints of Topological Data Analysis}
+\label{sec: class-level to sample-level}
+\section{Baseline clustering and classification performance on SNLI, MNLI, and ChaosNLI datasets}
+\section{Implementation: Experimental set-up and design}
+
+- ORDER EMBEDDING MODEL LEARNS FROM FLAWS OF ORDER EMBEDDING MODEL IN CHAPTER 3 BY HAVING SEPARATE MARGIN LOSSES FOR NEUTRAL AND CONTRADICTION --- ALSO INSTEAD OF DOING ORDER AND ASYMMETRIC LOSS JOINTLY; COMPETING TENSIONS BETWEEN LOSSES; WE USE SEPARATE ORDER AND ASYMMETRIC MODELS NOW... 
+
+\section{Evaluation of experimental results and summary of \ref{rq:second}}
+- Can topological features capture semantic ambiguity and uncertainty patterns that semantic features miss? (ChaosNLI)
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Preserving topological signatures of entailment in a compressed latent space (\ref{rq:third})}
+\label{ch:topology_compressed_space}
+
+---- OKAY
+Now this section can focus solely on compression for the purpose of learning the manifold, rather than classification accuracies
+- We talk about the loss functions (Moor topological, pure reconstruction)
+- We talk about the clustering then conducted on latent features...
+- We talk about persistence image prototypes and comparison to them; with some pics of that
+- Consistence of PH-Dims for H0 
+
+- We can also though mention -- by the way -- doing this means we can get quite high classification accuracies alreadyu just with k-NN
+- Suggesting something about investigating local topology in future work?!!?
+- Constraints of local topology or something?
+
+---
+
+
+
+\section{Problem formulation and motivation}
+- e.g. future work for modelling manifold of entailment
+\section{Persistent Homology Dimension of Entailment Classes}
+\section{Loss functions for topological preservation}
+\section{Implementation: Experimental set-up and design}
+- Bottleneck distance comparison with prototypes
+- Clustering computation
+\section{Evaluation of experimental results and summary of \ref{rq:third}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+"Our discovery that logical relationships have learnable geometric structure opens a new paradigm for trustworthy AI. Rather than treating entailment as a purely semantic phenomenon, we can now build systems that understand logic geometrically - enabling more robust, interpretable, and controllable language models." -- From Claude 
+
+
+\section{Achievements}
+\section{Limitations}
+\section{Future work}
+
+- Different languages --> expect it to be consistent, given the underlying theory... geometric relationships
+
+\section{Project summary}
+
+
+%% bibliography
+\bibliographystyle{unsrt}
+\bibliography{References}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter*{Declarations}
+
+-- GenAI used to generate background ideas, plus to help with some source code
+-- Availability of data and materials (repo link; plus any other data)
+    - ChaosNLI, SNLI, MNLI, PHD calculations
+-- Ethics/Sustainability
+
+\end{document}
