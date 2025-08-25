@@ -61,6 +61,7 @@ her support and guidance on the project.
 \acro{BERT}{Bidirectional Encoder Representations from Transformers}
 \acro{ChaosNLI}{Collective HumAn OpinionS in Natural Language Inference}
 \acro{CNF}{Conjunctive Normal Form}
+\acro{CNN}{Convolutional Neural Network}
 \acro{LLM}{Large Language Models}
 \acro{MNLI}{Multi-Genre Natural Language Inference}
 \acro{NLI}{Natural Language Inference}
@@ -249,7 +250,7 @@ There is limited work that has attempted to practically implement the theoretica
 
 \par The concept of \textit{Order Embeddings} was proposed by Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage} and was developed as a bridge between the standard word vector embeddings used by \ac{LLM}s and the hierarchical nature of semantic relationships, by modelling the partial order structure of such hierarchies in the embeddings. While traditional embedding methods use symmetric distances (e.g., Euclidean, cosine similarity) that treat the relationship between word embeddings as bidirectional, this is far less appropriate when trying to embed hierarchical relationships that can model entailment, due to the inherently asymmetric relationship of entailment (i.e., $A \rightarrow B \neq B \rightarrow A$), which is incorporated in the `entailment as subsumption framework' set out in Section~\ref{subsec:entailment as lattice}. \newline
 
-\par To implement this asymmetric geometric structure, Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage} develop an order-violation penalty that measures asymmetric containment relationships through orthants - regions in embedding space where one vector element-wise dominates another. Specifically, they define: $E(p,h)=\|\max(0, h - p)\|^2$, which measures how far a hypothesis embedding, $h$, is from being dominated by a premise embedding, $p$, in all dimensions. This order-violation penalty is zero when $v_{i}\leq u_{i}$ for all dimensions $i$; corresponding to the hypothesis being 'contained within' the premise in the geometric space - directly implementing the subsumption principle where every atomic requirement of the hypothesis is underwritten by the premise.
+\par To implement this asymmetric geometric structure, Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage} develop an order-violation penalty that measures asymmetric containment relationships through orthants - regions in embedding space where one vector element-wise dominates another. Specifically, they define: $E(p,h)=\|\max(0, h - p)\|^2$, which measures how far a hypothesis embedding, $h$, is from being dominated by a premise embedding, $p$, in all dimensions. This order-violation penalty is zero when $h_{i}\leq p_{i}$ for all dimensions $i$; corresponding to the hypothesis being 'contained within' the premise in the geometric space - directly implementing the subsumption principle where every atomic requirement of the hypothesis is underwritten by the premise.
 
 This asymmetric distance is operationalized through a max-margin loss function in a neural network that transforms the original input embeddings and enforces the hierarchical, partial-order structure: 
 
@@ -439,18 +440,37 @@ As mentioned, in addition to the choice of encoder model, the method used to com
 \newline
 
 
-\par \textbf{Order Embedding Methods}: We pass the raw 768D \ac{SBERT} premise and hypothesis embeddings into a neural network, trained on a loss function based on the order-preserving max-margin loss function outlined by Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage}, that outputs 50D order embeddings. As described in Section~\ref{subsec:order_embeddings}, Vendrov et al.'s base loss function trains the Order Embedding model to minimize the order violation energy for entailing premise-hypothesis pairs, where the order violation energy is defined as $E(p, h) = ||max(0, h-p)||^2$. Conversely, it ensures that the order violation energies of non-entailing pairs are greater than a margin hyper-parameter, $\alpha$, (that we set as 1.0); leading to an overall loss function of: $$\mathcal{L}_{order} =\sum_{(p,h) \in \text{positive}} E(p, h) + \sum_{(p',h') \in \text{negative}} \max(0, \alpha - E(p', h'))$$
+\par \textbf{Order Embedding Methods}: We pass the raw 768D \ac{SBERT} premise and hypothesis embeddings into a neural network, trained on a loss function based on the order-preserving max-margin loss function outlined by Vendrov et al. \citep{vendrov2016orderembeddingsimageslanguage}, that outputs 50D order embeddings. As described in Section~\ref{subsec:order_embeddings}, Vendrov et al.'s base loss function trains the Order Embedding model to minimize the order violation energy for entailing premise-hypothesis pairs, where the order violation energy is defined as:
+\begin{equation}
+\label{eq:order_violation_energy_ch3}
+E(p, h) = ||max(0, h-p)||^2. 
+\end{equation}
+
+Conversely, it ensures that the order violation energies of non-entailing pairs are greater than a margin hyper-parameter, $\alpha$, (that we set as 1.0); leading to an overall loss function of: 
+\begin{equation}
+\label{eq:order_loss_ch3}
+\mathcal{L}_{order} =\sum_{(p,h) \in \text{positive}} E(p, h) + \sum_{(p',h') \in \text{negative}} \max(0, \alpha - E(p', h'))
+\end{equation}
 
 This loss function hence models the hierarchical nature of entailment relationships - the theory of which is described in Section~\ref{subsec:entailment as lattice} - by enforcing that, for entailment pairs, premises are more `specific' than the hypotheses they entail; a condition that is not the case for neutral and contradiction relationships. Our Order Embedding model adapts Vendrov et al.'s original loss function by incorporating an additional asymmetric loss component into the model's training that explicitly models the directional nature of entailment relationships, alongside the aforementioned hierarchical nature that Vendrov et al.'s loss function already exploits. Specifically, this asymmetric loss takes advantage of the fact that for entailment relationships should have low `forward' order violation energy, defined as $E(p,h)$, but high `backward' order violation energy, $E(h,p)$, since, if the roles of premise and hypothesis are reversed in an entailing pair, they cannot logically remain entailing. As per the theory outlined in Section~\ref{subsec:entailment as lattice}, the new premise would be geometrically `higher' or `more general' in the lattice structure, than the new hypothesis, which breaks the entailment-as-lattice rules. Following similar logic, we can see how neutral relationships should have relatively similar - or symmetric - `forward' and `backward' order violation energies, as reversing the roles of a neutral premise and hypothesis should logically lead to another neutral relationship. Likewise, contradiction relationships should have high `forward' order violation energy, and a more variable `backward' energy range, since reversing a the roles of a contradictory premise-hypothesis pair could lead to a entailment, or neutral relationship. As such, the asymmetric loss function for a premise-hypothesis pair $(p, h)$, is defined as: 
-\begin{align}
-\mathcal{L}_{asym} = &\sum_{(p,h) \in \mathcal{E}} \left[ \|E(p,h)\|^2 + \max(0, 1 - E(h,p)) \right] \\
-&+ \sum_{(p,h) \in \mathcal{N}} \left[ \|E(p,h) - \tau\|^2 + \|E(h,p) - \tau\|^2 + \frac{1}{2}|E(p,h) - E(h,p)| \right] \\
-&+ \sum_{(p,h) \in \mathcal{C}} \left[ \max(0, \beta - E(p,h)) + \max(0, 1 - E_{asym}(p,h)) \right]
-\end{align}
-    
-Here, $\tau$ represents the target order violation energy hyper-parameter for neutral, that we set to 1.0, while $\beta$ represents the hyper-parameter target order violation energy for contradiction forward energy, which we set to 1.5. Finally, $E_{asym}(p,h)$ is a measure of directional opposition between premise and hypothesis embeddings, calculated specifically for contradiction samples, by passing premise and hypothesis embeddings through an asymmetric projection function $A(\cdot)$ computing $E_{asym}(p,h)=||A(p)- A(h)||$. The asymmetric projection function $A(\cdot)$ consists of a multi-layer neural network with ReLU activations and tanh output, which is trained jointly with the order embedding model through back-propagation of the asymmetric loss. This projection learns to map embeddings into a space where contradictory premise-hypothesis pairs are separated by large distances, while neutral pairs (which lack directional opposition) are mapped to nearby points, thereby enabling the model to distinguish semantic opposition from mere semantic unrelatedness. \newline
 
-\par We use the concatenation, element-wise difference, and order violation energy of the premise and hypothesis embeddings as additional embedding spaces for our topological experiments. \newline
+\begin{subequations}
+\label{eq:asymmetric_loss_ch3}
+\begin{align}
+\mathcal{L}_{asym} = &\sum_{(p,h) \in \mathcal{E}} \left[ \|E(p,h)\|^2 + \max(0, \omega - E(h,p)) \right] \label{eq:asym_entailment_ch3} \\
+&+ \sum_{(p,h) \in \mathcal{N}} \left[ \|E(p,h) - \tau\|^2 + \|E(h,p) - \tau\|^2 + \frac{1}{2}|E(p,h) - E(h,p)| \right] \label{eq:asym_neutral_ch3} \\
+&+ \sum_{(p,h) \in \mathcal{C}} \left[ \max(0, \beta - E(p,h)) + \max(0, 1 - E_{asym}(p,h)) \right] \label{eq:asym_contradiction_ch3}
+\end{align}
+\end{subequations}
+    
+Here, $\omega$ represents the target \textbf{backward} order violation energy for entailment, which we set to 1.0. $\tau$ represents the target forward and backward order violation energy hyperparameter for neutral, that we set to 1.0, while $\beta$ represents the target \textbf{forward} order violation energy for contradiction, which we set to 1.5. Finally, $E_{asym}(p,h)$ is a measure of directional opposition between premise and hypothesis embeddings, calculated specifically for contradiction samples, by passing premise and hypothesis embeddings through an asymmetric projection function $A(\cdot)$ computing $E_{asym}(p,h)=||A(p)- A(h)||$. The asymmetric projection function $A(\cdot)$ consists of a multi-layer neural network with ReLU activations and tanh output, which is trained jointly with the order embedding model through back-propagation of the asymmetric loss. This projection learns to map embeddings into a space where contradictory premise-hypothesis pairs are separated by large distances, while neutral pairs (which lack directional opposition) are mapped to nearby points, thereby enabling the model to distinguish semantic opposition from mere semantic unrelatedness. \newline
+
+We hence arrive at a combined loss-function for our Order Embedding Model:
+\begin{equation}
+    \label{eq: combined_loss_ch3}
+    \mathcal{L}_{combined} = \mathcal{L}_{order} + (\psi \times \mathcal{L}_{asym})
+\end{equation}
+where $\psi$ represents an `asymmetry-weight' hyperparameter, that we set at 1.7 in our final model. We use the concatenation, element-wise difference, and order violation energy of the premise and hypothesis embeddings as additional embedding spaces for our topological experiments. \newline
 
 \par \textbf{Hyperbolic Order Embedding Methods}: Passing the 50D outputs of the Order Embedding neural network through an additional hyperbolic projection layer that maps them to a 30D Poincaré ball using the exponential map from the origin. We implement this using the geoopt library in Python \citep{kochurov2020geooptriemannianoptimizationpytorch}, with careful scaling to ensure all points remain within the unit ball while preserving the hierarchical relationships encoded in the Euclidean order space. We used the concatenation of the premise and hypothesis hyperbolic order embeddings as a further embedding space for our topological experiments. \newline
 
@@ -663,64 +683,140 @@ Experiment 2 was designed to provide answers to research question \ref{rq:first}
 \begin{table}[H]
 \centering
 \caption{Experiment 2: Clustering Performance Results on \ac{SNLI} - \textit{all-mpnet-base-v2} encoder)}
-\label{tab:experiment_2_results}
+\label{tab:experiment_2_results_snli}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
 \begin{tabular}{@{}l|ccccc@{}}
 \toprule
-\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{\# Perfect Clustering} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
 \midrule
 \multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
 \midrule
-Euclidean & 100.00\% & 0.748 & 10/10 & 0.0000 & 0.0000 \\
-Manhattan & 34.00\% & 0.193 & 0/10 & 0.08300 & 1.0000 \\
-Chebyshev & 95.70\% & 0.585 & 2/10 & 0.0000 & 0.0001\\
-Cosine & 100.00\% & 0.744 & 10/10 & 0.0000 & 0.0000 \\
-Minkowski 3 & & & & & \\
-Minkowski 4 & & & & & \\
-Canberra & & & & & \\
-Bray-Curtis & & & & & \\
+Euclidean & 99.3\% & 0.764 & 8/10 &  &  \\
+Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
+Chebyshev & 95.7\% & 0.586 & 5/10 &  & \\
+Cosine & 99.3\% & 0.749 & 8/10 & &  \\
+Minkowski 3 & 99.3\% & 0.746 & 8/10 & & \\
+Minkowski 4 & 99.3\% & 0.753 & 8/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 99.3\% & 0.754 & 8/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
 \midrule
-Euclidean & & & & & \\
-Manhattan & & & & & \\
-Chebyshev & & & & & \\
-Cosine & & & & & \\
-Minkowski 3 & & & & & \\
-Minkowski 4 & & & & & \\
-Canberra & & & & & \\
-Bray-Curtis & & & & & \\
+Euclidean & 100.0\% & 0.829 & 10/10 & & \\
+Manhattan & 41.3\% & 0.864 & 0/10 & & \\
+Chebyshev & 91.7\% & 0.478 & 0/10 & & \\
+Cosine & 100.0\% & 0.913 & 10/10 & & \\
+Minkowski 3 & 99.7\% & 0.832 & 9/10 & & \\
+Minkowski 4 & 100.0\% & 0.795 & 10/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 100.0\% & 0.909 & 10/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Order Concatenation}} \\
 \midrule
-Euclidean & & & & & \\
-Manhattan & & & & & \\
-Chebyshev & & & & & \\
-Cosine & & & & & \\
-Minkowski 3 & & & & & \\
-Minkowski 4 & & & & & \\
-Canberra & & & & & \\
-Bray-Curtis & & & & & \\
+Euclidean & 100.0\% & 0.810 & 10/10 & & \\
+Manhattan & 41.3\% & 0.892 & 0/10 & & \\
+Chebyshev & 100.0\% & 0.730 & 10/10 & & \\
+Cosine & 82.0\% & 0.488 & 0/10 & & \\
+Minkowski 3 & 100.0\% & 0.782 & 10/10 & & \\
+Minkowski 4 & 100.0\% & 0.785 & 10/10 & & \\
+Canberra & 34.3\% & 0.290 & 0/10 & & \\
+Bray-Curtis & 64.3\% & 0.474 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
 \midrule
-Euclidean & & & & & \\
-Manhattan & & & & & \\
-Chebyshev & & & & & \\
-Cosine & & & & & \\
-Minkowski 3 & & & & & \\
-Minkowski 4 & & & & & \\
-Canberra & & & & & \\
-Bray-Curtis & & & & & \\
+Euclidean & 100.0\% & 0.758 & 10/10 & & \\
+Manhattan & 99.7\% & 0.767 & 9/10 & & \\
+Chebyshev & 98.7\% & 0.663 & 6/10 & & \\
+Cosine & 81.3\% & 0.569 & 0/10 & & \\
+Minkowski 3 & 99.3\% & 0.755 & 8/10 & & \\
+Minkowski 4 & 100.0\% & 0.755 & 10/10 & & \\
+Canberra & 40.0\% & 0.890 & 0/10 & & \\
+Bray-Curtis & 65.3\% & 0.502 & 0/10 & & \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
-ADD BASELINE COMPARISON TABLE
-ADD STSB-BERT COMPARISON
-ADD MNLI COMPARISON 
+Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. Thus the following results focus on the `Simple Concatenation' and `Semantic Coherence' embedding spaces. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see the appendix (Chapter~\ref{ch:Appendix}). 
+
+
+% Experiment 2 clustering results table
+\begin{table}[H]
+\centering
+\caption{Experiment 2: Clustering Performance Results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder)}
+\label{tab:experiment_2_results_mnli}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+\begin{tabular}{@{}l|ccccc@{}}
+\toprule
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\midrule
+\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\midrule
+Euclidean & 67.0\% & 0.565 & 0/10 &  &  \\
+Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
+Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
+Cosine & 72.7\% & 0.443 & 0/10 & &  \\
+Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
+Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
+\midrule
+\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 70.3\% & 0.652 & 10/10 & & \\
+Manhattan & 38.7\% & -0.324 & 0/10 & & \\
+Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
+Cosine & 99.7\% & 0.815 & 9/10 & & \\
+Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
+Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+% Experiment 2 clustering results table
+\begin{table}[H]
+\centering
+\caption{Experiment 2: Clustering Performance Results on \ac{SNLI} - \textit{stsb-bert-large} encoder)}
+\label{tab:experiment_2_results_snli_stsb_bert_large}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+\begin{tabular}{@{}l|ccccc@{}}
+\toprule
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\midrule
+\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\midrule
+Euclidean & 39.3\% & 0.706 & 0/10 &  &  \\
+Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
+Chebyshev & 100.0\% & 0.754 & 10/10 &  & \\
+Cosine & 99.3\% & 0.709 & 8/10 & &  \\
+Minkowski 3 & 42.7\% & 0.791 & 0/10 & & \\
+Minkowski 4 & 63.0\% & 0.529 & 0/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 99.7\% & 0.665 & 9/10 & & \\
+\midrule
+\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 41.7\% & 0.839 & 0/10 & & \\
+Manhattan & 33.0\% & 0.000 & 0/10 & & \\
+Chebyshev & 99.0\% & 0.536 & 0/10 & & \\
+Cosine & 100.0\% & 0.875 & 10/10 & & \\
+Minkowski 3 & 100.0\% & 0.846 & 10/10 & & \\
+Minkowski 4 & 100.0\% & 0.832 & 10/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 100.0\% & 0.870 & 10/10 & & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
 
 
 \subsubsection{Experiment 2: Evaluation of results}
@@ -741,40 +837,205 @@ The experiments in this chapter were designed with the aim of answering \ref{rq:
 The results from our experiments affirm conclusively that highly distinct topological differences do exist between entailment classes, and can be detected across both simpler and more complex \ac{NLI} datasets (\ac{SNLI} and \ac{MNLI}), with both advanced and more basic encoder models (`\textit{all-mpnet-base-v2}' and `\textit{stsb-bert-large}'). This confirms the robustness and generalisability of topological entailment signatures. Furthermore, the stark failure of the \ac{SBERT} raw embeddings in the baseline clustering comparisons highlights that these topological differences are not reflecting simple lexical differences in premise and hypothesis pairs, but are capturing more fundamental logical and semantic relationships between statements. \newline
 
 To our knowledge, this is the first work to discover such clear and robust topological signals distinguishing logical semantic relationships in natural language, which opens a range of research avenues centred around understanding entailment through geometric and topological analysis rather than purely lexical or syntactic approaches. For the purpose of this thesis in particular, these  findings pave the way for further investigations into the topology of semantic entailment, including: 
-\begin{itemize}[itemsep:2pt]
+\begin{itemize}[itemsep=2pt]
     \item Leveraging these topological differences to improve entailment classification performance beyond current state-of-the-art methods (\ref{rq:second});
     \item Investigating the precise nature of these topological differences (i.e., what do these topological differences manifest as?), while developing methods to preserve entailment class topologies in compressed latent representations (\ref{rq:third})
 \end{itemize} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\chapter{Improving classification and clustering of entailment classes through their topological signatures (\ref{rq:second})}
+\chapter{Improving sample-based classification and clustering of entailment classes through their topological signatures (\ref{rq:second})}
 \label{ch:topological_classification_clustering}
 \section{Problem formulation and motivation}
 
----- OKAY 
-- This focuses purely on individual sample premise-hypothesis classification
-- Focus on methodology logic of how we create the point clouds
-- Focus on then the \textbf{much better} clustering performance than common baselines (e.g. SBERT)
-- Focus on how classification accuracy individually not great; but then in ChaosNLI no correlation between gold label accuracy, and actual JSD/KL scores
-- Then how we massively improve ChaosNLI using topological features -- both datasets
-- Speak about the conclusions/summary to draw from this:
-My conclusion from this is that:
-Their are distinct topological patterns for entailment, neutral and contradiction logical relationships (which we showed with the 100% class-level clustering accuracy results I achieved a while ago)
-The individual premise-hypothesis sample topology encoded in the persistence images I used for these experiments also encodes these distinct topological relationships.
-By training a CNN on the a dataset of ~200k labelled persistence images, with a softmax classification head, the CNN learns to detect these distinct topological signatures that represent entailment, neutral and contradiction relationships respectively
-When we run the unseen test samples through this CNN, the logits produced by the CNN classification head are able to measure the extent to which a given test premise-hypothesis sample exhibits the aforementioned 'entailment', 'neutral', or 'contradiction' topologies, with the output logits reflective of this. 
-These output logits provide a strong supplementary signal for how human annotators would perceive a given premise-hypothesis sample to be either entailment, neutral, or contradiction; and as such the JSD and KL-Divergence measures improve for every single SOTA baseline model on ChaosNLI
+
+Having discovered the existence of distinct topological signatures on a class level in answer to \ref{rq:first}, this chapter focuses on applying these insights to improve classification and clustering performance on key \ac{NLI} datasets (\ref{rq:second}). \newline
+
+\par This is not as simple as directly applying the successful methodology from Chapter~\ref{ch:discovering_topology_of_language} to classification tasks on \ac{SNLI}, \ac{MNLI}, or \ac{ChaosNLI} datasets. This is because the topological differences discovered in the previous chapter were on a \textbf{class-level}, rather than an \textbf{individual sample-level}. In other words, the persistent homology analysis that led to distinct topological signatures with up to 100\% K-Means clustering accuracy required samples of between 200 and 1000 data points per entailment class to obtain the persistence diagrams used in the clustering; with each data point representing a different individual premise-hypothesis combination. As such, this methodology is unable to provide information about a single data point - or single premise-hypothesis pair - which is needed for classification tasks where one has to determine whether a given sample represents entailment, neutral, or contradiction.
+
+\section{Translating class-level topological signatures to sample-level: Constraints of Topological Data Analysis}
+\label{sec: class-level to sample-level}
+
+To develop a topological method for individual sample-based classification, a key challenge that needed to be overcome was how to generate enough data points for a single premise and hypothesis pair to enable persistent homology to be performed in a robust and stable manner. In Chapter~\ref{ch:discovering_topology_of_language}, we used embedding spaces that resulted in a single data point per premise-hypothesis sample. We now need to generate >200 data points per sample, and - crucially - must ensure that they preserve the different topological signatures that separate entailment from neutral and contradictory relationships, as we saw was possible in the previous chapter. \newline
+
+\subsubsection{Point cloud creation methodology for individual premise-hypothesis pairs}
+
+We employed the following methodology to extract sufficient data points per premise-hypothesis sample. Firstly, instead of using mean pooling to obtain a single output token from our \ac{SBERT} encoder to represent the premise and hypothesis respectively, we extract tokens directly from the final hidden layer of the \ac{SBERT} encoder; removing padding tokens and keeping only valid tokens based on the attention mask. Depending on sentence length, this provides $\sim$30-50 tokens per premise and hypothesis respectively, or $\sim$60-100 data points in total. \newline
+
+\par Having seen some success with the `Order Concatenation' embedding space in the class-level clustering task in Experiment~\ref{subsec:experiment_2_ch3} in Chapter~\ref{ch:discovering_topology_of_language}, we developed an improved Order Embedding model to generate additional data points per premise-hypothesis sample. The key improvements and changes to the Order Embedding Model are detailed below. \newline
+
+\par \textbf{Architectural adjustments} enable the Order Embedding model logic explained in Sections~\ref{subsec:order_embeddings} and~\ref{sec:correct_tokenizer_embedding_spaces} to take the 60-100 premise and hypothesis tokens as inputs, instead of a single premise and single hypothesis token. The key change to enable this involved adjusting the original order violation energy calculation (Eq.~\ref{eq:order_violation_energy_ch3}) and loss function (Eq.~\ref{eq:order_loss_ch3}) to work with multiple tokens. The new token-level order violation energy equation became:
+\begin{equation}
+\label{eq:token_level_order_violation_energy}
+E_{token}(P, H) = \frac{1}{\min(|P|, |H|)} \sum_{i=1}^{\min(|P|, |H|)} \|\max(0, h_i - p_i)\|^2
+\end{equation}
+where $P={p_1, p_2, ..., p_n}$ are the premise token embeddings, $H={h_1, h_2, ..., h_n}$ are the hypothesis token embeddings, and $min(|P|, |H|)$ represents truncation to the shorter token length of the premise and hypothesis. The equation then computes order violation energy for each token pair individually, before averaging across all token-level energies into a single sentence-level energy used in the following loss function:
+\begin{subequations}
+\label{eq:order_loss_ch4}
+\begin{align}
+\mathcal{L}_{order} = &\sum_{(P,H) \in \mathcal{E}} E_{token}(P,H) \label{eq:order-entailment-ch4} \\
+&+ \sum_{(P,H) \in \mathcal{N}} max(0, \alpha - E_{token}(P,H)) + max(0, E_{token}(P,H) - \beta)  \label{eq:order-neutral-ch4} \\
+&+ \sum_{(P,H) \in \mathcal{C}} max(0, \gamma - E_{token}(P,H)) \label{eq:order-contradiction-ch4}
+\end{align}
+\end{subequations}
+where $\alpha$ represents the neutral lower bound margin hyperparameter, set at 1.0, $\beta$ represents the neutral upper bound margin hyperparameter set at 1.5, and $\gamma$ represents the contradiction lower bound margin hyperparameter, set at 2.0. Note how the token-level $\mathcal{L}_{order}$ here uses distinct margin hyperparameters for neutral and contradiction. This was a deliberate design improvement from Eq.~\ref{eq:order_loss_ch3}, where neutral and contradiction classes were treated identically as `negative' examples; leading to inconsistent \ac{PHD} distinctions between neutral and contradiction classes in the experiment detailed in Section~\ref{subsec:experiment_1_ch3}. The Order Embedding Model outputs the same number of tokens as it receives as input, meaning we get an additional $\sim$60-100 data points, taking us to a total of $\sim$120-200 data points per sample; nearer to the target of at least 200.
+\newline 
+
+\par \textbf{An independent Asymmetry Embedding model} allows us to generate yet more data points per premise-hypothesis sample. Recall how the Order Embedding model used in Chapter~\ref{ch:discovering_topology_of_language} had a combined loss (Eq.~\ref{eq: combined_loss_ch3}), formed of $\mathcal{L}_{order}$ (Eq.~\ref{eq:order_loss_ch3}) and $\mathcal{L}_{asym}$ (Eq.~\ref{eq:asymmetric_loss_ch3}). For individual sample-based classification tasks, we split these loss functions into two independent models: the Order Embedding model described above, and an Asymmetry Embedding model that uses a variation of the asymmetric loss function from Chapter~\ref{ch:discovering_topology_of_language}. This provides two advantages. Firstly, we no longer have competing loss objectives that can lead to complex and conflicting gradient signals, and instead have two distinct models that can be entirely optimized to and trained on their respective tasks. Secondly, two independent models results in double the number of output data points that we can use in our persistent homology analysis; helping us to meet the minimum requirements for point cloud density. We adapt the previous asymmetric loss function to work with multiple input tokens in a similar manner to above, with the Order Embedding model. Forward and backward order violation energy are calculated as so:
+\begin{subequations}
+\begin{align}
+E_{\text{forward}} (P, H) = \left\|\max\left(0, \frac{1}{|H|}\sum_{j=1}^{|H|} T_{\text{asym}}(h_j) - \frac{1}{|P|}\sum_{i=1}^{|P|} T_{\text{asym}}(p_i)\right)\right\| \label{eq:forward_token_order_violation_energy} \\
+E_{\text{backward}}(P, H) = \left\|\max\left(0, \frac{1}{|P|}\sum_{i=1}^{|P|} T_{\text{asym}}(p_i) - \frac{1}{|H|}\sum_{j=1}^{|H|} T_{\text{asym}}(h_j)\right)\right\| \label{eq:backward_token_order_violation_energy}
+\end{align}
+\end{subequations}
+where $T_{asym}$ represents the asymmetric transformation function learnt by the neural network. Note that due to the fact that asymmetric patterns model the overall directional bias of entire sentences (e.g., `X' entails `Y' vs. `Y' entails `X'), in Eq.~\ref{eq:forward_token_order_violation_energy} and~\ref{eq:backward_token_order_violation_energy}, we take the average of asymmetry transformations of premise and hypothesis tokens first, before computing the forward and backward order violation energy from these averages. In contrast, since hierarchical relationships can be represented on a noun/word level (e.g., dog $\subseteq$ animal), in our Order Embedding model above, we take the average after calculating the element-wise order-violation energy on a per-token basis (Eq.~\ref{eq:token_level_order_violation_energy}). Note also that, unlike the Order Embedding model, we do not square the forward and backward order violation energies computed for our Asymmetry Embedding model, since this provided better gradient stability and results during empirical testing. The final token-level asymmetric loss function used to train our Asymmetry Embedding model was thus:
+\begin{subequations}
+\label{eq:asymmetric_loss_ch4}
+\begin{align}
+\mathcal{L}_{asym} = &\sum_{(P,H) \in \mathcal{E}} \left[ \|E(P, H)\|^2 + \max(0, \omega - E(H, P)) \right] \label{eq:asym_entailment_ch4} \\
+&+ \sum_{(P,H) \in \mathcal{N}} \left[ \|E(P, H) -\tau\|^2 + \|E(H, P) - \tau\|^2 + \frac{1}{2}|E(P, H) - E(H, P)| \right] \label{eq:asym_neutral_ch4} \\
+&+ \sum_{(P,H) \in \mathcal{C}} \left[ \max(0, \beta - E(P, H)) + \max(0, 1 - E_{\text{asym}}(P, H)) \right] \label{eq:asym_contradiction_ch4}
+\end{align}
+\end{subequations}
+where $E(P,H)$ and $E(H,P)$ are shorthand for $E_{forward}(P,H)$ and $E_{backward}(P,H)$ respectively. The hyperparameters $\omega$, $\tau$, and $\beta$, alongside the asymmetric projection function $E_{asym}$ retain the same meanings as in Eq.~\ref{eq:asymmetric_loss_ch3}, with the only changes being the following update to $E_{asym}$ to enable compatibility with multiple input premise and hypothesis tokens:
+\begin{equation}
+\label{eq:asymmetric_energy_ch4}
+E_{\text{asym}}(P, H) = \left|\frac{1}{|P|}\sum_{i=1}^{|P|} \|T_{\text{asym}}(p_i)\| - \frac{1}{|H|}\sum_{j=1}^{|H|} \|T_{\text{asym}}(h_j)\|\right|
+\end{equation}
+As with the sample-level Order Embedding model, our sample-level Asymmetry Embedding model generates the same number of tokens as it receives as input, producing a further $\sim$60-100 data points per individual premise and hypothesis pair, giving us a total of 180-300 points for topological data analysis. \newline
+
+\par \textbf{Data augmentation strategies} which generate a minimum of $\sim$100 additional data points are subsequently employed to ensure the robustness of our sample size for topological data analysis, taking us to an average of $\sim$300-400 data points per premise-hypothesis sample. We use several data augmentation strategies to create additional `synthetic' data points specific to an individual premise and hypothesis pair, based on their order violation and asymmetric energies. For example, we create energy-weighted cross-token features that exploit the perfect order violation energy rankings achieved by our Embedding Model displayed in Figure~\ref{fig:OrderViolations}.
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/token_level_order_embedding_model_violations.png}
+\caption{Average order violation energies of entailment, neutral, and contradiction samples respectively}
+\label{fig:OrderViolations}
+\end{figure}
+To create these additional energy-weighted cross-token data points, for each premise token $p_i$ and hypothesis token $h_j$, we compute pairwise order violation energies $E_{token}(p_i, h_j)$ as per Eq.~\ref{eq:token_level_order_violation_energy} and create weighted interpolation points:
+$$\text{weighted\_point}_{i,j} = \sigma(E_{token}(p_i, h_j)) \cdot h_j + (1 - \sigma(E_{token}(p_i, h_j))) \cdot p_i$$
+where $\sigma$ is the sigmoid function that converts energy values to interpolation weights. This creates a continuous spectrum from premise-dominated (low energy) to hypothesis-dominated (high energy) interpolations. Other data augmentation strategies used include:
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Directional separation} which captures the inherent asymmetry of entailment relationships by computing global directional vectors $\vec{d} = \bar{H}_{asym} - \bar{P}_{asym}$ between asymmetrically-transformed premise and hypothesis token centroids (i.e., average token value), then generating points along these semantic direction vectors scaled by the individual sample's asymmetric energy magnitude ($E_{asym}(P, H)$ to preserve the learned directional bias patterns.
+    \item \textbf{Order energy stratification} which produces geometrically distinct data points based on a premise-hypothesis sample's predicted order energy, to reinforce and amplify the natural topological complexity hierarchy discovered in Section~\ref{subsec:experiment_1_ch3}. Namely, the lower a sample's order energy, meaning the more entailment-like signals displayed from a sample, the more tightly clustered the augmented data points are.
+    \item \textbf{Multi-signal stratification} which follows the same logic as \textbf{order energy stratification} but uses a combination of a sample's order violation energy and asymmetric energy to determine how tightly clustered (for strong entailment-like order and asymmetric energies) or widely dispersed (for strong contradiction-like order and asymmetric energies), the augmented data points are. 
+\end{itemize}
+
+\section{Implementation: Experimental set-up and design}
+\label{sec: implementation_ch4}
+\subsection{Establishing baseline, unsupervised clustering performance on \ac{SNLI} and \ac{MNLI} using the sample-level topological method}
+\label{subsec: sample_based_clustering_ch4}
+
+To test the validity of the conducting persistent homology analyses using the sample-based data point collection methods outlined above, we run a sample-based clustering experiment, that copies many aspects of the class-level clustering experiment described in Section~\ref{subsec:experiment_2_ch3}. As per this experiment, to conduct the clustering we:
+\begin{itemize}[itemsep=2pt]
+    \item compute and then normalize $H_0$ and $H_1$ persistence images per sample by dividing each pixel value, by the images maximum pixel value;
+    \item scale the persistence images to a fixed resolution, to allow for fair comparison between samples (note we change the resolution to 30x30, from 20x20 in Section~\ref{subsec:experiment_2_ch3};
+    \item concatenate the $H_0$ and $H_1$ images together, before flattening into a single 400-dimensional vector, that represents the sample in the K-Means Clustering run.
+\end{itemize}
+
+There are, however, crucial differences between this experiment and the previous clustering experiment. Most importantly, each \textbf{sample} in this clustering experiment is an \textbf{individual} premise-hypothesis pair, which we compute the persistence images for, and then attempt to cluster using K-Means. In contrast, each sample in the previous experiment - on which the persistence images were computed - was formed of between 200 and 1000 randomly selected premise and hypothesis pairs from the same class (i.e., entailment, neutral, contradiction). Thus, while the previous experiment was testing whether distinct topological signatures exist on a \textbf{class-level} between entailment, neutral, and contradiction, this experiment tests whether these topological differences also exist and can be detected on the level of individual premises and hypotheses, by using the point cloud generation methodology described above. \newline
+
+\par It should be evident that this is a much harder challenge than the class-level clustering experiment for several reasons:
+\begin{enumerate}[itemsep=2pt]
+    \item Sample-level clustering operates without the benefit of the class-level averaging across 200-1000 samples that masks individual sample noise and label annotation errors. As explained in Section~\ref{sec:NLI_approaches}, the \ac{ChaosNLI} dataset creation process highlighted the ambiguity and subjectivity of the single labels in \ac{SNLI} and \ac{MNLI}, since over 25\% of samples were relabelled from the original `gold-label' when taking the majority label from 100 trained human annotators. The class-level clustering experiment helps to smooth out this subjectivity, whereas individual sample-level clustering is highly exposed to it.
+    \item Individual samples may fail to exhibit the consistent geometric and topological properties that we showed emerge through the collective analysis of same-class samples. It is entirely possible that a single premise-hypothesis pair may lack sufficient information to exhibit topological properties - or may exhibit topological properties more consistent with a different entailment class - due to the sample possessing too much or too little linguistic complexity, annotation errors, or a range of other factors. 
+\end{enumerate}
+
+The sample-level `clustering' experiment is essentially an unsupervised `classification' task, where we are asking the K-Means algorithm to form 3 distinct clusters of individual premise-hypothesis samples based on their topological signatures; before assessing how accurately it separates all entailment samples in one cluster, neutral in another, contradiction in a third. While the highest scores on the \ac{SNLI} and \ac{MNLI} leaderboards have reached over 90\%, as shown in Table~\ref{tab:snli_leaderboard}, these scores have been achieved by highly-optimized \ac{SOTA} supervised neural models trained on hundreds of thousands of labelled examples. Unsupervised approaches have been far less successful, with the best current approaches achieving $\sim$66\% and $\sim$50\% accuracy on \ac{SNLI} and \ac{MNLI} respectively \citep{varshney2022unsupervisednaturallanguageinference}.
+\begin{table}[H]
+\centering
+\caption{Unsupervised \ac{NLI} performance comparison across different approaches. Results marked with * have been taken from Cui et al., 2020 \citep{cui-etal-2020-unsupervised}}
+\label{tab:approach_comparison}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Year} & \textbf{Approach} & \textbf{SNLI Acc.} & \textbf{MNLI Mat. Acc.} & \textbf{MNLI Mismat. Acc.} \\
+\midrule
+2019 & BERT* & 35.09\% & - & - \\
+2019 & LXMERT* & 39.03\% & - & - \\
+2019 & VilBert* & 43.13\% & - & - \\
+2020 & MACD* \citep{cui-etal-2020-unsupervised} & 52.63\% & - & -\\
+2022 & PHL Triplet Generation \citep{varshney2022unsupervisednaturallanguageinference} & 65.90\% & 49.91\% & 50.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We compare our topological method results against these unsupervised benchmarks on both \ac{SNLI} and \ac{MNLI} datasets. To provide a further reference point, we also take the feature extraction methodology from Facebook Research's \textbf{InferSent} paper \citep{conneau2018supervisedlearninguniversalsentence}, which achieved up to 85\% accuracy on \ac{SNLI} in a supervised setting, and evaluate its performance in this unsupervised clustering task. The InferSent feature extraction methodology uses a 3072D feature vector for classification, formed of the concatenation, element-wise product, and absolute element-wise difference of the 768D encodings of a given premise and hypothesis.
+
+\begin{table}[H]
+\centering
+\caption{Sample-based topological approach clustering results}
+\label{tab:topological_sample_based_clustering}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Approach} & \textbf{SNLI Acc.} & \textbf{MNLI Mat. Acc.} & \textbf{MNLI Mismat. Acc.}\\
+\midrule
+Topological Method & 70.2\% & 59.7\% & 60.6\% \\
+InferSent Feature Vector & 35.0\% & 45.5\% & 34.1\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As the results show, our topological method using K-Means clustering on persistence images achieves state-of-the-art unsupervised performance on both \ac{SNLI} (70.2\%), \ac{MNLI} matched (59.7\%), and \ac{MNLI} mismatched datasets, exceeding the previous best unsupervised results by 4.3\%, 9.8\%, and 10.6\% respectively. Notably, our approach also significantly outperforms the InferSent feature vector methodology, despite InferSent achieving 85\% supervised accuracy on \ac{SNLI} \citep{conneau2018supervisedlearninguniversalsentence}. This performance gap highlights a fundamental distinction between supervised discriminative learning and unsupervised structure discovery: while semantic embeddings contain rich information that can be extracted through supervision, they fail to naturally organize by entailment relationships without explicit training signals.
+The success of our topological approach reveals that geometric and topological features inherently encode the logical structure of entailment relationships — a property not captured by traditional semantic embeddings. 
+
+\subsection{Evaluating supervised classification performance on \ac{SNLI} and \ac{MNLI} using the sample-level topological method}
+\label{subsec: supervised_classification_ch4}
+
+Given the encouraging performance achieved with unsupervised clustering, a logical next step was to evaluate whether the classification accuracy of our topological method could be improved through a supervised method, by feeding our persistence images into a \ac{CNN} for classification. 
+
+--- I actually think we need to rerun these experiments using full dataset of train persistence images... and full dataset comparison with InferSent SBERT baseline...
+
+
+Performance led us to evaluate its classification accuracy <-- here not as good as traditional approaches, e.g. InferSent, other SNLI benchmarks for supervised approached... 
+
+Whilst the supervised classification accuracy was not as strong as other \ac{SOTA} supervised approaches, the dramatic discrepancy between our topological baseline's unsupervised classification accuracy and the equivalent unsupervised classification accuracy when using InferSent \citep{conneau2018supervisedlearninguniversalsentence} feature vectors, led us to wonder whether our topological approach was capturing something more fundamental regarding how entailment, neutral, and contradiction structures manifest themselves geometrically. In Section~\ref{sec:NLI_approaches}, we argued that the very nature of the \ac{SNLI} and \ac{MNLI} classification challenges was inherently flawed, due to their pretence that language can have objective and certain interpretations.\newline
+
+\par In contrast, we argued that the fundamental subjectivity and ambiguity at the heart of language stands in opposition to the core of the \ac{SNLI} and \ac{MNLI} challenges; a view reinforced by the fact that $\sim$25\% of the \ac{SNLI} and \ac{MNLI} `gold-labels' changed when evaluated by a panel of 100 trained human annotators during the \ac{ChaosNLI} dataset collection. With this context, we wanted to test whether our ...\% classification accuracy ceiling was in reality reflective of our topological approach being a better judge of human interpretations of semantic entailment than over-optimized supervised learning models, whose 90\%+ classification accuracies may, in fact, belie a model that has learnt dataset patterns, rather than more `fundamental' indicators of entailment classes, such as their typical topological properties. The \ac{ChaosNLI} dataset provides the perfect means of testing this.
+
+
+\subsection{Do topological methods improve our ability to reflect human judgements of semantic entailment relationships?}
+\label{subsec: chaosNLI_classification_ch4}
+
+In Section~\ref{sec:NLI_approaches}, we introduced the \ac{ChaosNLI} dataset and highlighted how its challenge of predicting the distribution of human opinions across entailment, neutral, and contradiction for a given premise-hypothesis pair is a far more realistic and superior assessment of a model's ability to understand entailment relationships, compared to \ac{SNLI} and \ac{MNLI}. We also discussed how the \ac{SOTA} models which achieve 90\%+ scores on \ac{SNLI} and \ac{MNLI} struggle to even beat a random baseline on the \ac{ChaosNLI} dataset, as shown in Table~\ref{tab:chaosnli_performance}. EXPLAIN WHAT JSD AND KL ARE
+
+\begin{table}[H]
+\centering
+\caption{Baseline ChaosNLI performance of \ac{SOTA} \ac{NLI} models}
+\label{tab:chaosnli_performance}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{ChaosNLI-S}} & & \multicolumn{3}{c}{\textbf{ChaosNLI-M}} \\
+\cmidrule{2-4} \cmidrule{6-8}
+\textbf{Model} & \textbf{JSD}$\downarrow$ & \textbf{KL}$\downarrow$ & \textbf{Top accuracy}$\uparrow$ & & \textbf{JSD}$\downarrow$ & \textbf{KL}$\downarrow$ & \textbf{Top accuracy}$\uparrow$ \\
+\midrule
+Chance & 0.383 & 0.5457 & - & & 0.3023 & 0.3559 & - \\
+\midrule
+BERT-b & 0.2345 & 0.481 & ... & & 0.3055 & 0.7204 & ... \\
+XLNet-b & 0.2331 & 0.5121 & ... & & \underline{0.3069} & 0.7927 & ... \\
+RoBERTa-b & 0.2294 & 0.5045 & ... & & 0.3073 & 0.7807 & ... \\
+\midrule
+BERT-l & 0.23 & 0.5017 & ... & & 0.3152 & 0.8449 & ... \\
+XLNet-l & 0.2259 & 0.5054 & ... & & 0.3116 & 0.8818 & ... \\
+RoBERTa-l & \textbf{0.2128} & 0.4937 & ... & & 0.3112 & 0.8701 & ... \\
+\midrule
+BART & \underline{0.2203} & 0.4714 & ... & & 0.3165 & 0.8845 & ... \\
+ALBERT & 0.235 & 0.5342 & ... & & 0.3159 & 0.862 & ... \\
+DistilBert & 0.2439 & \textbf{0.4682} & ... & & 0.3133 & \textbf{0.6652} & ... \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+\footnotesize
+$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. ChaosNLI results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. 'Top accuracy' indicates the high score on \ac{SNLI}/\ac{MNLI} by a variation of this model (allowing for finetuning configurations)
+\end{table}
 
 
 
-----
 
-Your clustering results represent a novel evaluation paradigm:
 
-"Can entailment relationships be discovered without supervision?"
-"Do classes have intrinsic geometric structure?"
-"Can topology capture logical relationships unsupervised?"
+- Focus on the \textbf{much better} clustering performance than common baselines (e.g. SBERT)
+- Focus on how classification accuracy individually not great vs. SOTA scores on SNLI/MNLI; but then in ChaosNLI no correlation between gold label accuracy, and actual JSD/KL scores
+
 
 Classification vs Clustering Insights:
 Classification (supervised):
@@ -784,8 +1045,7 @@ Supervision helps overcome noise and ambiguity
 Semantic shortcuts are sufficient when you know the task
 
 Clustering (unsupervised):
-
-SBERT features fail because semantic similarity ≠ logical relationship
+SBERT features fail because semantic/lexical similarity ≠ logical relationship
 Topological features capture intrinsic structural patterns
 Geometric properties emerge without supervision
 
@@ -799,8 +1059,6 @@ Your narrative:
 "Topological features reveal intrinsic structure" (67% clustering)
 "This suggests entailment has geometric, not just semantic, foundations"
 
-Novelty:
-
 First systematic evaluation of unsupervised NLI clustering
 Novel application of topological features to logical reasoning
 Fundamental insight: Logical relationships have geometric structure; this unlocks the implications in the abstract
@@ -813,34 +1071,28 @@ Random clustering: 33% (chance)
 SBERT semantic clustering: 36% (your baseline)
 Simple statistical features: Likely 40-45%
 
+
 Related Work:
 
 Sentence clustering papers (but not NLI-specific)
 Unsupervised semantic tasks (but different objectives)
-Geometric approaches to logic (but not empirical)
+Validates geometric approaches to logic (which have been theorised but not empirical demonstrated??)
 
-Recommendation
-Emphasize the clustering results as your primary contribution:
 
-Novel evaluation paradigm: "Unsupervised entailment structure discovery"
-Lack of existing benchmarks: Makes your work pioneering
-Strong performance gap: 67% vs 36% is compelling
-Fundamental insight: Topology captures logic better than semantics for unsupervised tasks
 
-De-emphasize classification as "validation that topological features are complementary to semantic ones" but note that clustering is where the geometric approach really shines.
-This positions your work as opening a new research direction rather than incrementally improving existing benchmarks!
 
-`
-
-\section{Translating class-level topological signatures to sample-level: Constraints of Topological Data Analysis}
-\label{sec: class-level to sample-level}
-\section{Baseline clustering and classification performance on SNLI, MNLI, and ChaosNLI datasets}
-\section{Implementation: Experimental set-up and design}
-
-- ORDER EMBEDDING MODEL LEARNS FROM FLAWS OF ORDER EMBEDDING MODEL IN CHAPTER 3 BY HAVING SEPARATE MARGIN LOSSES FOR NEUTRAL AND CONTRADICTION --- ALSO INSTEAD OF DOING ORDER AND ASYMMETRIC LOSS JOINTLY; COMPETING TENSIONS BETWEEN LOSSES; WE USE SEPARATE ORDER AND ASYMMETRIC MODELS NOW... 
-
-\section{Evaluation of experimental results and summary of \ref{rq:second}}
+\section{Summary of findings and verdict on \ref{rq:second}}
 - Can topological features capture semantic ambiguity and uncertainty patterns that semantic features miss? (ChaosNLI)
+
+- Then how we massively improve ChaosNLI using topological features -- both datasets
+- Speak about the conclusions/summary to draw from this:
+My conclusion from this is that:
+Their are distinct topological patterns for entailment, neutral and contradiction logical relationships (which we showed with the 100% class-level clustering accuracy results I achieved a while ago)
+The individual premise-hypothesis sample topology encoded in the persistence images I used for these experiments also encodes these distinct topological relationships.
+By training a CNN on the a dataset of ~200k labelled persistence images, with a softmax classification head, the CNN learns to detect these distinct topological signatures that represent entailment, neutral and contradiction relationships respectively
+When we run the unseen test samples through this CNN, the logits produced by the CNN classification head are able to measure the extent to which a given test premise-hypothesis sample exhibits the aforementioned 'entailment', 'neutral', or 'contradiction' topologies, with the output logits reflective of this. 
+These output logits provide a strong supplementary signal for how human annotators would perceive a given premise-hypothesis sample to be either entailment, neutral, or contradiction; and as such the JSD and KL-Divergence measures improve for every single SOTA baseline model on ChaosNLI
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -901,5 +1153,71 @@ Now this section can focus solely on compression for the purpose of learning the
 -- Availability of data and materials (repo link; plus any other data)
     - ChaosNLI, SNLI, MNLI, PHD calculations
 -- Ethics/Sustainability
+
+\chapter{Appendix}
+\label{ch:Appendix}
+
+INCLUDE TRAINING PLOTS OF DIFFERENT ORDER EMBEDDING AND ASYMMETRY MODELS!!!!
+CAN ALSO INCLUDE CONFUSION MATRICES FOR CLUSTERING IN CH4
+
+% Experiment 2 clustering results table
+\begin{table}[H]
+\centering
+\caption{Experiment 2: Clustering Performance Results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder)}
+\label{tab:experiment_2_results_mnli}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+\begin{tabular}{@{}l|ccccc@{}}
+\toprule
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\midrule
+\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\midrule
+Euclidean & 67.0\% & 0.565 & 0/10 &  &  \\
+Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
+Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
+Cosine & 72.7\% & 0.443 & 0/10 & &  \\
+Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
+Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
+\midrule
+\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 70.3\% & 0.652 & 10/10 & & \\
+Manhattan & 38.7\% & -0.324 & 0/10 & & \\
+Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
+Cosine & 99.7\% & 0.815 & 9/10 & & \\
+Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
+Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
+Canberra & 33.3\% & 0.000 & 0/10 & & \\
+Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
+\midrule
+\multicolumn{6}{l}{\textbf{Order Concatenation}} \\
+\midrule
+Euclidean & 70.0\% & 0.535 & 0/10 & & \\
+Manhattan & 42.3\% & 0.827 & 0/10 & & \\
+Chebyshev & 70.7\% & 0.460 & 0/10 & & \\
+Cosine & 64.0\% & 0.505 & 0/10 & & \\
+Minkowski 3 & 68.7\% & 0.514 & 0/10 & & \\
+Minkowski 4 & 66.3\% & 0.552 & 0/10 & & \\
+Canberra & 35.0\% & 0.483 & 0/10 & & \\
+Bray-Curtis & 65.7\% & 0.495 & 0/10 & & \\
+\midrule
+\multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
+\midrule
+Euclidean & 68.0\% & 0.511 & 0/10 & & \\
+Manhattan & 66.0\% & 0.524 & 0/10 & & \\
+Chebyshev & 70.3\% & 0.456 & 0/10 & & \\
+Cosine & 67.3\% & 0.496 & 0/10 & & \\
+Minkowski 3 & 69.0\% & 0.526 & 0/10 & & \\
+Minkowski 4 & 68.7\% & 0.528 & 0/10 & & \\
+Canberra & 46.0\% & 0.694 & 0/10 & & \\
+Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
 
 \end{document}
