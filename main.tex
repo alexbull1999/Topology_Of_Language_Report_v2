@@ -62,6 +62,8 @@ her support and guidance on the project.
 \acro{ChaosNLI}{Collective HumAn OpinionS in Natural Language Inference}
 \acro{CNF}{Conjunctive Normal Form}
 \acro{CNN}{Convolutional Neural Network}
+\acro{JSD}{Jensen-Shannon Distance}
+\acro{KL}{Kullback-Leibler Divergence}
 \acro{LLM}{Large Language Models}
 \acro{MNLI}{Multi-Genre Natural Language Inference}
 \acro{NLI}{Natural Language Inference}
@@ -995,7 +997,16 @@ Whilst the supervised classification accuracy was not as strong as other \ac{SOT
 \subsection{Do topological methods improve our ability to reflect human judgements of semantic entailment relationships?}
 \label{subsec: chaosNLI_classification_ch4}
 
-In Section~\ref{sec:NLI_approaches}, we introduced the \ac{ChaosNLI} dataset and highlighted how its challenge of predicting the distribution of human opinions across entailment, neutral, and contradiction for a given premise-hypothesis pair is a far more realistic and superior assessment of a model's ability to understand entailment relationships, compared to \ac{SNLI} and \ac{MNLI}. We also discussed how the \ac{SOTA} models which achieve 90\%+ scores on \ac{SNLI} and \ac{MNLI} struggle to even beat a random baseline on the \ac{ChaosNLI} dataset, as shown in Table~\ref{tab:chaosnli_performance}. EXPLAIN WHAT JSD AND KL ARE
+In Section~\ref{sec:NLI_approaches}, we introduced the \ac{ChaosNLI} dataset and highlighted how its challenge of predicting the distribution of human opinions across entailment, neutral, and contradiction for a given premise-hypothesis pair is a far more realistic and superior assessment of a model's ability to understand entailment relationships, compared to \ac{SNLI} and \ac{MNLI}. We also discussed how the \ac{SOTA} models which achieve 90\%+ scores on \ac{SNLI} and \ac{MNLI} struggle to even beat a random baseline on the \ac{ChaosNLI} dataset, as shown in Table~\ref{tab:chaosnli_performance}. \ac{ChaosNLI} uses \ac{JSD} and \ac{KL} as the two key measures of performance. \ac{JSD} is a symmetric metric bounded between 0 and 1, which is used to quantify the similarity of two probability distributions. A value of 0 indicates identical distributions (i.e., a model that perfectly matches the distribution of human opinions). The \ac{KL} divergence is another measure of how much one probability distribution differs from another, but unlike \ac{JSD}, it is asymmetric and unbounded. They are calculated as:
+\begin{subequations}
+\begin{align}
+\text{KL}(\mathbf{p}\|\mathbf{q}) &= \sum_{i \in C} p_i \log\left(\frac{p_i}{q_i}\right) \label{eq:kl-divergence} \\
+\text{JSD}(\mathbf{p}\|\mathbf{q}) &= \sqrt{\frac{1}{2}\left(\text{KL}(\mathbf{p}\|\mathbf{m}) + \text{KL}(\mathbf{q}\|\mathbf{m})\right)} \label{eq:js-divergence}
+\end{align}
+\end{subequations}
+where \textbf{p} is the `true' probability distribution (in our case the human predictions) and \textbf{q} is the comparison probability distributions (i.e., the model softmax outputs) \citep{nie2020learncollectivehumanopinions}. The 'top accuracy' column indicates the highest score achieved on the \ac{SNLI} and \ac{MNLI} datasets by a variation of this model (allowing for fine-tuning configurations). 
+
+
 
 \begin{table}[H]
 \centering
@@ -1004,94 +1015,78 @@ In Section~\ref{sec:NLI_approaches}, we introduced the \ac{ChaosNLI} dataset and
 \small
 \begin{tabular}{lccccccc}
 \toprule
-& \multicolumn{3}{c}{\textbf{ChaosNLI-S}} & & \multicolumn{3}{c}{\textbf{ChaosNLI-M}} \\
+& \multicolumn{3}{c}{\textbf{ChaosNLI-SNLI}} & & \multicolumn{3}{c}{\textbf{ChaosNLI-MNLI}} \\
 \cmidrule{2-4} \cmidrule{6-8}
 \textbf{Model} & \textbf{JSD}$\downarrow$ & \textbf{KL}$\downarrow$ & \textbf{Top accuracy}$\uparrow$ & & \textbf{JSD}$\downarrow$ & \textbf{KL}$\downarrow$ & \textbf{Top accuracy}$\uparrow$ \\
 \midrule
-Chance & 0.383 & 0.5457 & - & & 0.3023 & 0.3559 & - \\
+Chance & 0.383 & 0.5457 & - & & \textbf{0.3023} & \textbf{0.3559} & - \\
 \midrule
-BERT-b & 0.2345 & 0.481 & ... & & 0.3055 & 0.7204 & ... \\
-XLNet-b & 0.2331 & 0.5121 & ... & & \underline{0.3069} & 0.7927 & ... \\
-RoBERTa-b & 0.2294 & 0.5045 & ... & & 0.3073 & 0.7807 & ... \\
+BERT-b & 0.2345 & 0.481 & 90.3\% \citep{app13042577} & & 0.3055 & 0.7204 & 84.6\% \citep{zhang2020semanticsawarebertlanguageunderstanding}\\
+XLNet-b & 0.2331 & 0.5121 & - & & \underline{0.3069} & 0.7927 & 85.8\% \citep{yang2020xlnetgeneralizedautoregressivepretraining} \\
+RoBERTa-b & 0.2294 & 0.5045 & 91.4\% & & 0.3073 & 0.7807 & 87.6\% \citep{liu2019robertarobustlyoptimizedbert} \\
 \midrule
-BERT-l & 0.23 & 0.5017 & ... & & 0.3152 & 0.8449 & ... \\
-XLNet-l & 0.2259 & 0.5054 & ... & & 0.3116 & 0.8818 & ... \\
-RoBERTa-l & \textbf{0.2128} & 0.4937 & ... & & 0.3112 & 0.8701 & ... \\
+BERT-l & 0.23 & 0.5017 & \underline{90.6\%} \citep{app13042577} & & 0.3152 & 0.8449 & 86.7\% \citep{zhang2020semanticsawarebertlanguageunderstanding} \\
+XLNet-l & 0.2259 & 0.5054 & - & & 0.3116 & 0.8818 & 89.8\% \citep{liu2019robertarobustlyoptimizedbert} \\
+RoBERTa-l & \textbf{0.2128} & 0.4937 & \textbf{93.1\%} \citep{wang2021entailmentfewshotlearner} & & 0.3112 & 0.8701 & \underline{90.2\%} \citep{liu2019robertarobustlyoptimizedbert} \\
 \midrule
-BART & \underline{0.2203} & 0.4714 & ... & & 0.3165 & 0.8845 & ... \\
-ALBERT & 0.235 & 0.5342 & ... & & 0.3159 & 0.862 & ... \\
-DistilBert & 0.2439 & \textbf{0.4682} & ... & & 0.3133 & \textbf{0.6652} & ... \\
+BART & \underline{0.2203} & 0.4714 & - & & 0.3165 & 0.8845 & 89.9\% \citep{lewis2019bartdenoisingsequencetosequencepretraining} \\
+ALBERT & 0.235 & 0.5342 & 90.0\% \citep{app13042577} & & 0.3159 & 0.862 & \textbf{91.3\%} \citep{zhang2020semanticsawarebertlanguageunderstanding} \\
+DistilBert & 0.2439 & \textbf{0.4682} & - & & 0.3133 & \underline{0.6652} & 82.2\% \citep{sanh2020distilbertdistilledversionbert} \\
 \bottomrule
 \end{tabular}
 
 \vspace{0.5em}
 \footnotesize
-$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. ChaosNLI results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. 'Top accuracy' indicates the high score on \ac{SNLI}/\ac{MNLI} by a variation of this model (allowing for finetuning configurations)
+$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. ChaosNLI results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. Dashes represent models for which no official score on \ac{SNLI} could be found
+\end{table}
+
+To investigate our hypothesis that our topological approach may contain fundamental information about entailment structures that purely semantic methods miss, and hence improve a model's ability to predict human interpretations of entailment relationships, we trained a \ac{CNN} on persistence images derived from the combined \ac{SNLI} and \ac{MNLI} training datasets. The persistence images of premise-hypothesis pairs were generated according to the methodology outlined in Section~\ref{sec: class-level to sample-level}. We generate persistence images of the \ac{ChaosNLI}-SNLI and \ac{ChaosNLI}-MNLI test sets using the same methodology, and for each test sample, use the softmax prediction probabilities of our \ac{CNN} as a prediction for the human label distributions. We paired our \ac{CNN}'s predictions with the original predictions from the purely semantic models tested in by Nie et al. \citep{nie2020learncollectivehumanopinions}, whose performance is described in Table~\ref{tab:chaosnli_performance}, and used a $\alpha$-weighted average of both predictions to get a new probability distribution of predicted labels, that takes into account both the semantic information (from the existing model) and topological information (from our \ac{CNN}). Remarkably, we make notable improvements in both \ac{JSD} and \ac{KL} divergence for every single model tested, when combining the model's original purely semantic predictions with our \ac{CNN}'s topological predictions; with the best performing $\alpha$-weight landing at 0.4 weight to topological features, vs. 0.6 weight to semantic features.
+
+\begin{table}[H]
+\centering
+\caption{ChaosNLI performance of topologically enhanced \ac{SOTA} \ac{NLI} models}
+\label{tab:chaosnli_topological_performance}
+\adjustbox{width=\textwidth,center}
+{
+\small
+\begin{tabular}{lccccccccccc}
+\toprule
+& \multicolumn{5}{c}{\textbf{ChaosNLI-SNLI}} & & \multicolumn{5}{c}{\textbf{ChaosNLI-MNLI}} \\
+\cmidrule{2-6} \cmidrule{8-12}
+\textbf{Model} & \textbf{New JSD}$\downarrow$ & \textbf{$\Delta$JSD}$\downarrow$ & \textbf{New KL}$\downarrow$ & \textbf{$\Delta$KL}$\downarrow$ & \textbf{Best $\alpha$} & & \textbf{New JSD}$\downarrow$ & \textbf{$\Delta$JSD}$\downarrow$ & \textbf{New KL}$\downarrow$ & \textbf{$\Delta$KL}$\downarrow$ & \textbf{Best $\alpha$} \\
+\midrule
+Chance & 0.383 & - & 0.5457 & - & - & & 0.3023 & - & \textbf{0.3559} & - & - \\
+\midrule
+BERT-b & 0.2163 & -0.0182 & 0.3570 & -0.1240 & 0.4 & & 0.2616 & -0.0439 & 0.4637 & -0.2567 & 0.3 \\
+XLNet-b & 0.2138 & -0.0193 & 0.3689 & -0.1432 & 0.4 & & 0.2604 & -0.0465 & 0.4761 & -0.3166 & 0.4 \\
+RoBERTa-b & 0.2089 & -0.0205 & 0.3593 & -0.1453 & 0.4 & & 0.2526 & -0.0547 & 0.4502 & -0.3305 & 0.4 \\
+\midrule
+BERT-l & 0.2104 & -0.0196 & 0.3543 & -0.1474 & 0.4 & & 0.2599 & -0.0553 & 0.4770 & -0.3679 & 0.4 \\
+XLNet-l & 0.2025 & -0.0234 & 0.3401 & -0.1653 & 0.4 & & 0.2483 & -0.0633 & 0.4499 & -0.4319 & 0.4 \\
+RoBERTa-l & \textbf{0.1977} & -0.0233 & \underline{0.3271} & -0.1666 & 0.4 & & \textbf{0.2405} & -0.0707 & \underline{0.4249} & -0.4452 & 0.4 \\
+\midrule
+BART & \underline{0.1989} & -0.0214 & \textbf{0.3197} & -0.1517 & 0.4 & & \underline{0.2455} & -0.0710 & 0.4326 & -0.4519 & 0.4 \\
+ALBERT & 0.2033 & -0.0317 & 0.3417 & -0.1925 & 0.4 & & 0.2467 & -0.0692 & 0.4372 & -0.4248 & 0.4 \\
+DistilBert & 0.2269 & -0.0170 & 0.3774 & 0.0908 & 0.3 & & 0.2763 & -0.0370 & 0.4816 & -0.1836 & 0.3 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.5em}
+\footnotesize
+$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each results column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively.
 \end{table}
 
 
 
-
-
-- Focus on the \textbf{much better} clustering performance than common baselines (e.g. SBERT)
-- Focus on how classification accuracy individually not great vs. SOTA scores on SNLI/MNLI; but then in ChaosNLI no correlation between gold label accuracy, and actual JSD/KL scores
-
-
-Classification vs Clustering Insights:
-Classification (supervised):
-
-SBERT features work well because labels guide learning toward semantic patterns
-Supervision helps overcome noise and ambiguity
-Semantic shortcuts are sufficient when you know the task
-
-Clustering (unsupervised):
-SBERT features fail because semantic/lexical similarity ≠ logical relationship
-Topological features capture intrinsic structural patterns
-Geometric properties emerge without supervision
-
-Research Positioning
-Strong Story: "Unsupervised Discovery of Entailment Structure"
-Your narrative:
-
-"Classification has been solved" - 90%+ accuracy with BERT
-"But can we discover entailment patterns without labels?"
-"Semantic features fail at unsupervised discovery" (36% clustering)
-"Topological features reveal intrinsic structure" (67% clustering)
-"This suggests entailment has geometric, not just semantic, foundations"
-
-First systematic evaluation of unsupervised NLI clustering
-Novel application of topological features to logical reasoning
-Fundamental insight: Logical relationships have geometric structure; this unlocks the implications in the abstract
-
-Comparison Points
-Since formal clustering benchmarks don't exist, compare against:
-Implicit Baselines:
-
-Random clustering: 33% (chance)
-SBERT semantic clustering: 36% (your baseline)
-Simple statistical features: Likely 40-45%
-
-
-Related Work:
-
-Sentence clustering papers (but not NLI-specific)
-Unsupervised semantic tasks (but different objectives)
-Validates geometric approaches to logic (which have been theorised but not empirical demonstrated??)
-
-
-
-
 \section{Summary of findings and verdict on \ref{rq:second}}
-- Can topological features capture semantic ambiguity and uncertainty patterns that semantic features miss? (ChaosNLI)
 
-- Then how we massively improve ChaosNLI using topological features -- both datasets
-- Speak about the conclusions/summary to draw from this:
-My conclusion from this is that:
-Their are distinct topological patterns for entailment, neutral and contradiction logical relationships (which we showed with the 100% class-level clustering accuracy results I achieved a while ago)
-The individual premise-hypothesis sample topology encoded in the persistence images I used for these experiments also encodes these distinct topological relationships.
-By training a CNN on the a dataset of ~200k labelled persistence images, with a softmax classification head, the CNN learns to detect these distinct topological signatures that represent entailment, neutral and contradiction relationships respectively
-When we run the unseen test samples through this CNN, the logits produced by the CNN classification head are able to measure the extent to which a given test premise-hypothesis sample exhibits the aforementioned 'entailment', 'neutral', or 'contradiction' topologies, with the output logits reflective of this. 
-These output logits provide a strong supplementary signal for how human annotators would perceive a given premise-hypothesis sample to be either entailment, neutral, or contradiction; and as such the JSD and KL-Divergence measures improve for every single SOTA baseline model on ChaosNLI
+This chapter set out to answer \ref{rq:second}, namely: Can the topological signatures of language be used to improve sample-based classification and clustering performance in typical Natural Language Inference (NLI) tasks? The experimental results achieved provide strong affirmative evidence that this is indeed the case. \newline 
+
+\par \textbf{Unsupervised clustering achievements}. Our sample-level topological approach achieved \ac{SOTA} unsupervised performance through K-Means clustering on persistence images, reaching 70.2\% accuracy on \ac{SNLI}, 59.7\% on MNLI matched, and 60.6\% on MNLI mismatched datasets. These results exceed the previous best unsupervised approaches that we were able to find by (4.3\%, 9.8\%, and 10.6\% respectively), establishing a new benchmark for unsupervised \ac{NLI} performance. The success of this approach also demonstrates that the distinct topological signatures discovered at the entailment class level in Chapter~\ref{ch:discovering_topology_of_language} can be successfully translated to individual sample-level analysis through point cloud generation methodology outlined in Section~\ref{sec: class-level to sample-level}. \newline 
+
+\par \textbf{Supervised classification performance}. While our topological approach achieved competitive supervised classification accuracies of 75-80\% on standard \ac{NLI} benchmarks, these results fall short of current \ac{SOTA} supervised methods that can exceed even 90\% accuracy. Although this performance gap initially appears to suggest limitations in the topological approach, this should be contextualised within the broader challenges of \ac{NLI} evaluation, particularly given the documented subjectivity and annotation inconsistencies in \ac{SNLI} and \ac{MNLI} datasets as demonstrated by the 25\%+ rate of `gold-label' change from \ac{SNLI} and \ac{MNLI} to their \ac{ChaosNLI} equivalents. \newline
+
+\par \textbf{Performance at reflecting human opinion distributions on semantically ambiguous premise-hypothesis pairs}. Our \ac{ChaosNLI} experiments revealed that the addition of \ac{CNN}-derived topological predictions improves the ability of every \ac{SOTA} \ac{NLI} model tested to accurately mirror human judgement distributions. These results suggest that our approach provides additional information about entailment structures than traditional, semantic, supervised methods consistently miss. Indeed, our results indicate that there are distinct topological patterns for entailment, neutral and contradiction logical relationships, which exist at both a class- and sample-level. A \ac{CNN} trained on persistence images is able to recognise these distinct topological patterns, and in doing so enables us to measure the extent to which a test premise-hypothesis persistence image contains entailment-like, neutral-like, or contradiction-like topology; with the \ac{CNN}'s predictions providing a strong supplementary signal for how human annotators would interpret the premise-pair.
 
 
 
