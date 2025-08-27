@@ -32,12 +32,12 @@ Semantic entailment refers to the question of whether a hypothesis $h$, is entai
 In this thesis, we begin work to bridge the lack of `deeper' semantic understanding held by LLMs. To do this, we apply novel approaches for understanding semantic entailment through \ac{TDA}, and investigate whether a more fundamental nature of semantic meaning can be discovered and measured in the topology of language. Specifically, we focus on answering three research questions:
 \begin{enumerate}[label=RQ\arabic*]
 \item \label{rq:first} Do logically distinct semantic relationships - such as those of entailment, neutral, and contradiction - exhibit an inherent and unique topology, that surpasses simple lexical differences, and captures logical, semantic meaning? 
-\item \label{rq:second} Can the topological signatures of language be used to improve classification and clustering performance in typical \ac{NLI} tasks?
-\item \label{rq:third} Can a topology of language be distilled into a significantly compressed latent space, and, if so, how well do \ac{NLI} classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original language embeddings?
+\item \label{rq:second} Can the topological signatures of entailment classes be used to improve classification and clustering performance in typical \ac{NLI} tasks?
+\item \label{rq:third} Can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do \ac{NLI} classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?
 \end{enumerate}
 
 The implications of these questions are wide-reaching. If answered successfully and affirmatively - indicating the existence of distinct topologies for entailing, neutral, and contradictory sentence pairs - it would pave the way for future work to:
-\begin{itemize}
+\begin{itemize}[itemsep=2pt]
     \item Model and learn an entailment, neutral, and contradiction `logical' manifold;
     \item Use the entailment manifold model as a regularizer in LLM training that rewards entailing responses, thereby reducing hallucinations, improving factual consistency and enabling interpretable training (i.e., visualizing how responses move toward the entailment manifold), and;
     \item From a given premise, transform a contradictory hypothesis/response (e.g., a LLM hallucination), into the `nearest' logically entailing hypothesis/response without having to regenerate an answer from scratch.
@@ -62,6 +62,7 @@ her support and guidance on the project.
 \acro{ChaosNLI}{Collective HumAn OpinionS in Natural Language Inference}
 \acro{CNF}{Conjunctive Normal Form}
 \acro{CNN}{Convolutional Neural Network}
+\acro{CV}{Coefficient of Variation}
 \acro{JSD}{Jensen-Shannon Distance}
 \acro{KL}{Kullback-Leibler Divergence}
 \acro{LLM}{Large Language Models}
@@ -240,6 +241,11 @@ where $\mathbb{H}$ is a set of \textit{simple} hypergraphs such that $\mathbb{H}
 \begin{itemize}[itemsep=0pt]
     \item \textbf{Partial Order}: The subsumption relation creates a partial order between the hypergraphs involved. For example, if $H_A \sqsubseteq H_B$, then we can colloquially think of $H_B$ as `higher' in the lattice than $H_A$, where the higher position corresponds to greater generality or logical weakness.
     \item \textbf{Lattice Operations}: Given any two hypergraphs $H_A$ and $H_B$, we can state that their \textit{join} $(H_A \lor H_B)$ is the hypergraph representing the weakest formula that \textbf{both entail}; whilst their \textit{meet} $(H_A \land H_B)$ is the hypergraph representing the strongest formula that \textbf{entails both}
+     \item \textbf{De-Morgan Structure For Negation}: Logical negation can be accomplished using the blocker function $\tau$, which allows the following logical rules to hold true:
+    \begin{itemize}[topsep=0pt]
+        \item $\tau(\tau(H_A)) = H_A$, i.e. double negation
+        \item $H_A \sqsubseteq H_B \iff \tau(H_B) \sqsubseteq \tau(H_A)$, i.e. order reversal under negation
+    \end{itemize}
 \end{itemize}
 
 These findings are key for several reasons. Firstly, the hypergraph framework, as noted by Jennings et al. \citep{leibnizianAnalysis}, is capable of representing logical entailments of arbitrary complexity - i.e. regardless of how complex the logical premise-hypothesis pair become, they can be captured and organized on the hypergraph-lattice. This ensures their applicability to questions of semantic entailment in natural language, whose complexity can be greater than certain simple examples of logical entailment. Secondly, the theory that entailment relationships - via the subsumption property - form lattices provides a bridge from discrete logical topographic structures (i.e. hypergraphs), to a continuous geometric space, where notions of `height' (how general vs. how specific a formula is), `distance' (how many steps in the lattice separate two formulae), and `directions' (moving up the lattice, as generalization, and moving down, as specialization) are all present. Crucially, we can also theorise as to how neutral and contradictory semantic relationships will fail - in different ways - to adhere to the well-structured lattice rules laid out above. A contradiction relationship, for example, would likely actively infringe the subsumption principle, with the premise, $p$, being at the `higher' or more general level in the lattice, than the hypothesis, $h$, that it is supposed to entail. Whereas, for neutral relationships, it would be likelier for $p$ and $h$ to be at the same `height', or level of generality, on the lattice, with no direct subsumption relationships. \newline
@@ -840,8 +846,8 @@ The results from our experiments affirm conclusively that highly distinct topolo
 
 To our knowledge, this is the first work to discover such clear and robust topological signals distinguishing logical semantic relationships in natural language, which opens a range of research avenues centred around understanding entailment through geometric and topological analysis rather than purely lexical or syntactic approaches. For the purpose of this thesis in particular, these  findings pave the way for further investigations into the topology of semantic entailment, including: 
 \begin{itemize}[itemsep=2pt]
-    \item Leveraging these topological differences to improve entailment classification performance beyond current state-of-the-art methods (\ref{rq:second});
-    \item Investigating the precise nature of these topological differences (i.e., what do these topological differences manifest as?), while developing methods to preserve entailment class topologies in compressed latent representations (\ref{rq:third})
+    \item Leveraging these topological differences to improve entailment classification performance beyond current \ac{SOTA} methods (\ref{rq:second}, addressed in Chapter~\ref{ch:topological_classification_clustering});
+    \item Investigating the precise nature of these topological differences (i.e., what do the topological differences manifest as?), while developing methods to preserve entailment class topologies in compressed latent representations (\ref{rq:third}, addressed in Chapter~\ref{ch:topology_compressed_space})
 \end{itemize} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -960,7 +966,7 @@ The sample-level `clustering' experiment is essentially an unsupervised `classif
 \end{tabular}
 \end{table}
 
-We compare our topological method results against these unsupervised benchmarks on both \ac{SNLI} and \ac{MNLI} datasets. To provide a further reference point, we also take the feature extraction methodology from Facebook Research's \textbf{InferSent} paper \citep{conneau2018supervisedlearninguniversalsentence}, which achieved up to 85\% accuracy on \ac{SNLI} in a supervised setting, and evaluate its performance in this unsupervised clustering task. The InferSent feature extraction methodology uses a 3072D feature vector for classification, formed of the concatenation, element-wise product, and absolute element-wise difference of the 768D encodings of a given premise and hypothesis.
+We compare our topological method's\footnote{Our results are using the Bray-Curtis distance metric for the persistent homology analysis. Bray-Curtis and Cosine metrics produced the strongest results, which was expected given their strong performance in the class-level experiments in Chapter~\ref{ch:discovering_topology_of_language}} results against these unsupervised benchmarks on both \ac{SNLI} and \ac{MNLI} datasets. To provide a further reference point, we also take the feature extraction methodology from Facebook Research's \textbf{InferSent} paper \citep{conneau2018supervisedlearninguniversalsentence}, which achieved up to 85\% accuracy on \ac{SNLI} in a supervised setting, and evaluate its performance in an equivalent unsupervised clustering task using the same K-Means Clustering as our topological method. The InferSent feature extraction methodology uses a 3072D feature vector for classification, formed of the concatenation, element-wise product, and absolute element-wise difference of the 768D encodings of a given premise and hypothesis.
 
 \begin{table}[H]
 \centering
@@ -1071,7 +1077,6 @@ DistilBert & 0.2269 & -0.0170 & 0.3774 & 0.0908 & 0.3 & & 0.2763 & -0.0370 & 0.4
 \bottomrule
 \end{tabular}
 }
-\vspace{0.5em}
 \footnotesize
 $\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each results column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively.
 \end{table}
@@ -1094,30 +1099,130 @@ This chapter set out to answer \ref{rq:second}, namely: Can the topological sign
 \chapter{Preserving topological signatures of entailment in a compressed latent space (\ref{rq:third})}
 \label{ch:topology_compressed_space}
 
----- OKAY
-Now this section can focus solely on compression for the purpose of learning the manifold, rather than classification accuracies
-- We talk about the loss functions (Moor topological, pure reconstruction)
-- We talk about the clustering then conducted on latent features...
-- We talk about persistence image prototypes and comparison to them; with some pics of that
---->> I.E. ONE OF THE FIRST THINGS SHOULD BE; WHAT IS THE ORIGINAL TOPOLOGY OF THE ENTAILMENT CLASSES   
-- Consistence of PH-Dims for H0 
-
-- We can also though mention -- by the way -- doing this means we can get quite high classification accuracies alreadyu just with k-NN
-- Suggesting something about investigating local topology in future work?!!?
-- Constraints of local topology or something?
-
----
-
-
 
 \section{Problem formulation and motivation}
-- e.g. future work for modelling manifold of entailment
-\section{Persistent Homology Dimension of Entailment Classes implies the ability to preserve the topological signatures in a lower-dimensional space}
-\section{Original 1536D topological signatures by entailment class}
+In Chapters~\ref{ch:discovering_topology_of_language} and~\ref{ch:topological_classification_clustering} we identified the existence of topological differences between semantic entailment classes, through which we achieved noteworthy results on clustering and classification tasks at both a class-level and individual sample-level. In light of these results, this chapter focuses on:
+i) analysing the nature of these topological differences and exploring how they manifest, and ii) investigating the ability to preserve these topological differences in a significantly compressed latent space. \newline
+
+\par The motivation for this focus is multiple. Firstly, we want to understand the extent to which the topological differences between entailment classes demonstrated through the empirical results in Chapters~\ref{ch:discovering_topology_of_language} and~\ref{ch:topological_classification_clustering} are compatible with the theory that we laid out in Section~\ref{sec:geometric_conceptions_entailment}, which provided the grounding for our research and our expectation that topological differences between logically distinct entailment relationships would exist. Secondly, we want to test whether the topological differences can be preserved in a compressed latent space to identify the feasibility for future work to model a manifold of entailment, neutral, and contradiction logical relationships respectively. This is a highly attractive objective as it would enable one to:
+\begin{itemize}
+    \item Use the entailment manifold model as a regularizer in LLM training that rewards entailing responses, thereby reducing hallucinations, improving factual consistency and enabling interpretable training (i.e., visualizing how responses move toward the entailment manifold), and;
+    \item From a given premise, transform a contradictory hypothesis/response (e.g., a LLM hallucination), into the `nearest' logically entailing hypothesis/response without having to regenerate an answer from scratch. 
+\end{itemize}
+
+
+We have reason to believe that it may be possible to model such an entailment manifold from our experimental results in Section~\ref{subsec:experiment_1_ch3} demonstrated that in both the `Simple Concatenation' and `Semantic Coherence' embedding spaces the \ac{PHD} of entailment samples was consistently lower than that of neutral, which in turn was simpler again than contradiction. As explained in Section~\ref{subsec:persistent_homology_intro}, \ac{PHD} is a measure of the intrinsic dimensionality of data, revealing how many degrees of freedom - or dimensions - are actually necessary to capture the essential relationships within that data. Across the eight distance metrics tested in the `Simple Concatenation' embedding space, the average entailment \ac{PHD} was 16.5, while neutral and contradiction were 22.6 and 25.0 respectively. This means that the number of dimensions required to contain all the essential structural information needed to model entailment, neutral, and contradiction relationships topologically is significantly less than the 1536-dimensional `Simple Concatenation' embedding space in which they were detected. Demonstrating the ability to preserve the topological differences between entailment classes observed in the original 1536-dimensional embeddings, in a compressed latent space of, e.g., 75 dimensions would reinforce our belief in the feasibility of learning of such a manifold.
+
+\section{Investigations into the nature of the topological differences between entailment classes observed in Chapters 3 and 4}
+
+To study the nature of the topological differences between entailment, neutral, and contradiction classes, we need to find an accurate representation of the typical or `prototype' topology per entailment class, from which we can make inter-class comparisons. However, it is not computationally feasible to use all $\sim$150,000 entailment, neutral, and contradiction premise-hypothesis pairs available in the \ac{SNLI} dataset in a single persistent homology analysis, to obtain per-class persistence diagrams composed of all possible samples. We hence must find a means of computing an `average' persistence diagram per class from smaller subsets of premise-hypothesis pairs. \newline
+
+\par To ensure that computing an `average' persistence diagram per entailment class would provide a reasonably representative view of the entire class' topology, we first check that regardless of which subset of entailment, neutral, or contradiction data points used to generate the persistence diagrams, the results would remain stable and consistent. To do this, we run 10 independent tests. In each test, we create 10 persistence diagrams per entailment class, with each persistence diagram generated from a different random sample of $\sim$1000 premise-hypothesis pairs from that class. For each of the 10 tests, we calculate the average of key topological statistics across the 10 persistence diagrams per class, including the total number of $H0$ and $H1$ features, and the total persistence (or lifespan) of these features. This allows us to calculate the \ac{CV} \footnote{CV = (Standard Deviation / Mean) $\times$ 100\%} of these average topological features, as a measure of the stability of the persistence diagrams per class. We present the results of this analysis on the `Simple Concatenation' embedding space with both euclidean and cosine distance matrices, whose very low \ac{CV} scores are representative of the stable class-level topology across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. 
+
+\begin{table}[H]
+\centering
+\caption{Coefficient of Variation results for different distance metrics}
+\label{tab:cv_results_combined}
+\adjustbox{width=\textwidth,center}
+{
+\begin{tabular}{lcccc}
+\toprule
+\multicolumn{5}{c}{\textbf{Simple Concatenation + Cosine}} \\
+\midrule
+\textbf{Class} & \textbf{$H_0$ Total Persistence CV} & \textbf{$H_1$ Total Persistence CV} & \textbf{$H_0$ Total Features CV} & \textbf{$H_1$ Total Features CV} \\
+\midrule
+entailment & 0.9\% & 3.5\% & 0.0\% & 3.7\% \\
+neutral & 0.6\% & 2.9\% & 0.0\% & 2.6\% \\
+contradiction & 0.6\% & 2.7\% & 0.0\% & 2.7\% \\
+\midrule
+\multicolumn{5}{c}{\textbf{Simple Concatenation + Euclidean}} \\
+\midrule
+\textbf{Class} & \textbf{$H_0$ Total Persistence CV} & \textbf{$H_1$ Total Persistence CV} & \textbf{$H_0$ Total Features CV} & \textbf{$H_1$ Total Features CV} \\
+\midrule
+entailment & 0.5\% & 3.9\% & 0.0\% & 3.8\% \\
+neutral & 0.3\% & 3.7\% & 0.0\% & 3.2\% \\
+contradiction & 0.4\% & 3.8\% & 0.0\% & 3.4\% \\
+\bottomrule
+\end{tabular}
+}
+\footnotesize
+Note, the 0.0\% variation in total $H_0$ features is to be expected. The total and maximum number of $H_0$ connected components is always equal to the total number of data points in the analysis when the `radius' of the Vietoris-Rips complex is 0. Since we are using samples of the same number of data points per entailment class, the total number of finite $H_0$ features is the same across classes, and equals one less than the total number of data points used (due to one infinite feature).  
+\end{table}
+
+Having established the high stability and consistency of the topology of entailment classes, we can confidently calculate an average or `prototype' persistence diagram per entailment class, from which we can analyse the nature of the topological differences that brought us clustering and classification successes in the previous chapters. Out of the 100 persistence diagrams used per class to conduct the topological stability analysis, we took a random subset of 10 for computational feasibility, and selected the medoid using the bottleneck distance \citep{bottleneck_distance, agami2020comparisonpersistencediagrams}. This allows us to find the persistence diagram from the subset which minimizes the sum of bottleneck distances to the other 9 persistence diagrams of its class - effectively identifying the most representative diagram in the set. The bottleneck distance measures the shortest distance for which all points between the two diagrams can be matched, with unmatched points assigned to the diagonal, as shown in Figure~\ref{fig:Bottleneck Distance}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.3\textwidth]{./figures/Persistence_Diagram_Matching.png}
+\caption{Bottleneck distance illustration, taken from Kono et al. \citep{kono2020studybaryonacousticoscillation} (p. 16). Note: A point without a counterpart in the other persistence diagram is matched with the diagonal}
+\label{fig:Bottleneck Distance}
+\end{figure}
+
+
+Below are the persistence diagrams from the `Simple Concatenation' embedding space, using the cosine distance persistence diagram as representative of the topological differences observed across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. Note that additional persistence diagrams are available in the Appendix, including from the `Semantic Coherence' embedding space which exhibited the same topological patterns apparent from the persistence diagrams below. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.7\textwidth]{./figures/Cosine_Prototype_Persim.png}
+\caption{$H_0$ and $H_1$ persistence diagrams for `Simple Concatenation' + Cosine}
+\label{fig:SBERT_Concat_Cosine_PersistenceDiagram}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{$H_0$ and $H_1$ Topological Statistics - `Simple Concatenation' + Cosine}
+\label{tab:sbert_concat_cosine_topo_stats}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} \\
+\midrule
+$H_0$ Features & 949 & 949 & 949 \\
+$H_0$ Total Persistence & 434.5 & 512.0 & 551.4 \\
+$H_0$ Max. Persistence & 0.73 & 0.74 & 0.75 \\
+$H_0$ Mean Persistence & 0.46 & 0.54 & 0.58 \\
+\midrule
+$H_1$ Features & 1529 & 2038 & 2793 \\
+$H_1$ Total Persistence & 65.1 & 76.3 & 102.3 \\
+$H_1$ Max. Persistence & 0.23 & 0.19 & 0.17 \\
+$H_1$ Mean Persistence & 0.043 & 0.037 & 0.037 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:SBERT_Concat_Cosine_PersistenceDiagram} and Table~\ref{tab:sbert_concat_cosine_topo_stats} provide insights into the exact nature of the topological differences between entailment class, that fit neatly into the theoretical expectation that entailment forms ordered lattice structures, outlined in Section~\ref{subsec:entailment as lattice}. \newline
+
+\par Firstly, the results demonstrate a consistent topological complexity hierarchy across entailment classes. Entailment consistently exhibits (including across other distance metrics and embedding spaces) the simplest topology, across $H_0$ total persistence, $H_1$ total features and $H_1$ total persistence\footnote{Note, the identical number of $H_0$ features is expected, and the result of persistence diagrams being computed on a total sample of 950 points per entailment class.}, followed consistently by neutral with medium complexity, while contradiction is always the most complex class topologically. This hierarchy correlates with the theoretical prediction made by Jennings et al. \citep{leibnizianAnalysis} that entailment relationships, which they describe as subsumption relationships of hypergraphs, manifest as geometrically ordered lattice structures in embedding space, that are governed by certain constraints, such as having to comply with partial ordering and rules for lattice operations. These constraints force entailing premise-hypothesis pairs to cluster coherently, with the shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. \newline
+
+\par Conversely, neutral and contradiction classes progressively violate these ordering principles and constraints that Jennings et al. \citep{leibnizianAnalysis} theorize entailment relationships are bound by. Neutral relationships, for example, lack direct subsumption (premise and hypothesis can be at similar generality levels), while contradictions can actively infringe subsumption by placing premises at levels of greater generality relative to their hypotheses. This theoretical breakdown of lattice constraints means that neutral and contradiction premise-hypothesis pairs cluster progressively unpredictably, as the ordering constraints are broken to progressively greater degrees. Topologically, this results in as increasing numbers of disconnected regions and gaps, leading to the greater number of $H_1$ features and $H_1$ total persistence measured empirically. \newline
+
+\par Secondly, we can see an inverse topological ordering with regards to 
+
+
+
+- Second, entailment H1 max and mean persistence consistently greater than neutral, which in turn is greater - but by smaller margins - than contradiction. Again this fits with theory, as it means the fewer entailment features that exist, are more stable and have longer lifespans... Higher values for max. and mean persistence correspond to more geometrically stable structures; for entailment the subsumption creates well-defined, stable geometric relationships. Even though there are fewer topological features, those that exist are highly persistent/stable. Whereas for neutral and contradiction, the lack of subsumption creates many weak, unstable features
+Lots of topological noise - many features that appear and disappear quickly
+
+
+
+
+- how much does it agree with our theoretical foundations?
+
+
+
+
 \section{Loss functions for topological preservation}
+- We talk about the loss functions (Moor topological, pure reconstruction, contrastive combinations)
+
+
+
+
 \section{Implementation: Experimental set-up and design}
 - Bottleneck distance comparison with prototypes
-- Clustering computation
+
+- We can also though mention -- by the way -- doing this means we can get quite high classification accuracies alreadyu just with k-NN
+
+
+
 \section{Evaluation of experimental results and summary of \ref{rq:third}}
 
 
@@ -1137,6 +1242,11 @@ Now this section can focus solely on compression for the purpose of learning the
 \section{Project summary}
 
 
+- Suggesting something about investigating local topology in future work?!!?
+- Constraints of local topology or something?
+
+
+
 %% bibliography
 \bibliographystyle{unsrt}
 \bibliography{References}
@@ -1149,8 +1259,9 @@ Now this section can focus solely on compression for the purpose of learning the
     - ChaosNLI, SNLI, MNLI, PHD calculations
 -- Ethics/Sustainability
 
-\chapter{Appendix}
-\label{ch:Appendix}
+\chapter{Appendix A: Results and Graphs}
+\label{ch:Appendix_A}
+
 
 INCLUDE TRAINING PLOTS OF DIFFERENT ORDER EMBEDDING AND ASYMMETRY MODELS!!!!
 CAN ALSO INCLUDE CONFUSION MATRICES FOR CLUSTERING IN CH4
@@ -1213,6 +1324,19 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/Euclidean_Prototype_Persim.png}
+\caption{$H_0$ and $H_1$ persistence diagrams for `Simple Concatenation' + Euclidean}
+\label{fig:SBERT_Concat_Euclidean_PersistenceDiagram}
+\end{figure}
+
+
+
+\chapter{Appendix B: Software Guidance}
+\label{ch:Appendix_B}
 
 
 \end{document}
