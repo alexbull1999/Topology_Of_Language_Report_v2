@@ -55,10 +55,14 @@ her support and guidance on the project.
 \chapter*{Notation}
 \addcontentsline{toc}{chapter}{Notation}
 
+\section*{Mathematical Notation}
+We use $|| ... ||$ to refer to the L2 norm
+
 \section*{Acronyms}
 
 \begin{acronym}[ChaosNLI] % The longest acronym for spacing
 \acro{BERT}{Bidirectional Encoder Representations from Transformers}
+\acro{BiLSTM}{Bidirectional Long Short-Term Memory}
 \acro{ChaosNLI}{Collective HumAn OpinionS in Natural Language Inference}
 \acro{CNF}{Conjunctive Normal Form}
 \acro{CNN}{Convolutional Neural Network}
@@ -67,6 +71,8 @@ her support and guidance on the project.
 \acro{KL}{Kullback-Leibler Divergence}
 \acro{LLM}{Large Language Models}
 \acro{MNLI}{Multi-Genre Natural Language Inference}
+\acro{MSE}{Mean Squared Error}
+\acro{MST}{Minimum Spanning Tree}
 \acro{NLI}{Natural Language Inference}
 \acro{NLP}{Natural Language Processing}
 \acro{NN}{Neural Network}
@@ -773,7 +779,7 @@ Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
 \midrule
-Euclidean & 70.3\% & 0.652 & 10/10 & & \\
+Euclidean & 70.3\% & 0.652 & 0/10 & & \\
 Manhattan & 38.7\% & -0.324 & 0/10 & & \\
 Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
 Cosine & 99.7\% & 0.815 & 9/10 & & \\
@@ -966,7 +972,7 @@ The sample-level `clustering' experiment is essentially an unsupervised `classif
 \end{tabular}
 \end{table}
 
-We compare our topological method's\footnote{Our results are using the Bray-Curtis distance metric for the persistent homology analysis. Bray-Curtis and Cosine metrics produced the strongest results, which was expected given their strong performance in the class-level experiments in Chapter~\ref{ch:discovering_topology_of_language}} results against these unsupervised benchmarks on both \ac{SNLI} and \ac{MNLI} datasets. To provide a further reference point, we also take the feature extraction methodology from Facebook Research's \textbf{InferSent} paper \citep{conneau2018supervisedlearninguniversalsentence}, which achieved up to 85\% accuracy on \ac{SNLI} in a supervised setting, and evaluate its performance in an equivalent unsupervised clustering task using the same K-Means Clustering as our topological method. The InferSent feature extraction methodology uses a 3072D feature vector for classification, formed of the concatenation, element-wise product, and absolute element-wise difference of the 768D encodings of a given premise and hypothesis.
+We compare our topological method's\footnote{Our results are using the Bray-Curtis distance metric for the persistent homology analysis. Bray-Curtis and Cosine metrics produced the strongest results, which was expected given their strong performance in the class-level experiments in Chapter~\ref{ch:discovering_topology_of_language}} results against these unsupervised benchmarks on both \ac{SNLI} and \ac{MNLI} datasets. To provide further reference point, we also take the feature extraction methodology from Facebook Research's \textbf{InferSent} paper \citep{conneau2018supervisedlearninguniversalsentence}, which achieved up to 85\% accuracy on \ac{SNLI} in a supervised setting, and evaluate its performance in an equivalent unsupervised clustering task using the same K-Means Clustering as our topological method. Following InferSent's methodology, we create a 3072D feature vector formed from the concatenation, element-wise product, and absolute element-wise difference of 768D sentence embeddings. However, we use \ac{SBERT} sentence embeddings rather than InferSent's \ac{BiLSTM} representations, thus testing whether InferSent's feature combination strategy can enable unsupervised clustering when applied to modern sentence representations.
 
 \begin{table}[H]
 \centering
@@ -976,8 +982,8 @@ We compare our topological method's\footnote{Our results are using the Bray-Curt
 \toprule
 \textbf{Approach} & \textbf{SNLI Acc.} & \textbf{MNLI Mat. Acc.} & \textbf{MNLI Mismat. Acc.}\\
 \midrule
-Topological Method & 70.2\% & 59.7\% & 60.6\% \\
-InferSent Feature Vector & 35.0\% & 45.5\% & 34.1\%\\
+Topological Method & 70.8\% & 59.7\% & 60.6\% \\
+\ac{SBERT} InferSent Feature Vector & 34.3\% & 34.0\% & 34.3\%\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -988,16 +994,30 @@ The success of our topological approach reveals that geometric and topological f
 \subsection{Evaluating supervised classification performance on \ac{SNLI} and \ac{MNLI} using the sample-level topological method}
 \label{subsec: supervised_classification_ch4}
 
-Given the encouraging performance achieved with unsupervised clustering, a logical next step was to evaluate whether the classification accuracy of our topological method could be improved through a supervised method, by feeding our persistence images into a \ac{CNN} for classification. 
+Given the encouraging performance achieved with unsupervised clustering, a logical next step was to evaluate whether the classification accuracy of our topological method could be improved through a supervised method, by feeding our persistence images into a \ac{CNN} for classification. We trained a \ac{CNN} on persistence images extracted from the \ac{SNLI} and \ac{MNLI} training set respectively, following the methodology outlined above for sample-based point cloud creation and persistence image extraction; improving our accuracy scores from the unsupervised K-Means Clustering baseline:
 
---- I actually think we need to rerun these experiments using full dataset of train persistence images... and full dataset comparison with InferSent SBERT baseline...
+\begin{table}[H]
+\centering
+\caption{Sample-based topological approach \ac{CNN} classification results}
+\label{tab:topological_sample_based_clustering}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Approach} & \textbf{SNLI Acc.} & \textbf{MNLI Mat. Acc.} & \textbf{MNLI Mismat. Acc.}\\
+\midrule
+Topological CNN & 78.1\% & ...\% & ...\% \\
+InferSent BiLSTM* & 84.5\% & ...\% & ...\%\\
+\bottomrule
+\end{tabular}
+\footnotesize
+*\ac{BiLSTM} is a type of recurrent neural network architecture
+\end{table}
 
 
-Performance led us to evaluate its classification accuracy <-- here not as good as traditional approaches, e.g. InferSent, other SNLI benchmarks for supervised approached... 
+Whilst the supervised classification accuracy achieved through our topological method was not as strong as other \ac{SOTA} supervised approaches, such as those in Table~\ref{tab:snli_leaderboard}, or the InferSent \ac{BiLSTM} supervised approach listed above for comparison, the dramatic discrepancy between our topological baseline's unsupervised classification accuracy and the equivalent unsupervised classification accuracy when using InferSent \citep{conneau2018supervisedlearninguniversalsentence} feature vectors, led us to wonder whether our topological approach was capturing something more fundamental regarding how entailment, neutral, and contradiction structures manifest themselves geometrically. \newline
 
-Whilst the supervised classification accuracy was not as strong as other \ac{SOTA} supervised approaches, the dramatic discrepancy between our topological baseline's unsupervised classification accuracy and the equivalent unsupervised classification accuracy when using InferSent \citep{conneau2018supervisedlearninguniversalsentence} feature vectors, led us to wonder whether our topological approach was capturing something more fundamental regarding how entailment, neutral, and contradiction structures manifest themselves geometrically. In Section~\ref{sec:NLI_approaches}, we argued that the very nature of the \ac{SNLI} and \ac{MNLI} classification challenges was inherently flawed, due to their pretence that language can have objective and certain interpretations.\newline
+\par In Section~\ref{sec:NLI_approaches}, we argued that the very nature of the \ac{SNLI} and \ac{MNLI} classification challenges was inherently flawed, due to their pretence that language can have objective and certain interpretations. In contrast, we argued that the fundamental subjectivity and ambiguity at the heart of language stands in opposition to the core of the \ac{SNLI} and \ac{MNLI} challenges; a view reinforced by the fact that $\sim$25\% of the \ac{SNLI} and \ac{MNLI} `gold-labels' changed when evaluated by a panel of 100 trained human annotators during the \ac{ChaosNLI} dataset collection. With this context, we wanted to test whether our $\sim$78-80\% classification accuracy ceiling was in reality reflective of our topological approach having learnt to understand language - and the geometric manifestations of entailment, neutral, and contradiction relationships - on a more fundamental level. \newline
 
-\par In contrast, we argued that the fundamental subjectivity and ambiguity at the heart of language stands in opposition to the core of the \ac{SNLI} and \ac{MNLI} challenges; a view reinforced by the fact that $\sim$25\% of the \ac{SNLI} and \ac{MNLI} `gold-labels' changed when evaluated by a panel of 100 trained human annotators during the \ac{ChaosNLI} dataset collection. With this context, we wanted to test whether our ...\% classification accuracy ceiling was in reality reflective of our topological approach being a better judge of human interpretations of semantic entailment than over-optimized supervised learning models, whose 90\%+ classification accuracies may, in fact, belie a model that has learnt dataset patterns, rather than more `fundamental' indicators of entailment classes, such as their typical topological properties. The \ac{ChaosNLI} dataset provides the perfect means of testing this.
+\par The \ac{ChaosNLI} dataset provides the perfect means of testing this. We can assess the extent to which our topological method is a better judge of human interpretations of semantic entailment than the perhaps over-optimized supervised learning models, whose 85\%+ classification accuracies may, in fact, belie a model that has learnt dataset patterns and artifacts (as argued by Gururangan et al. \citep{gururangan2018annotationartifactsnaturallanguage}, amongst others), rather than more `fundamental' indicators of entailment classes, such as their typical topological properties. 
 
 
 \subsection{Do topological methods improve our ability to reflect human judgements of semantic entailment relationships?}
@@ -1010,13 +1030,13 @@ In Section~\ref{sec:NLI_approaches}, we introduced the \ac{ChaosNLI} dataset and
 \text{JSD}(\mathbf{p}\|\mathbf{q}) &= \sqrt{\frac{1}{2}\left(\text{KL}(\mathbf{p}\|\mathbf{m}) + \text{KL}(\mathbf{q}\|\mathbf{m})\right)} \label{eq:js-divergence}
 \end{align}
 \end{subequations}
-where \textbf{p} is the `true' probability distribution (in our case the human predictions) and \textbf{q} is the comparison probability distributions (i.e., the model softmax outputs) \citep{nie2020learncollectivehumanopinions}. The 'top accuracy' column indicates the highest score achieved on the \ac{SNLI} and \ac{MNLI} datasets by a variation of this model (allowing for fine-tuning configurations). 
+where \textbf{p} is the `true' probability distribution (in our case the human predictions) and \textbf{q} is the comparison probability distributions (i.e., the model softmax outputs) \citep{nie2020learncollectivehumanopinions}. The `top accuracy' column indicates the highest score achieved on the \ac{SNLI} and \ac{MNLI} datasets by a variation of this model (allowing for fine-tuning configurations). 
 
 
 
 \begin{table}[H]
 \centering
-\caption{Baseline ChaosNLI performance of \ac{SOTA} \ac{NLI} models}
+\caption{Baseline ChaosNLI performance of \ac{SOTA} \ac{NLI} models \citep{nie2020learncollectivehumanopinions}}
 \label{tab:chaosnli_performance}
 \small
 \begin{tabular}{lccccccc}
@@ -1043,7 +1063,7 @@ DistilBert & 0.2439 & \textbf{0.4682} & - & & 0.3133 & \underline{0.6652} & 82.2
 
 \vspace{0.5em}
 \footnotesize
-$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. ChaosNLI results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. Dashes represent models for which no official score on \ac{SNLI} could be found
+$\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. All ChaosNLI \ac{JSD} and \ac{KL} baseline results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. Dashes represent models for which no official score on \ac{SNLI} could be found
 \end{table}
 
 To investigate our hypothesis that our topological approach may contain fundamental information about entailment structures that purely semantic methods miss, and hence improve a model's ability to predict human interpretations of entailment relationships, we trained a \ac{CNN} on persistence images derived from the combined \ac{SNLI} and \ac{MNLI} training datasets. The persistence images of premise-hypothesis pairs were generated according to the methodology outlined in Section~\ref{sec: class-level to sample-level}. We generate persistence images of the \ac{ChaosNLI}-SNLI and \ac{ChaosNLI}-MNLI test sets using the same methodology, and for each test sample, use the softmax prediction probabilities of our \ac{CNN} as a prediction for the human label distributions. We paired our \ac{CNN}'s predictions with the original predictions from the purely semantic models tested in by Nie et al. \citep{nie2020learncollectivehumanopinions}, whose performance is described in Table~\ref{tab:chaosnli_performance}, and used a $\alpha$-weighted average of both predictions to get a new probability distribution of predicted labels, that takes into account both the semantic information (from the existing model) and topological information (from our \ac{CNN}). Remarkably, we make notable improvements in both \ac{JSD} and \ac{KL} divergence for every single model tested, when combining the model's original purely semantic predictions with our \ac{CNN}'s topological predictions; with the best performing $\alpha$-weight landing at 0.4 weight to topological features, vs. 0.6 weight to semantic features.
@@ -1114,6 +1134,7 @@ i) analysing the nature of these topological differences and exploring how they 
 We have reason to believe that it may be possible to model such an entailment manifold from our experimental results in Section~\ref{subsec:experiment_1_ch3} demonstrated that in both the `Simple Concatenation' and `Semantic Coherence' embedding spaces the \ac{PHD} of entailment samples was consistently lower than that of neutral, which in turn was simpler again than contradiction. As explained in Section~\ref{subsec:persistent_homology_intro}, \ac{PHD} is a measure of the intrinsic dimensionality of data, revealing how many degrees of freedom - or dimensions - are actually necessary to capture the essential relationships within that data. Across the eight distance metrics tested in the `Simple Concatenation' embedding space, the average entailment \ac{PHD} was 16.5, while neutral and contradiction were 22.6 and 25.0 respectively. This means that the number of dimensions required to contain all the essential structural information needed to model entailment, neutral, and contradiction relationships topologically is significantly less than the 1536-dimensional `Simple Concatenation' embedding space in which they were detected. Demonstrating the ability to preserve the topological differences between entailment classes observed in the original 1536-dimensional embeddings, in a compressed latent space of, e.g., 75 dimensions would reinforce our belief in the feasibility of learning of such a manifold.
 
 \section{Investigations into the nature of the topological differences between entailment classes observed in Chapters 3 and 4}
+\label{sec:nature_of_topological_differences}
 
 To study the nature of the topological differences between entailment, neutral, and contradiction classes, we need to find an accurate representation of the typical or `prototype' topology per entailment class, from which we can make inter-class comparisons. However, it is not computationally feasible to use all $\sim$150,000 entailment, neutral, and contradiction premise-hypothesis pairs available in the \ac{SNLI} dataset in a single persistent homology analysis, to obtain per-class persistence diagrams composed of all possible samples. We hence must find a means of computing an `average' persistence diagram per class from smaller subsets of premise-hypothesis pairs. \newline
 
@@ -1191,39 +1212,222 @@ $H_1$ Mean Persistence & 0.043 & 0.037 & 0.037 \\
 
 Figure~\ref{fig:SBERT_Concat_Cosine_PersistenceDiagram} and Table~\ref{tab:sbert_concat_cosine_topo_stats} provide insights into the exact nature of the topological differences between entailment class, that fit neatly into the theoretical expectation that entailment forms ordered lattice structures, outlined in Section~\ref{subsec:entailment as lattice}. \newline
 
-\par Firstly, the results demonstrate a consistent topological complexity hierarchy across entailment classes. Entailment consistently exhibits (including across other distance metrics and embedding spaces) the simplest topology, across $H_0$ total persistence, $H_1$ total features and $H_1$ total persistence\footnote{Note, the identical number of $H_0$ features is expected, and the result of persistence diagrams being computed on a total sample of 950 points per entailment class.}, followed consistently by neutral with medium complexity, while contradiction is always the most complex class topologically. This hierarchy correlates with the theoretical prediction made by Jennings et al. \citep{leibnizianAnalysis} that entailment relationships, which they describe as subsumption relationships of hypergraphs, manifest as geometrically ordered lattice structures in embedding space, that are governed by certain constraints, such as having to comply with partial ordering and rules for lattice operations. These constraints force entailing premise-hypothesis pairs to cluster coherently, with the shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. \newline
+\par Firstly, the results demonstrate a consistent topological complexity hierarchy across entailment classes. Entailment consistently exhibits (including across other distance metrics and embedding spaces) the simplest topology, across $H_0$ total persistence, $H_1$ total features and $H_1$ total persistence\footnote{Note, the identical number of $H_0$ features is an expected result of persistence diagrams being computed on a total sample of 950 points per entailment class.}, followed consistently by neutral with medium complexity, while contradiction is always the most complex class topologically. This hierarchy correlates with the theoretical prediction made by Jennings et al. \citep{leibnizianAnalysis} that entailment relationships, which they describe as subsumption relationships of hypergraphs, manifest as geometrically ordered lattice structures in embedding space, that are governed by certain constraints, such as having to comply with partial ordering and rules for lattice operations. These constraints force entailing premise-hypothesis pairs to cluster coherently, with the shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. \newline
 
 \par Conversely, neutral and contradiction classes progressively violate these ordering principles and constraints that Jennings et al. \citep{leibnizianAnalysis} theorize entailment relationships are bound by. Neutral relationships, for example, lack direct subsumption (premise and hypothesis can be at similar generality levels), while contradictions can actively infringe subsumption by placing premises at levels of greater generality relative to their hypotheses. This theoretical breakdown of lattice constraints means that neutral and contradiction premise-hypothesis pairs cluster progressively unpredictably, as the ordering constraints are broken to progressively greater degrees. Topologically, this results in as increasing numbers of disconnected regions and gaps, leading to the greater number of $H_1$ features and $H_1$ total persistence measured empirically. \newline
 
-\par Secondly, we can see an inverse topological ordering with regards to 
-
-
-
-- Second, entailment H1 max and mean persistence consistently greater than neutral, which in turn is greater - but by smaller margins - than contradiction. Again this fits with theory, as it means the fewer entailment features that exist, are more stable and have longer lifespans... Higher values for max. and mean persistence correspond to more geometrically stable structures; for entailment the subsumption creates well-defined, stable geometric relationships. Even though there are fewer topological features, those that exist are highly persistent/stable. Whereas for neutral and contradiction, the lack of subsumption creates many weak, unstable features
-Lots of topological noise - many features that appear and disappear quickly
-
-
-
-
-- how much does it agree with our theoretical foundations?
-
-
-
-
-\section{Loss functions for topological preservation}
-- We talk about the loss functions (Moor topological, pure reconstruction, contrastive combinations)
-
-
+\par Secondly, we can see an inverse topological ordering with regards to $H_1$ max. and mean persistence values, where entailment topological features have greater maximum and mean persistence values than neutral, and in turn contradiction. This pattern again aligns with the theory: while entailment's adherence to lattice-structuring constraints and subsumption relationships (where every logical requirement of the hypothesis is underwritten by the premise) creates fewer topological features overall, those that do exist benefit from the geometric stability inherent to well-ordered lattice structures. In contrast, the progressively more abundant but less persistent topological features in neutral and contradiction respectively reflects the greater degree of topological noise and transient structures that arise from the lack of organizing principles that the embeddings must adhere to. With progressively fewer organisational constraints, neutral and contradiction classes generate weaker and shorter-lived features that appear and disappear rapidly as the filtration scale of the Vietoris-Rips complex changes. 
 
 
 \section{Implementation: Experimental set-up and design}
+
+Having established the nature of the topological differences that we have discovered exist between semantic entailment classes, the main aim of \ref{rq:third} is to examine whether we can preserve both the nature and strength of their topological signatures in a significantly compressed latent space. \newline 
+
+\par To test this, we build several autoencoders that take the 1536-dimensional `Simple Concatenation' embedding space as input and compress them through multiple hidden layers to a 75-dimensional latent space. This amounts to a compression of $\sim$20x and, therefore, a highly material loss of information. However, 75 dimensions is larger than the $H_0$ \ac{PHD} values that we obtained for each entailment class in Section~\ref{subsec:experiment_1_ch3} and thus should theoretically have sufficient degrees of freedom to contain all the essential structural relationships that compose the topological signatures of entailment classes. For each autoencoder variation we build, we evaluate the following:
+\begin{itemize}[itemsep=2pt]
+    \item The topological signatures of entailment classes in the 75D latent space, checking if the patterns described in Section~\ref{sec:nature_of_topological_differences} persist;
+    \item The class-level clustering performance of the 75D latent embeddings, comparing it to the $\sim$100\% clustering accuracy achieved in Chapter~\ref{ch:discovering_topology_of_language} when using the original 1536D embeddings
+\end{itemize}
+
+
+\subsection{Autoencoder architectures}
+
+We trained and tested five different types of autoencoders, alongside an `identity' autoencoder to establish a baseline. Each autoencoder had a different combination of loss functions, as listed in Table~\ref{tab:autoencoder_models}.
+
+\begin{table}[H]
+\centering
+\caption{Autoencoder model configurations}
+\label{tab:autoencoder_models}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Autoencoder Model} \\
+\midrule
+1) Identity Autoencoder \\
+2) Reconstruction Loss Only \\
+3) Reconstruction and Contrastive Loss \\
+4) Reconstruction and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
+5) Reconstruction, Contrastive, and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
+6) Reconstruction and Gromov-Wasserstein Topological Loss \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Input, hidden and latent dimensions}
+
+As a baseline, the identity autoencoder simply takes our 1536D `Simple Concatenation' embeddings as input and reproduces them exactly as they are as the output. It hence does not have any hidden layers. \newline
+
+\par All other autoencoder configurations, except for the `Reconstruction Loss Only', have a 1536D input layer, followed by 1024-, 768-, 512-, 256-, and 128-dimensional hidden layers, before reaching the final 75D latent space. The decoders use a single linear layer to reconstruct the original 1536D embeddings from the 75D latent space. To assess the importance of hidden layers in these autoencoders and the more gradual compression of information that they permit, the `Reconstruction Loss Only' autoencoder does not contain any hidden layers, compressing the 1536D input dimensions immediately to the 75D latent space. 
+
+\subsubsection{Training parameters}
+
+The autoencoders were trained for between 50 and 200 epochs, with a patience threshold of 10 epochs to prevent overfitting. Autoencoders with multiple loss function components (e.g., reconstruction loss and topological loss), had the respective loss weights optimized to balance both loss objectives, with loss weight scheduling regimes utilized to help mitigate conflicting loss objectives (particularly amongst the contrastive and topological losses). Autoencoders were optimized over several hyperparameter search tests to find ideal learning rate, dropout, and weight decay parameters, but a learning rate of 0.001, dropout rate of 0.2, and weight decay of $1\text{e-}5$ tended to work well amongst most of the configurations tested.
+
+\subsubsection{Loss functions}
+
+\textit{Reconstructive Loss} represents a fundamental component of any autoencoder architecture, and hence features in all five autoencoder configurations. Reconstructive loss enables the autoencoder to reconstruct the original input from its compressed 75D latent representation. We use \ac{MSE} for our reconstructive loss. For our input embeddings $\mathbf{x} \in \mathbb{R}^{1536}$ and their reconstructions $\hat{\mathbf{x}} \in \mathbb{R}^{1536}$, this is computed as:
+\begin{equation}
+    \mathcal{L}_{recon} = MSE(\mathbf{x}, \hat{\mathbf{x}}) = \frac{1}{1536}\sum_{i=1}^{1536}(x_i - \hat{x}_i)^2
+\end{equation}
+
+The \textit{Contrastive Loss} function is designed to push `positive' data points (i.e., those of the same entailment class) closer together, whilst simultaneously pushing `negative' data points (those of different classes) further away. In doing so, we hoped to form three distinct clusters in the latent space for entailment, neutral, and contradiction respectively, whose topological signatures and clustering/classification accuracy we were interested in examining. For a batch of latent features $\mathbf{z}_i \in \mathbb{R}^{75}$, with corresponding labels $y_i$ the basic contrastive loss is defined as:
+\begin{equation}
+    \mathcal{L}_{contrastive} = \frac{1}{|\mathcal{P}|}\sum_{(i, j)\in\mathcal{P}}max(0, d(\mathbf{z}_i, \mathbf{z}_j) - m_{pos}) + \frac{1}{|\mathcal{N}|}\sum_{(i,k)\in\mathcal{N}}max(0, m_{neg} - d(\mathbf{z}_i, \mathbf{z}_k)) 
+\end{equation}
+where:
+\begin{itemize}[itemsep=1pt]
+    \item $\mathcal{P} = \{(i,j):y_i = y_j, i \neq j\}$ represents positive pairs;
+    \item $\mathcal{N} = \{(i,k):y_i \neq y_k\}$  represents negative pairs;
+    \item $d(\mathbf{z}_i, \mathbf{z}_k)$ is the Euclidean distance between two points;
+    \item $m_{pos}$ is the positive margin, that we set to 2.0 (without a positive margin allowing leeway, the contrastive loss attempts to compress all positive samples to the exact same point, destroying the topology);
+    \item $m_{neg}$ is the negative margin, that we set to 10.0.
+\end{itemize}
+
+From empirical testing, we found that employing the contrastive loss as above to small batch sizes lead to very strong training performance, but poor validation loss and generalization to the diversity of the overall dataset. Due to limited numbers of data points per batch, the model minimised the distance between same-class examples within the batch, but they remained far apart from other same-class examples outside of the batch, due to the model's limited view of the entire class's positioning. To counteract this, we employed a `global dataset approach' that significantly improved the model's performance, with the four following steps:
+\begin{enumerate}[itemsep=1pt]
+    \item \textbf{Feature Extraction}: Periodically (every few epochs), the model processes the entire dataset to extract latent representations for all samples;
+    \item \textbf{Global Context Storage}: These global features are stored in memory along with their corresponding class labels, creating a comprehensive view of the latent space structure;
+    \item \textbf{Batch-wise Comparison}: During training, each batch is compared not only against samples within the batch, but also against the stored global representations
+    \item \textbf{Dynamic Updating}: The global feature cache is refreshed regularly to reflect the evolving latent space as training progresses.
+\end{enumerate}
+
+The \textit{`Moor' Topological Loss} function was borrowed from Moor et al's `Topological Autoencoders' paper \citep{moor2021topologicalautoencoders}, in which they develop a loss function that preserves the topological structure between the input space and the autoencoder's latent space. To do this, they focus on identifying which pairs of data-points are `topologically important' in the input space, (i.e., create or destroy topological features), and attempt to preserve the distances between them in the latent space. In practise, to preserve the $H_0$ topology, this involves preserving the distances between points which correspond to the \ac{MST} edges of the dataset. For an input space $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and latent space $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, the loss function is calculated via the following steps:
+\begin{enumerate}[itemsep=1pt]
+    \item Compute distance matrices for both input and latent spaces using pairwise Euclidean distances between all points in the batch:
+    $$D_X[i,j] = \|\mathbf{x}_i - \mathbf{x}_j\|_2, \quad D_Z[i,j] = \|\mathbf{z}_i - \mathbf{z}_j\|_2$$ 
+    While the input and latent spaces have different dimensionality, the pairwise distance matrices of $n$ points in both space have the same dimensionality, enabling comparison.
+    $${D}_X[i,j]  \in \mathbb{R}^{n\times n}, {D}_Z[i,j]  \in \mathbb{R}^{n\times n}$$
+    \item Construct a Vietoris-Rips complex from the points in both the input space and latent space, keeping track of the first edge to connect an originally independent component to the rest of the data points in $H_0$. The set of these edges correspond to the \ac{MST} in the input and latent space, that we denote as $\Pi_X$ and $\Pi_Z$ respectively.
+    \item Compute the squared difference between distances along these topologically important edges in both the input and latent space, thereby creating a bidirectional distance-preserving loss:
+    \begin{equation}
+        \mathcal{L}_{Moor} = \frac{1}{n}\left(\sum_{(i,j)\in\Pi_X}(D_X[i, j] - D_Z[i, j])^2 + \sum_{(i,j)\in\Pi_Z}(D_X[i,j]-D_Z[i,j])^2\right)
+    \end{equation}
+    where the set of persistence pairings $\Pi_X$ and $\Pi_Z$ contain edge indices $(i,j)$ corresponding to topologically significant connections in each space.
+\end{enumerate}
+
+The \textit{Gromov-Wasserstein Loss} function takes a different approach to preserving the topological differences we observed in the input embedding space. Rather than focusing on preserving the distances between points forming critical edges on the \ac{MST} in $H_0$, this loss function uses optimal transport theory \citep{santambrogio2010introductionoptimaltransporttheory} to minimise the difference between persistence diagrams in the input and latent space
+\begin{itemize}
+    \item \textbf{Compute Distance Matrices}: For sets of $n$ points, $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, compute their pairwise distance matrices, that `lifts' both point sets into the same dimensionality, allowing comparison:
+    $$\tilde{\mathbf{X}}[i,j] = d(\mathbf{x}_i, \mathbf{x}_j), \tilde{\mathbf{X}} \in \mathbb{R}^{n\times n}$$
+    $$\tilde{\mathbf{Z}}[i,j] = d(\mathbf{z}_i, \mathbf{z}_j), \tilde{\mathbf{Z}} \in \mathbb{R}^{n\times n}$$
+    \item \textbf{Compute Persistence Diagram}: Compute persistence diagrams $D_X = \text{PH}(\tilde{\mathbf{X}})$ and $D_Z = \text{PH}(\tilde{\mathbf{Z}})$ for both $H_0$ and $H_1$, filtering out noise features with persistence below a minimum threshold, as well as infinite features. This produces persistence diagrams containing topologically significant features in the input and latent space;
+    \item \textbf{Use Gromov-Wasserstein Distance as loss}: $$\mathcal{L}_{\text{GW}} = \text{GW}(D_X^{H_0}, D_Z^{H_0}) + \text{GW}(D_X^{H_1}, D_Z^{H_1})$$
+    where the Gromov-Wasserstein distance is approximated using Sinkhorn iterations: $$\text{GW}(D_1, D_2) \approx \text{Sinkhorn}(C, \mu_1, \mu_2)$$ in which $C$ is the cost matrix encoding the cost of moving each point in persistence diagram $D_1$ to each point in persistence diagram $D_2$, while $\mu_1, \mu_2$ represent the marginal distributions over the two persistence diagrams \citep{lacombe2018largescalecomputationmeans, eufrazio2025dimensionalityreductiontechniquebased, chambers2025stabletheoreticallygroundedgromovwasserstein}.
+\end{itemize}
+
+\subsection{Evaluation of experimental results}
+
+\subsubsection{Topological signatures of latent space embeddings}
+
+We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings for all autoencoder configurations to analyse the extent to which topological patterns detected in the input embedding space were preserved. For the sake of space, we have summarized our results from the cosine distance persistent homology analysis in tabular form below, and only included the persistence diagrams of the best performing autoencoder (). Persistence diagrams of other autoencoders, and results for other distance metrics, are found in the Appendix. 
+\begin{table}[H]
+\centering
+\small 
+\renewcommand{\arraystretch}{0.9}
+\caption{$H_0$ and $H_1$ Topological Statistics across Autoencoder Models (Cosine)}
+\label{tab:autoencoder_topo_stats}
+\adjustbox{width=\textwidth, center}
+{
+% Changed from {lcccccc} to {lccccc} to remove one column
+\begin{tabular}{lccccc} 
+\toprule
+% Removed the "% change" column header
+\textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ Only}}
+& $H_0$ Total Persistence & 310.0 () & 358.9 () & 407.1 () & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
+& $H_0$ Max. Persistence & 0.63 () & 0.61 () & 0.62 () & \\
+& $H_0$ Mean Persistence & 0.32 () & 0.38 () & 0.43 () & \\
+\cmidrule{2-5} % Changed from {2-6} to {2-5}
+& $H_1$ Features & & & & \\
+& $H_1$ Total Persistence & & & & \\
+& $H_1$ Max. Persistence & & & & \\
+& $H_1$ Mean Persistence & & & & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive}} 
+& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
+& $H_0$ Max. Persistence & & & & \\
+& $H_0$ Mean Persistence & & & & \\
+\cmidrule{2-5}
+& $H_1$ Features & & & & \\
+& $H_1$ Total Persistence & & & & \\
+& $H_1$ Max. Persistence & & & & \\
+& $H_1$ Mean Persistence & & & & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor Topological}}
+& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
+& $H_0$ Max. Persistence & & & & \\
+& $H_0$ Mean Persistence & & & & \\
+\cmidrule{2-5}
+& $H_1$ Features & & & & \\
+& $H_1$ Total Persistence & & & & \\
+& $H_1$ Max. Persistence & & & & \\
+& $H_1$ Mean Persistence & & & & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
+& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
+& $H_0$ Max. Persistence & & & & \\
+& $H_0$ Mean Persistence & & & & \\
+\cmidrule{2-5}
+& $H_1$ Features & & & & \\
+& $H_1$ Total Persistence & & & & \\
+& $H_1$ Max. Persistence & & & & \\
+& $H_1$ Mean Persistence & & & & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-Wasserstein}}
+& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
+& $H_0$ Max. Persistence & & & & \\
+& $H_0$ Mean Persistence & & & & \\
+\cmidrule{2-5}
+& $H_1$ Features & & & & \\
+& $H_1$ Total Persistence & & & & \\
+& $H_1$ Max. Persistence & & & & \\
+& $H_1$ Mean Persistence & & & & \\
+\bottomrule
+\end{tabular}
+}
+\footnotesize
+Note, $H_0$ features have not been included as they are identical (949) for all autoencoders due to the persistence image creation methodology, as explained in Table~\ref{tab:cv_results_combined}. (\%) represents percentage change vs. input embedding topology. 
+\end{table}
+
+
+
+
+
+
 - Bottleneck distance comparison with prototypes
+- clustering performance on class-level (Cluster on Ph-Dim and on Persims...)
+- classification performance (k-NN) 
+--> better would actually be to try to train a CNN on the latent space persistence images... (SNLI only)
 
-- We can also though mention -- by the way -- doing this means we can get quite high classification accuracies alreadyu just with k-NN
+
+Why did Gromov-Wasserstein loss / Lifted Moor Loss fail? Not sure -- open question for future work?
+
+
+Why Reconstruction-Only Succeeded
+1. Implicit Topological Preservation
+Pure reconstruction loss may naturally preserve topological structure without explicit topological constraints. When an autoencoder learns to faithfully reconstruct 1536D embeddings from 75D latents, it must capture the most essential relationships in the data. If the entailment classes have distinct topological signatures in the original space, these signatures might be exactly what's needed for good reconstruction - so the model preserves them automatically.
+2. No Competing Objectives
+Unlike the multi-loss approaches, reconstruction-only has a single, clear objective. There's no tension between:
+
+Topological preservation vs semantic clustering
+Different loss function scales and gradients
+Multiple hyperparameters pulling optimization in different directions
+
+The model can fully focus on learning the most efficient compression, which apparently captures the topological structure naturally.
+3. Information Bottleneck Effect
+The 75D bottleneck forces the model to learn the most informative features from 1536D. If topological relationships are fundamental to the structure of entailment embeddings, they would naturally emerge as the most compression-worthy information. The model discovers topology not because it's explicitly optimized for it, but because topology is the most efficient way to encode the data.
+4. Scale Preservation
+Reconstruction loss preserves the natural scales and relationships in the data without normalization or artificial constraints. This maintains the distance relationships that create distinguishable topological signatures between entailment classes.
+5. Avoiding Optimization Interference
+The topological losses, while theoretically sound, may create optimization landscapes that interfere with learning good representations. Reconstruction loss provides clean, consistent gradients throughout training.
+The Deep Insight
+This suggests that good topological structure might be an emergent property of good representation learning, not something that needs to be explicitly enforced. The entailment classes may have evolved to have distinct topological signatures precisely because this helps with semantic reasoning - so a model optimizing purely for information preservation would naturally discover and maintain these signatures.
+This challenges the assumption that topological constraints are necessary additions to representation learning, suggesting instead that the right objective function (reconstruction) can discover topology organically.
 
 
 
-\section{Evaluation of experimental results and summary of \ref{rq:third}}
+
+\section{Summary of findings and verdict on \ref{rq:third}}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1236,6 +1440,12 @@ Lots of topological noise - many features that appear and disappear quickly
 \section{Achievements}
 \section{Limitations}
 \section{Future work}
+
+We did not have time/scope to train additional autoencoder models that compressed individual token-level inputs for the final hidden layer of the \ac{SBERT} encoder, our Order Embedding model, and our Asymmetry Embedding model used in Chapter~\ref{ch:topological_classification_clustering}. However, it would have been interesting to see the degree of sample-based classification accuracy that could be preserved in the 75D latent space, using both K-Means clustering and a \ac{CNN} trained on the persistence images of the 75D latent embeddings, in a similar way to our experiments in Chapter~\ref{ch:topological_classification_clustering}.
+
+
+Learning manifold
+
 
 - Different languages --> expect it to be consistent, given the underlying theory... geometric relationships
 
@@ -1264,7 +1474,10 @@ Lots of topological noise - many features that appear and disappear quickly
 
 
 INCLUDE TRAINING PLOTS OF DIFFERENT ORDER EMBEDDING AND ASYMMETRY MODELS!!!!
-CAN ALSO INCLUDE CONFUSION MATRICES FOR CLUSTERING IN CH4
+CAN ALSO INCLUDE CONFUSION MATRICES FOR CLUSTERING AND CLASSIFICATION IN CH4
+
+ADD Persistence Diagrams of Autoencoder Latent Spaces not included in CH5
+ADD TABLE 5.4 but with Euclidean Distance matrix
 
 % Experiment 2 clustering results table
 \begin{table}[H]
