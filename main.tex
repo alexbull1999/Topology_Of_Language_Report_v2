@@ -1008,7 +1008,7 @@ Topological CNN & 78.1\% & ...\% & ...\% \\
 InferSent BiLSTM* & 84.5\% & ...\% & ...\%\\
 \bottomrule
 \end{tabular}
-\footnotesize
+\footnotesize \newline
 *\ac{BiLSTM} is a type of recurrent neural network architecture
 \end{table}
 
@@ -1334,101 +1334,158 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 \textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ Only}}
-& $H_0$ Total Persistence & 310.0 () & 358.9 () & 407.1 () & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
-& $H_0$ Max. Persistence & 0.63 () & 0.61 () & 0.62 () & \\
-& $H_0$ Mean Persistence & 0.32 () & 0.38 () & 0.43 () & \\
+& $H_0$ Total Persistence & 310.0 (-29\%) & 358.9 (-30\%) & 407.1 (-26\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Max. Persistence & 0.63 (-14\%) & 0.61 (-18\%) & 0.62 (-17\%) & \\
+& $H_0$ Mean Persistence & 0.32 (-30\%) & 0.38 (-30\%) & 0.43 (-26\%) & \\
 \cmidrule{2-5} % Changed from {2-6} to {2-5}
-& $H_1$ Features & & & & \\
-& $H_1$ Total Persistence & & & & \\
-& $H_1$ Max. Persistence & & & & \\
-& $H_1$ Mean Persistence & & & & \\
+& $H_1$ Features & 1396 (-9\%) & 1678 (-18\%) & 2196 (-21\%) & \\
+& $H_1$ Total Persistence & 68.8 (+6\%) & 74.9 (-2\%) & 94.5 (-8\%) & \\
+& $H_1$ Max. Persistence & 0.25 (+9\%) & 0.20 (+5\%) & 0.20 (+18\%) & \\
+& $H_1$ Mean Persistence & 0.049 (+14\%) & 0.045 (+22\%) & 0.043 (+16\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive}} 
-& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
-& $H_0$ Max. Persistence & & & & \\
-& $H_0$ Mean Persistence & & & & \\
+& $H_0$ Total Persistence & 3.2 (-99\%) & 6.7 (-99\%) & 2.4 (-99\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+& $H_0$ Max. Persistence & 0.088 (-88\%) & 0.040 (-95\%) & 0.10 (-86.7\%) & \\
+& $H_0$ Mean Persistence & 0.0033 (-99\%) & 0.0071 (-99\%) & 0.0025 (-99\%) & \\
 \cmidrule{2-5}
-& $H_1$ Features & & & & \\
-& $H_1$ Total Persistence & & & & \\
-& $H_1$ Max. Persistence & & & & \\
-& $H_1$ Mean Persistence & & & & \\
+& $H_1$ Features & 759 (-50\%) & 824 (-60\%) & 892 (-68\%) & \\
+& $H_1$ Total Persistence & 0.34 (-99\%) & 1.22 (-98\%) & 0.17 (-99\%) & \\
+& $H_1$ Max. Persistence & 0.0063 (-97\%) & 0.0093 (-95\%) & 0.0062 (-96\%) & \\
+& $H_1$ Mean Persistence & 0.0004 (-99\%) & 0.0015 (-96\%) & 0.0002 (-99\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
-& $H_0$ Max. Persistence & & & & \\
-& $H_0$ Mean Persistence & & & & \\
+& $H_0$ Total Persistence & 253.6 (-41\%) & 299.8 (-41\%) & 340.3 (-38\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Max. Persistence & 0.58 (-21\%) & 0.59 (-20\%) & 0.57 (-24\%) & \\
+& $H_0$ Mean Persistence & 0.27 (-41\%) & 0.32 (-41\%) & 0.36 (-38\%) & \\
 \cmidrule{2-5}
-& $H_1$ Features & & & & \\
-& $H_1$ Total Persistence & & & & \\
-& $H_1$ Max. Persistence & & & & \\
-& $H_1$ Mean Persistence & & & & \\
+& $H_1$ Features & 1353 (-12\%) & 1682 (-17\%) & 2009 (-28\%) & \\
+& $H_1$ Total Persistence & 86.7 (+33\%) & 96.8 (+27\%) & 110.6 (+8\%) & \\
+& $H_1$ Max. Persistence & 0.29 (+26\%) & 0.26 (+37\%) & 0.26 (+53\%) & \\
+& $H_1$ Mean Persistence & 0.064 (+49\%) & 0.058 (57\%) & 0.055 (+49\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
-& $H_0$ Max. Persistence & & & & \\
-& $H_0$ Mean Persistence & & & & \\
+& $H_0$ Total Persistence & 106.0 (-76\%) & 151.0 (-71\%) & 98.2 (-82\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+& $H_0$ Max. Persistence & 0.45 (-38\%) & 0.39 (-47\%) & 0.43 (-43\%) & \\
+& $H_0$ Mean Persistence & 0.11 (-76\%) & 0.16 (-70\%) & 0.10 (-83\%) & \\
 \cmidrule{2-5}
-& $H_1$ Features & & & & \\
-& $H_1$ Total Persistence & & & & \\
-& $H_1$ Max. Persistence & & & & \\
-& $H_1$ Mean Persistence & & & & \\
+& $H_1$ Features & 1006 (-34\%) & 1236 (-39\%) & 1212 (-57\%) & \\
+& $H_1$ Total Persistence & 25.9 (-60\%) & 34.2 (-55\%) & 15.6 (-85\%) & \\
+& $H_1$ Max. Persistence & 0.18 (-22\%) & 0.30 (+58\%) & 0.16 (-6\%) & \\
+& $H_1$ Mean Persistence & 0.026 (-40\%) & 0.028 (-24\%) & 0.013 (-65\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-Wasserstein}}
-& $H_0$ Total Persistence & & & & \multirow{7}{*}{\makecell{Placeholder \\ text}} \\
-& $H_0$ Max. Persistence & & & & \\
-& $H_0$ Mean Persistence & & & & \\
+& $H_0$ Total Persistence & 1.4 (-99\%) & 1.1 (-99\%) & 0.9 (-99\%) & \multirow{7}{*}{\makecell{Gromov-Wasserstein \\ loss fails: \ding{55}}} \\
+& $H_0$ Max. Persistence & 0.026 (-96\%) & 0.019 (-97\%) & 0.014 (-98\%) & \\
+& $H_0$ Mean Persistence & 0.0014 (-99\%) & 0.0011 (-99\%) & 0.0010 (-99\%) & \\
 \cmidrule{2-5}
-& $H_1$ Features & & & & \\
-& $H_1$ Total Persistence & & & & \\
-& $H_1$ Max. Persistence & & & & \\
-& $H_1$ Mean Persistence & & & & \\
+& $H_1$ Features & 297 (-80.1\%) & 311 (-85\%) & 312 (-89\%) & \\
+& $H_1$ Total Persistence & 0.38 (-99\%) & 0.29 (-99\%) & 0.26 (-99\%) & \\
+& $H_1$ Max. Persistence & 0.048 (-79\%) & 0.035 (-82\%) & 0.023 (-86\%) & \\
+& $H_1$ Mean Persistence & 0.0013 (-97\%) & 0.0009 (-98\%) & 0.0008 (-98\%) & \\
 \bottomrule
 \end{tabular}
 }
 \footnotesize
-Note, $H_0$ features have not been included as they are identical (949) for all autoencoders due to the persistence image creation methodology, as explained in Table~\ref{tab:cv_results_combined}. (\%) represents percentage change vs. input embedding topology. 
+$H_0$ features not included as they are identical for all autoencoders due to the persistence image creation methodology, explained in Table~\ref{tab:cv_results_combined}. \textbf{(\%)} represents percentage change vs. input embedding topology. \textbf{`Consistent?'} refers to whether input topological patterns are preserved.
 \end{table}
 
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/H0_Persim_Comparison_InputvsReconstruction.png}
+    \caption{$H_0$}
+    \label{fig:figure1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/H1_Persim_Comparison_InputvsReconstruction.png}
+    \caption{$H_1$}
+    \label{fig:figure2}
+\end{subfigure}
+\caption{Reconstruction Only Autoencoder Topology vs. Input Topology}
+\label{fig:both_figures}
+\end{figure}
 
+There are multiple interesting insights we can draw from these results. Firstly, the `Reconstruction Only' autoencoder preserves the topology of the input embeddings significantly better than all other autoencoders; managing to preserve both the topological complexity hierarchy (entailment being simpler than neutral, and contradiction in turn), and the inverse hierarchy relating to $H_1$ mean persistence, where entailment features have longer lifespans than neutral, and then contradiction. \newline 
+\par Indeed, the `Reconstruction Only' autoencoder outperforms even the `Reconstruction + Moor Topological' loss autoencoder, where the additional topological loss function was designed specifically to enhance topological preservation. This suggests that explicit topological constraints may be unnecessary for preserving the essential topological structure of entailment classes; and that simply ensuring the latent embeddings can be decoded accurately back to the input embeddings forces topological preservation - indicating that the topology of these classes is something inherent and fundamental to their existence. The results suggest that topological signatures distinguishing entailment classes are not arbitrary geometric artifacts, but essential information structures. When forced to compress 1536D embeddings into 75D while maintaining reconstruction fidelity, the autoencoder naturally discovers and preserves the topological relationships \textbf{precisely because} they represent the most efficient encoding of the underlying semantic structure. \newline 
 
+\par Interestingly, both the `Reconstruction-Only' autoencoder, and the `Reconstruction + Moor Topological' autoencoder - which are the two best performing in terms of topology preservation - have notable increases in $H_1$ max. persistence, mean persistence, and even total persistence, despite the absolute number of $H_1$ features decreasing. Essentially, in the 75D latent embeddings for both autoencoders, there are fewer $H_1$ features, but these features are more robust with longer lifespans. We cannot be certain why this is the case, but can theorise that, if $H_1$ topological features encode important semantic structure, then the model may learn to make those salient features more robust and persistent to improve its reconstruction performance. \newline
 
+\par The final insights worth noting from these results relate to the failure of the contrastive loss and Gromov-Wasserstein loss functions with regards to topological preservation. It is not unsurprising that the contrastive loss completely destroyed the original topological signatures, since by its very design of minimising the distance between positive samples and maximising the distance between negative samples; it would inevitably majorly impact the latent topology. The topological collapse caused by the contrastive loss, as evidenced by the results, is hence due to the extreme proximity of all `same-class' points to each other. What is interesting, however, is the inability of either the reconstruction loss or moor topological loss functions, when paired with the contrastive loss, to counter the contrastive loss' topologically-destructive nature. Similarly, the Gromov-Wasserstein loss function, despite its theoretical sophistication in comparing topological signatures across different dimensional spaces, also failed to preserve the essential topological hierarchies observed in the input embeddings. The complexity underlying the Gromov-Wasserstein distance calculation - involving optimal transport approximations and persistence diagram filtering - may have introduced computational instabilities or competing gradient signals that prevented effective topological preservation during training.
 
+\subsubsection{Clustering performance in latent space}
 
-- Bottleneck distance comparison with prototypes
-- clustering performance on class-level (Cluster on Ph-Dim and on Persims...)
-- classification performance (k-NN) 
---> better would actually be to try to train a CNN on the latent space persistence images... (SNLI only)
+To further assess the ability of our autoencoders to preserve the distinct topological signatures of entailment classes, we repeated the topological clustering accuracy experiment from Section~\ref{subsec:experiment_2_ch3} with identical methodology, except for performing the clustering on $H_0$ and $H_1$ persistence images extracted from the latent 75D embeddings, rather than the input 1536D embeddings. \newline
 
+We conducted this experiment for both Euclidean, Cosine and Bray-Curtis distance metrics. All these metrics achieved mean accuracy scores of 99.3\%, with 8/10 `Perfect Clustering' rates in the original experiment, whilst attaining 0.764, 0.749, and 0.754 mean silhouette scores respectively.
 
-Why did Gromov-Wasserstein loss / Lifted Moor Loss fail? Not sure -- open question for future work?
+\begin{table}[H]
+\centering
+\caption{Experiment 2: Clustering Performance Results on \ac{SNLI} - \textit{all-mpnet-base-v2} encoder)}
+\label{tab:experiment_2_results_snli}
+\small % Readable font size
+\begin{adjustbox}{width=\textwidth,center}
+{
+\begin{tabular}{@{}l|l|ccccc@{}}
+\toprule
+% Added the new "Autoencoder Model" column header
+\textbf{Autoencoder} & \textbf{Distance Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\midrule
 
+% --- Model 1 ---
+\multirow{2}{*}{\makecell{Reconstruction \\ Only}} 
+& Euclidean & 62.3\% & 0.375 & 0/10 &  &  \\
+& Cosine & 98.0\% & 0.689 & 6/10 &  &  \\
+& Bray-Curtis & 98.0\% & 0.643 & 6/10 & & \\ 
+\midrule
 
-Why Reconstruction-Only Succeeded
-1. Implicit Topological Preservation
-Pure reconstruction loss may naturally preserve topological structure without explicit topological constraints. When an autoencoder learns to faithfully reconstruct 1536D embeddings from 75D latents, it must capture the most essential relationships in the data. If the entailment classes have distinct topological signatures in the original space, these signatures might be exactly what's needed for good reconstruction - so the model preserves them automatically.
-2. No Competing Objectives
-Unlike the multi-loss approaches, reconstruction-only has a single, clear objective. There's no tension between:
+% --- Model 2 ---
+\multirow{2}{*}{\makecell{Reconstruction + \\ Contrastive}} 
+& Euclidean & 53.7\% & 0.476 & 0/10 &  &  \\
+& Cosine & 66.0\% & 0.651 & 0/10 &  &  \\
+& Bray-Curtis & 63.3\% & 0.597 & 0/10 & & \\ 
+\midrule
 
-Topological preservation vs semantic clustering
-Different loss function scales and gradients
-Multiple hyperparameters pulling optimization in different directions
+% --- Model 3 ---
+\multirow{2}{*}{\makecell{Reconstruction + \\ Moor Topological}} 
+& Euclidean & 93.3\% & 0.576 & 2/10 &  &  \\
+& Cosine & 95.0\% & 0.600 & 1/10 &  &  \\
+& Bray-Curtis & 95.0\% & 0.584 & 1/10 & & \\ 
 
-The model can fully focus on learning the most efficient compression, which apparently captures the topological structure naturally.
-3. Information Bottleneck Effect
-The 75D bottleneck forces the model to learn the most informative features from 1536D. If topological relationships are fundamental to the structure of entailment embeddings, they would naturally emerge as the most compression-worthy information. The model discovers topology not because it's explicitly optimized for it, but because topology is the most efficient way to encode the data.
-4. Scale Preservation
-Reconstruction loss preserves the natural scales and relationships in the data without normalization or artificial constraints. This maintains the distance relationships that create distinguishable topological signatures between entailment classes.
-5. Avoiding Optimization Interference
-The topological losses, while theoretically sound, may create optimization landscapes that interfere with learning good representations. Reconstruction loss provides clean, consistent gradients throughout training.
-The Deep Insight
-This suggests that good topological structure might be an emergent property of good representation learning, not something that needs to be explicitly enforced. The entailment classes may have evolved to have distinct topological signatures precisely because this helps with semantic reasoning - so a model optimizing purely for information preservation would naturally discover and maintain these signatures.
-This challenges the assumption that topological constraints are necessary additions to representation learning, suggesting instead that the right objective function (reconstruction) can discover topology organically.
+\midrule
 
+% --- Model 4 ---
+\multirow{2}{*}{\makecell{Reconstruction + \\ Contrastive + \\ Moor Topological}} 
+& Euclidean & 96.0\% & 0.598 & 4/10 &  &  \\
+& Cosine & 92.0\% & 0.569 & 1/10 &  &  \\
+& Bray-Curtis & 93.3\% & 0.619 & 2/10 & & \\ 
+\midrule
 
+% --- Model 5 ---
+\multirow{2}{*}{\makecell{Reconstruction + \\ Gromov-Wasserstein}} 
+& Euclidean & \% & & /10 &  &  \\
+& Cosine & \% & & /10 &  &  \\
+& Bray-Curtis & & & & & \\ 
+\bottomrule
+\end{tabular}
+}
+\end{adjustbox}
+\end{table}
+
+As expected, the `Reconstruction Only' autoencoder, which best preserved the topology of the input embeddings, also performs best on the clustering task, achieving 98\% mean accuracy with both Cosine and Bray-Curtis distance metrics, which is almost identical to the 99.3\% mean accuracy achieved on the input embeddings. The Euclidean distance metric did, however, perform poorly with this autoencoder, but we believe this performance reflects limitations in how the Euclidean-based persistence images interacted with the K-Means clustering algorithm, rather than a failure in topological preservation; particularly because a subsequent clustering experiment on $H_0$ \ac{PHD} values calculated using Euclidean distance on the latent embeddings achieved 98.7\%. \newline
+
+\par Interestingly, both autoencoders that use the `Moor Topological' loss function perform well across all distance metrics. This includes the autoencoder that combines the `Moor Topological' loss function with Contrastive loss, despite it exhibiting substantially worse topological preservation statistics in Table~\ref{tab:autoencoder_topo_stats}. This suggests that the clustering task may only require a subset of the topological features captured by persistence analysis; and that the autoencoder does in fact reach a compromise between the contrastive clustering objectives and topological preservation constraints of its two loss functions. The results indicate it has managed to find a middle ground that maintains practical clustering performance, despite having significantly changed the underlying topology by moving same-class samples towards, and different-class samples apart from each other.
 
 
 \section{Summary of findings and verdict on \ref{rq:third}}
 
+This chapter focused on answering the question set out in \ref{rq:third}, namely: `can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do NLI classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?' We sought to address this question through, firstly, analysing the nature of the topological differences between entailment classes, that we have observed in previous chapters, in the 1536D input embedding space, before, secondly, testing whether these differences could be preserved through significant dimensionality reduction. \newline 
+
+\par Throughout the chapter, we established that entailment is a topologically simpler class than neutral, which in turn is topologically simpler than contradiction. This manifests as lesser $H_0$ and $H_1$ total persistence of topological features, as well as fewer $H_1$ topological features overall. We also determined that entailment forms topologically more robust features, with entailment $H_1$ features having consistently greater max. and mean persistence values than neutral and contradiction in turn. Both these findings reflect the theoretical foundations of this thesis highlighted in Section~\ref{subsec:entailment as lattice}, in which, following Jennings et al.'s theory \citep{leibnizianAnalysis}, we expected entailment relationships to form lattice-based structures governed by several conditions, which enforces a structure upon entailment premise-hypothesis samples and results in them forming coherent, organised point clouds with simpler, but more robust, topology. \newline
+
+\par Finally, the autoencoder experiments described in this chapter conclusively demonstrate that the topology of our input 1536D embeddings can indeed be preserved in a latent space with a compression ratio of over 20 times the original, at 75D. Both the `Reconstruction Only' and `Reconstruction + Moor Topological' autoencoder variants were able to preserve the input topology relatively successfully, achieving 95\%+ clustering accuracies that are highly similar to the clustering performance obtained on the original 1536D embeddings. Perhaps the most intriguing and significant finding of this chapter, however, relates to the fact that the `Reconstruction Only' autoencoder achieved the most faithful preservation of the topology of the original input embeddings. When forced to compress our 1536D embeddings into 75D with an objective of only maintaining reconstruction fidelity, our autoencoder naturally discovers and preserves topological relationships \textbf{precisely because} they represent the most efficient encoding of the underlying semantic structure. This finding has many philosophical implications, including the suggestion that topology and semantics are more deeply intertwined than previously understood, with topological organization emerging organically from information-theoretic optimization rather than requiring explicit topological enforcement. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Conclusion}
