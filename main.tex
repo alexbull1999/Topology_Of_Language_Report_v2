@@ -15,6 +15,8 @@
 
 \setlength{\parskip}{0.4\baselineskip plus 0.1\baselineskip minus 0.1\baselineskip}
 
+\titlespacing*{\subsection}
+{0pt}{0.3\baselineskip}{0.3\baselineskip}
 
 % load title page
 \begin{document}
@@ -95,7 +97,9 @@ We use $|| ... ||$ to refer to the L2 norm
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %--- table of contents
 \fancyhead[RE,LO]{\sffamily {Table of Contents}}
+{\setlength{\parskip}{0pt}
 \tableofcontents 
+}
 
 
 \clearpage{\pagestyle{empty}\cleardoublepage}
@@ -1030,6 +1034,7 @@ Whilst the supervised classification accuracy achieved through our topological m
 \par The \ac{ChaosNLI} dataset provides the perfect means of testing this. We can assess the extent to which our topological method is a better judge of human interpretations of semantic entailment than the perhaps over-optimized supervised learning models, whose 85\%+ classification accuracies may, in fact, belie a model that has learnt dataset patterns and artifacts (as argued by Gururangan et al. \citep{gururangan2018annotationartifactsnaturallanguage}, amongst others), rather than more `fundamental' indicators of entailment classes, such as their typical topological properties. 
 
 
+
 \subsection{Do topological methods improve our ability to reflect human judgements of semantic entailment relationships?}
 \label{subsec: chaosNLI_classification_ch4}
 
@@ -1070,8 +1075,7 @@ ALBERT & 0.235 & 0.5342 & 90.0\% \citep{app13042577} & & 0.3159 & 0.862 & \textb
 DistilBert & 0.2439 & \textbf{0.4682} & - & & 0.3133 & \underline{0.6652} & 82.2\% \citep{sanh2020distilbertdistilledversionbert} \\
 \bottomrule
 \end{tabular}
-
-\vspace{0.5em}
+\vspace{0.5em} 
 \footnotesize
 $\downarrow$ indicates smaller value is better. $\uparrow$ indicates larger value is better. For each column, the best value is in \textbf{bold} and the second best is \underline{underlined}. ``-b'' and ``-l'' in the Model column denote ``-base'' and ``-large'', respectively. All ChaosNLI \ac{JSD} and \ac{KL} baseline results taken from Nie et al. \citep{nie2020learncollectivehumanopinions}. Dashes represent models for which no official score on \ac{SNLI} could be found
 \end{table}
@@ -1328,7 +1332,7 @@ The \textit{Gromov-Wasserstein Loss} function takes a different approach to pres
 
 \subsubsection{Topological signatures of latent space embeddings}
 
-We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings for all autoencoder configurations to analyse the extent to which topological patterns detected in the input embedding space were preserved. For the sake of space, we have summarized our results from the cosine distance persistent homology analysis in tabular form below, and only included the persistence diagrams of the best performing autoencoder (). Persistence diagrams of other autoencoders, and results for other distance metrics, are found in the Appendix. 
+We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings for all autoencoder configurations to analyse the extent to which topological patterns detected in the input embedding space were preserved. For the sake of space, we have summarized our results from the cosine distance persistent homology analysis in tabular form below, and only included the persistence diagrams of the best performing autoencoder (`Reconstruction Only'). Persistence diagrams of other autoencoders, and results for other distance metrics, are found in the Appendix. 
 \begin{table}[H]
 \centering
 \small 
@@ -1532,7 +1536,8 @@ The findings of this thesis unlock several future research pathways, many of whi
     \item \textbf{Extending the topological methods and analysis conducted in this thesis to visual entailment datasets, such as SNLI-VE \citep{xie2019visualentailmentnoveltask}}. It would be highly interesting to investigate whether the topological signatures of entailment relationships persist when the premise is represented visually rather than textually. We hypothesise that the distinct topological differences would still emerge, contingent upon the quality of multimodal representation learning. Namely, we believe the success of the topological method with visual entailment would depend on the ability to map both the visual premise and textual hypothesis into a shared embedding space that faithfully preserves the semantic content of images alongside text. Just as our approach relies on encoders to capture the semantic richness of textual premises and hypotheses, for it to apply to visual entailment we would need a robust vision-language model capable of creating semantically meaningful vector representations that harmonise both visual and textual information.
 \end{enumerate}
 
-Beyond these immediate areas for future work, there are several core research pathways that our findings pave the way for, and which, in part, constituted the motivation for this thesis. We highlighted these pathways in the abstract, and will return to them here:
+Beyond these immediate areas for future work, there are several core research pathways that our findings pave the way for, and which, in part, constituted the motivation for this thesis. We highlighted these pathways in the abstract, and  return to them here.
+\par \textbf{Longer-term research opportunities:}
 \begin{enumerate}[itemsep=2pt]
     \item \textbf{Modelling and learning an entailment, neutral, and contradiction `logical' manifold}. This would involve developing a method that unifies the per-class topological signatures identified in this thesis into learnable manifold structures. These manifolds would need to capture the intrinsic geometric properties that distinguish entailment relationships from neutral and contradictory ones, thereby modelling the global topological structure of logical relationships in embedding space. A primary challenge of such an approach would likely involve the question of how to learn smooth transitions between regions of the manifold corresponding to different entailment classes, or ambiguous entailment cases, while maintaining the sharp topological distinctions we have observed between entailment, neutral, and contradiction relationships.
     \item \textbf{Using the entailment manifold model as a regularizer in \ac{LLM} training to reward entailing responses, and thereby reduce hallucinations}. This would help to improve the factual consistency of \ac{LLM} responses and enable a greater degree of interpretability in \ac{LLM} training (i.e., visualisations of how \ac{LLM} responses `move' toward the entailment manifold during the \ac{LLM}'s training).
