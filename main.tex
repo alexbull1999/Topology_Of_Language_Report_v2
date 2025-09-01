@@ -18,6 +18,7 @@
 \titlespacing*{\subsection}
 {0pt}{0.3\baselineskip}{0.3\baselineskip}
 
+
 % load title page
 \begin{document}
 \input{titlepage}
@@ -136,15 +137,15 @@ This thesis applies methods from \ac{TDA} to study the nature of language in the
 \section{Report Structure}
 \label{sec:report_struct}
 
-Chapter~\ref{ch:background_related_work} provides an overview of the relevant theoretical and practical background to this work. We begin by providing a brief grounding in the key concepts from \ac{TDA} for the unfamiliar reader (Section~\ref{sec:TDA_Preliminaries}), before outlining the theory that underpins the hypothesis that this thesis investigates, namely whether logically distinct semantic relationships have distinct, detectable topologies (Section~\ref{sec:geometric_conceptions_entailment}). We then provide a summary of existing approaches to semantic entailment within the field of \ac{NLP} (Section~\ref{sec:NLI_approaches}), and finally highlight the handful of existing applications of \ac{TDA} with regards to language (Section~\ref{sec:TDA_applications_language}). 
+Chapter~\ref{ch:background_related_work} provides an overview of the relevant theoretical and practical background to this work, including a brief grounding in key concepts from \ac{TDA} (Section~\ref{sec:TDA_Preliminaries}) and an outline of the theory that underpins this thesis' hypothesis that logically distinct semantic relationships have unique, detectable topologies (Section~\ref{sec:geometric_conceptions_entailment}). We also summarise existing approaches to semantic entailment (Section~\ref{sec:NLI_approaches}), and  highlight the handful of existing applications of \ac{TDA} to language (Section~\ref{sec:TDA_applications_language}). 
 
-\par In Chapter~\ref{ch:discovering_topology_of_language}, we focus on answering \textbf{\ref{rq:first}} and demonstrating the existence of highly distinct class-level topological differences, between given samples of entailing, neutral, and contradictory sentence pairs.  
+\par Chapter~\ref{ch:discovering_topology_of_language} focuses on answering \textbf{\ref{rq:first}} and demonstrating the existence of distinct class-level topological differences between entailment, neutral, and contradiction .  
 
 \par Chapter~\ref{ch:topological_classification_clustering} addresses \textbf{\ref{rq:second}} and extends the class-based topological differences shown in Chapter 3, to operate on the level of individual samples. We compare classification accuracy in \ac{NLI} tasks with existing \ac{SOTA} models, before arguing that classification is a flawed metric with regards to quantifying how well a model understands logical relationships conveyed by language. We show how clustering accuracy is a more reliable indicator of a model's ability to accurately capture and reflect the underlying ambiguity and subjectivity in language and semantic meaning.
 
 \par Chapter~\ref{ch:topology_compressed_space} tackles \textbf{\ref{rq:third}} and highlights how the topological differences between logical relationships of entailment, neutral and contradiction can be distilled into a significantly compressed latent space, revealing the possibility of being able to `learn' an entailment manifold that captures the essential structural relationships that define entailment. 
 
-\par Finally, Chapter~\ref{ch:conclusion} summarizes the achievements and limitations of this thesis, alongside discussing the implications of the thesis' contributions and avenues for future work suggested by our findings.
+\par Finally, Chapter~\ref{ch:conclusion} summarizes the achievements of this thesis, and discusses their implications alongside the avenues for future work suggested by our findings.
 
  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -1378,7 +1379,7 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 & $H_1$ Mean Persistence & 0.064 (+49\%) & 0.058 (57\%) & 0.055 (+49\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & 106.0 (-76\%) & 151.0 (-71\%) & 98.2 (-82\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+& $H_0$ Total Persistence & 106.0 (-76\%) & 151.0 (-71\%) & 98.2 (-82\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ impacts topology \\ but tempered by \\ topological loss: $\sim$}} \\
 & $H_0$ Max. Persistence & 0.45 (-38\%) & 0.39 (-47\%) & 0.43 (-43\%) & \\
 & $H_0$ Mean Persistence & 0.11 (-76\%) & 0.16 (-70\%) & 0.10 (-83\%) & \\
 \cmidrule{2-5}
@@ -1409,17 +1410,17 @@ $H_0$ features not included as they are identical for all autoencoders due to th
     \centering
     \includegraphics[width=\linewidth]{figures/H0_Persim_Comparison_InputvsReconstruction.png}
     \caption{$H_0$}
-    \label{fig:figure1}
+    \label{fig:H0_ReconOnly_Topology}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.49\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/H1_Persim_Comparison_InputvsReconstruction.png}
     \caption{$H_1$}
-    \label{fig:figure2}
+    \label{fig:H1_ReconOnly_Topology}
 \end{subfigure}
 \caption{Reconstruction Only Autoencoder Topology vs. Input Topology}
-\label{fig:both_figures}
+\label{fig:Reconstruction_Only_Topolgoy}
 \end{figure}
 
 There are multiple interesting insights we can draw from these results. Firstly, the `Reconstruction Only' autoencoder preserves the topology of the input embeddings significantly better than all other autoencoders; managing to preserve both the topological complexity hierarchy (entailment being simpler than neutral, and contradiction in turn), and the inverse hierarchy relating to $H_1$ mean persistence, where entailment features have longer lifespans than neutral, and then contradiction. 
@@ -1553,25 +1554,56 @@ Beyond these immediate areas for future work, there are several core research pa
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter*{Declarations}
 
--- GenAI used to generate background ideas, plus to help with some source code
--- Availability of data and materials (repo link; plus any other data)
-    - ChaosNLI, SNLI, MNLI, PHD calculations
--- Ethics/Sustainability
+\textbf{Use of Generative AI}
 
-\chapter{Appendix A: Results and Graphs}
+I acknowledge the use of Claude Sonnet 4 (Anthropic, https://claude.ai/) as a thought partner during my thesis to receive feedback on research ideas, help with source code creation and debugging, and to improve LaTeX formatting for various components in this report, including tables and figures. Where relevant, I have added these acknowledgements in my codebase. I confirm that no content generated by AI has been presented as my own work. \newline
+
+\textbf{Ethical Considerations and Sustainability}
+
+This project did not collect, process or use any human, personal, or sensitive data and there are no known ethical issues associated with this project. 
+
+\par This project did involve computationally intensive data-processing for persistent homology analysis, alongside training neural network models across large datasets. To minimise the environmental impacts of these activities, efforts were made to follow resource-conscious practices, including:
+\begin{itemize}[itemsep=0pt]
+    \item Testing and debugging code on smaller subsets of data, and only training large models when confident the code is correct and will produce the necessary results, to avoid multiple training runs
+    \item Saving regular checkpoints during training, so that training did not have to begin from scratch if the program crashed or exceeded its alloted time limit
+\end{itemize} \newline
+
+
+
+\textbf{Availability of Data and Materials}
+
+All datasets used in the project are publicly available datasets that were downloaded from the Python Datasets library (\citep{lhoest-etal-2021-datasets}. The exception to this is the \ac{ChaosNLI} datasets, that are publicly available from the GitHub repository: \newline https://github.com/easonnie/ChaosNLI, under a Creative Commons license. 
+
+As mentioned in Chapter~\ref{ch:background_related_work} of this thesis, we use Birdal et al's implementation of the Persistent Homology Dimension (PHD) metric \citep{birdal2021intrinsicdimensionpersistenthomology}, available at the following GitHub repository: https://github.com/benjiDupuis/data\_dependent\_dimensions \newline
+
+All source code and scripts related to this project are available in the following GitHub repository: 
+The encoders used in this thesis are available to download from HuggingFace, using the instructions at the following pages: \newline
+https://huggingface.co/sentence-transformers/all-mpnet-base-v2, \newline 
+https://huggingface.co/sentence-transformers/stsb-bert-large. \newline
+Further instructions for training models and reproducing the experimental results are available in the GitHub README. 
+
+
+
+
+\begin{appendices}
+
+\chapter{Supplementary Results and Graphs}
 \label{ch:Appendix_A}
 
+\section{Supplementary Results and Graphs from Chapter~\ref{ch:discovering_topology_of_language}}
 
-INCLUDE TRAINING PLOTS OF DIFFERENT ORDER EMBEDDING AND ASYMMETRY MODELS!!!!
-CAN ALSO INCLUDE CONFUSION MATRICES FOR CLUSTERING AND CLASSIFICATION IN CH4
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/Ch3_Order_Embedding_Model.png}
+\caption{Average forward and backward order violation energy comparisons; exemplifying the order violation and asymmetry patterns referenced in Chapter~\ref{ch:discovering_topology_of_language}.}
+\label{fig:Ch3_Order_Embedding_Model}
+\end{figure}
 
-ADD Persistence Diagrams of Autoencoder Latent Spaces not included in CH5
-ADD TABLE 5.4 but with Euclidean Distance matrix
 
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Experiment 2: Clustering Performance Results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder)}
+\caption{Full clustering performance results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder. Note, order concatenation and hyperbolic concatenation embedding spaces are using Order Embedding and Hyperbolic Projection models trained on the \ac{SNLI} dataset, rather than \ac{MNLI} dataset}
 \label{tab:experiment_2_results_mnli}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
@@ -1628,17 +1660,301 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \end{table}
 
 
+
+\section{Supplementary Results and Graphs from Chapter~\ref{ch:topological_classification_clustering}}
+
+\subsection{Training Plots of Order and Asymmetry Embedding Models}
+
 \begin{figure}[H]
 \centering
-\includegraphics[height = 0.5\textwidth]{./figures/Euclidean_Prototype_Persim.png}
+\includegraphics[height = 0.5\textwidth]{./figures/CH4_SNLI_Order_Model.png}
+\caption{SNLI Sample-Level Order Embedding Model: Mean Order Violation Energy per class during training}
+\label{fig:Ch4_Order_Embedding_Model}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/CH4_SNLI_Asymmetry_Model.png}
+\caption{SNLI Sample-Level Asymmetry Embedding Model: Forward and Backward Energy per class during training}
+\label{fig:Ch4_Order_Embedding_Model}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/CH4_MNLI_Order_Model.png}
+\caption{MNLI Sample-Level Order Embedding Model: Mean Order Violation Energy per class during training}
+\label{fig:Ch4_Order_Embedding_Model}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.5\textwidth]{./figures/CH4_MNLI_Asymmetry_Model.png}
+\caption{MNLI Sample-Level Asymmetry Embedding Model: Forward and Backward Energy per class during training}
+\label{fig:Ch4_Order_Embedding_Model}
+\end{figure}
+
+
+\subsection{Confusion Matrices from Unsupervised Clustering Experiment}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{SNLI Test Set}: Confusion Matrix for Unsupervised Clustering Results}
+\label{tab:confusion_matrix}
+\begin{tabular}{lccccc}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Predicted}} & \\
+\cmidrule{3-5}
+& & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} & \textbf{Total} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{True}}} 
+& \textbf{Entailment} & \textbf{2566} & 785 & 17 & 3368 \\
+& \textbf{Neutral} & 761 & \textbf{2105} & 353 & 3219 \\
+& \textbf{Contradiction} & 144 & 812 & \textbf{2281} & 3237 \\
+\midrule
+& \textbf{Total} & 3471 & 3702 & 2651 & 9824 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{MNLI Val. Matched}: Confusion Matrix for Unsupervised Clustering Results}
+\label{tab:confusion_matrix}
+\begin{tabular}{lccccc}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Predicted}} & \\
+\cmidrule{3-5}
+& & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} & \textbf{Total} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{True}}} 
+& \textbf{Entailment} & \textbf{2325} & 1059 & 95 & 3479 \\
+& \textbf{Neutral} & 1019 & \textbf{1618} & 486 & 3123 \\
+& \textbf{Contradiction} & 400 & 896 & \textbf{1917} & 3213 \\
+\midrule
+& \textbf{Total} & 3744 & 3573 & 2498 & 9815 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{MNLI Val. Mismatched}: Confusion Matrix for Unsupervised Clustering Results}
+\label{tab:confusion_matrix}
+\begin{tabular}{lccccc}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Predicted}} & \\
+\cmidrule{3-5}
+& & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} & \textbf{Total} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{True}}} 
+& \textbf{Entailment} & \textbf{2598} & 783 & 82 & 3463 \\
+& \textbf{Neutral} & 1143 & \textbf{1525} & 461 & 3129 \\
+& \textbf{Contradiction} & 465 & 942 & \textbf{1833} & 3240 \\
+\midrule
+& \textbf{Total} & 4206 & 3250 & 2376 & 9832 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Note, that across all three test sets, our unsupervised topological method most frequently struggles with the entailment-neutral classification boundary. Neutral samples are misclassified as entailment at a consistent 2:1 ratio compared to neutral-contradiction misclassifications. This systematic pattern suggests that our topological approach may be capturing a fundamental aspect of semantic relationship structure: the entailment-neutral boundary represents the most ambiguous region in the space of logical relationships, where the distinction between what is logically entailed versus logically plausible becomes geometrically indistinct. In contrast, entailment and neutral examples are very rarely misclassified as contradiction, since the latter maintains clearer topological separation from both entailment and neutral classes, reflecting the more definitive nature of logical incompatibility. This finding aligns with theoretical expectations about the geometry of semantic relationships, where contradiction represents a clear violation of the `entailment-as-lattice' structure, while the entailment-neutral distinction involves more subtle gradations of logical necessity. Indeed, this nuance between entailment and neutral proves challenging even for human annotators, as evidenced by the high disagreement rates documented in \ac{ChaosNLI} for these specific class boundaries. \newline \newline
+While entailment and neutral samples are rarely misclassified as contradiction due to its distinct topological signature (as violation of entailment conditions), which is hard for a true entailment or neutral label to meet, our method does show a tendency to misclassify true contradiction samples as neutral. This asymmetric pattern likely reflects the inherent complexity of contradiction relationships in natural language; where `true' contradiction samples may also not meet the clear logical incompatibility standards that we expect from the theory. Rather than directly violating an `entailment-as-lattice' structure, many contradiction examples in NLI datasets involve subtle semantic conflicts, implicit world knowledge requirements, or contextual contradictions that may not manifest as distinct topological signatures. For instance, contradictions often depend on pragmatic inference ("A man is sleeping" contradicts "A man is playing piano" through temporal impossibility) rather than explicit logical negation. Our results suggest that our topological method may detect these weaker contradiction signals as occupying an intermediate geometric space closer to neutral territory.
+
+
+\section{Supplementary Results and Graphs from Chapter~\ref{ch:topology_compressed_space}}
+
+\subsection{Topology of Input Embeddings - Euclidean Distance Metric}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.7\textwidth]{./figures/Euclidean_Prototype_Persim.png}
 \caption{$H_0$ and $H_1$ persistence diagrams for `Simple Concatenation' + Euclidean}
 \label{fig:SBERT_Concat_Euclidean_PersistenceDiagram}
 \end{figure}
 
 
+\begin{table}[H]
+\centering
+\caption{$H_0$ and $H_1$ Topological Statistics - `Simple Concatenation' + Euclidean}
+\label{tab:sbert_concat_cosine_topo_stats}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} \\
+\midrule
+$H_0$ Features & 949 & 949 & 949 \\
+$H_0$ Total Persistence & 3643 & 3956 & 4083 \\
+$H_0$ Max. Persistence & 5.03 & 5.18 & 5.13 \\
+$H_0$ Mean Persistence & 3.84 & 4.17 & 4.30 \\
+\midrule
+$H_1$ Features & 1351 & 1692 & 2247 \\
+$H_1$ Total Persistence & 200 & 219 & 258 \\
+$H_1$ Max. Persistence & 0.75 & 0.68 & 0.52 \\
+$H_1$ Mean Persistence & 0.148 & 0.129 & 0.115 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\chapter{Appendix B: Software Guidance}
+ADD SEMANTIC COHERENCE + COSINE PERSISTENCE DIAGRAM, and table
+
+
+\subsection{The topology of the latent Space of autoencoder variations}
+
+Note, the topology of the `Reconstruction Only' autoencoder is available in Figure~\ref{fig:Reconstruction_Only_Topology} in Chapter~\ref{ch:topology_compressed_space}. The persistence diagrams of all other autoencoder variations are presented below. 
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/MoorTopo_Recon_H0.png}
+    \caption{$H_0$}
+    \label{fig:H0_MoorTopoRecon_Topology}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/MoorTopo_Recon_H1.png}
+    \caption{$H_1$}
+    \label{fig:H1_MoorTopoRecon_Topology}
+\end{subfigure}
+\caption{Reconstruction + Moor Topological Loss Autoencoder (Top Row), vs. Input Embedding Topology (Bottom Row)}
+\label{fig:MoorTopoRecon_Topology}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ContrastiveRecon_H0.png}
+    \caption{$H_0$}
+    \label{fig:H0_ContrastiveRecon_Topology}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ContrastiveRecon_H1.png}
+    \caption{$H_1$}
+    \label{fig:H1_ContrastiveRecon_Topology}
+\end{subfigure}
+\caption{Reconstruction + Contrastive Loss Autoencoder (Top Row), vs. Input Embedding Topology (Bottom Row)}
+\label{fig:ContrastiveRecon_Topology}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/MoorTopoContrastive_H0.png}
+    \caption{$H_0$}
+    \label{fig:H0_MoorTopoContrastiveRecon_Topology}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/MoorTopoContrastive_H1.png}
+    \caption{$H_1$}
+    \label{fig:H1_MoorTopoContrastiveRecon_Topology}
+\end{subfigure}
+\caption{Reconstruction + Contrastive + Moor Topological Loss Autoencoder (Top Row), vs. Input Embedding Topology (Bottom Row)}
+\label{fig:MoorTopoContrastiveRecon_Topology}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/GromovWasserstein_H0.png}
+    \caption{$H_0$}
+    \label{fig:H0_GromovWasserstein_Topology}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/GromovWasserstein_H1.png}
+    \caption{$H_1$}
+    \label{fig:H1_GromovWasserstein_Topology}
+\end{subfigure}
+\caption{Reconstruction + Gromov-Wasserstein Loss Autoencoder (Top Row), vs. Input Embedding Topology (Bottom Row)}
+\label{fig:GromovWasserstein_Topology}
+\end{figure}
+
+
+\begin{table}[H]
+\centering
+\small 
+\renewcommand{\arraystretch}{0.9}
+\caption{$H_0$ and $H_1$ Topological Statistics across Autoencoder Models (Euclidean)}
+\label{tab:autoencoder_topo_stats_euclidean_appendix}
+\adjustbox{width=\textwidth, center}
+{
+% Changed from {lcccccc} to {lccccc} to remove one column
+\begin{tabular}{lccccc} 
+\toprule
+% Removed the "% change" column header
+\textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ Only}}
+& $H_0$ Total Persistence & 2411 (-34\%) & 2488 (-37\%) & 2561 (-37\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Max. Persistence & 3.36 (-12\%) & 3.24 (-37\%) & 3.48 (-32\%) & \\
+& $H_0$ Mean Persistence & 2.54 (-34\%) & 2.62 (-37\%) & 2.70 (-37\%) & \\
+\cmidrule{2-5} % Changed from {2-6} to {2-5}
+& $H_1$ Features & 1367 (+1\%) & 1565 (-8\%) & 1830 (-19\%) & \\
+& $H_1$ Total Persistence & 193 (-4\%) & 188 (-14\%) & 191 (-26\%) & \\
+& $H_1$ Max. Persistence & 0.677 (-10\%) & 0.593 (-13\%) & 0.524 (+1\%) & \\
+& $H_1$ Mean Persistence & 0.141 (-5\%) & 0.120 (-7\%) & 0.105 (-9\%) & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive}} 
+& $H_0$ Total Persistence & 108 (-97\%) & 104 (-97\%) & 94 (-98\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+& $H_0$ Max. Persistence & 0.778 (-85\%) & 0.482 (-91\%) & 0.730 (-86\%) & \\
+& $H_0$ Mean Persistence & 0.114 (-97\%) & 0.110 (-97\%) & 0.099 (-98\%) & \\
+\cmidrule{2-5}
+& $H_1$ Features & 772 (-43\%) & 826 (-51\%) & 877 (-61\%) & \\
+& $H_1$ Total Persistence & 7.56 (-96\%) & 6.55 (-97\%) & 5.26 (-98\%) & \\
+& $H_1$ Max. Persistence & 0.055 (-93\%) & 0.033 (-95\%) & 0.030 (-94\%) & \\
+& $H_1$ Mean Persistence & 0.0098 (-93\%) & 0.0079 (-94\%) & 0.0060 (-95\%) & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor Topological}}
+& $H_0$ Total Persistence & 2316 (-36\%) & 2573 (-35\%) & 2738 (-33\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Max. Persistence & 3.72 (-26\%) & 3.67 (-29\%) & 3.67 (-28\%) & \\
+& $H_0$ Mean Persistence & 2.44 (-36\%) & 2.71 (-35\%) & 2.88 (-33\%) & \\
+\cmidrule{2-5}
+& $H_1$ Features & 1247 (-8\%) & 1611 (-5\%) & 1990 (-11\%) & \\
+& $H_1$ Total Persistence & 265 (+33\%) & 314 (+43\%) & 351 (+36\%) & \\
+& $H_1$ Max. Persistence & 0.942 (+26\%) & 0.833 (+23\%) & 0.809 (+56\%) & \\
+& $H_1$ Mean Persistence & 0.212 (+43\%) & 0.195 (+51\%) & 0.177 (+54\%) & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
+& $H_0$ Total Persistence & 1970 (-46\%) & 2303 (-42\%) & 2307 (-44\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Max. Persistence & 3.75 (-25\%) & 3.55 (-31\%) & 3.67 (-28\%) & \\
+& $H_0$ Mean Persistence & 2.08 (-46\%) & 2.43 (-42\%) & 2.43 (-43\%) & \\
+\cmidrule{2-5}
+& $H_1$ Features & 1159 (-14\%) & 1495 (-12\%) & 1603 (-29\%) & \\
+& $H_1$ Total Persistence & 214 (+7\%) & 259 (+18\%) & 242 (-6\%) & \\
+& $H_1$ Max. Persistence & 0.816 (+9\%) & 0.772 (+14\%) & 0.719 (+38\%) & \\
+& $H_1$ Mean Persistence & 0.184 (+24\%) & 0.174 (+35\%) & 0.151 (+31\%) & \\
+\midrule
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-Wasserstein}}
+& $H_0$ Total Persistence & 10.1 (-99\%) & 8.66 (-99\%) & 8.33 (-99\%) & \multirow{7}{*}{\makecell{Gromov-Wasserstein \\ loss fails: \ding{55}}} \\
+& $H_0$ Max. Persistence & 0.0561 (-99\%) & 0.0510 (-99\%) & 0.0541 (-99\%) & \\
+& $H_0$ Mean Persistence & 0.0106 (-99\%) & 0.0091 (-99\%) & 0.0088 (-99\%) & \\
+\cmidrule{2-5}
+& $H_1$ Features & 290 (-79\%) & 298 (-82\%) & 299 (-87\%) & \\
+& $H_1$ Total Persistence & 0.676 (-99\%) & 0.577 (-99\%) & 0.593 (-99\%) & \\
+& $H_1$ Max. Persistence & 0.0376 (-95\%) & 0.0369 (-95\%) & 0.0257 (-95\%) & \\
+& $H_1$ Mean Persistence & 0.0023 (-98\%) & 0.0019 (-99\%) & 0.0020 (-98\%) & \\
+\bottomrule
+\end{tabular}
+}
+\footnotesize
+$H_0$ features not included as they are identical for all autoencoders due to the persistence image creation methodology, explained in Table~\ref{tab:cv_results_combined}. \textbf{(\%)} represents percentage change vs. input embedding topology. \textbf{`Consistent?'} refers to whether input topological patterns are preserved.
+\end{table}
+
+
+
+
+\chapter{Software Guidance}
 \label{ch:Appendix_B}
 
+\end{appendices}
 
 \end{document}
