@@ -684,8 +684,6 @@ $E<C<N$ ordering in \ac{SNLI}, where contradictions became topologically simpler
 \subsubsection{Experiment 1: Evaluation of unsuccessful embedding spaces}
 
 The unsuccessful embedding spaces were primarily those that used an element-wise difference method to represent hypothesis and premise as a joint data point. We suggest that the reason for the failure of the 768-dimensional `difference' embedding spaces, compared to the relative success of the 1536-dimensional `concatenation' embedding spaces, is likely due to the element-wise difference operation altering the geometric relationships in ways that obscure the topological distinctions. Namely, when we compute element-wise differences $H_i - P_i$, we lose absolute positioning information that may be crucial for creating distinct point cloud geometries. Instead of preserving the individual semantic "locations" of premise and hypothesis embeddings in the vector space, difference vectors capture only the relative displacement between them. This transformation may eliminate the clustering patterns and geometric arrangements that allow different entailment relationships to exhibit distinct topological signatures.
-
-
 \subsection{Experiment 2: Topological Clustering Accuracy}
 \label{subsec:experiment_2_ch3}
 
@@ -709,10 +707,14 @@ Experiment 2 was designed to provide answers to research question \ref{rq:first}
 
 \subsubsection{Experiment 2: Results}
 
+Baseline results here --- text only -- as no topology involved, no distance matrices used for k-Means, but we could use different distance matrices for silhouette score...  0.343 accuracy for `Simple Concatenation' space, 0.523 accuracy for `Lattice Containment' embedding space. Silhouette scores from ... to ...; showing that the embeddings alone with no topology do not have any distinct clusters to them at all....
+
+
+
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Experiment 2: Clustering Performance Results on \ac{SNLI} - \textit{all-mpnet-base-v2} encoder)}
+\caption{Topological Clustering Results on \ac{SNLI} - \textit{all-mpnet-base-v2} encoder)}
 \label{tab:experiment_2_results_snli}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
@@ -768,13 +770,13 @@ Bray-Curtis & 65.3\% & 0.502 & 0/10 & & \\
 \end{adjustbox}
 \end{table}
 
-Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. Thus the following results focus on the `Simple Concatenation' and `Semantic Coherence' embedding spaces. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see the appendix (Chapter~\ref{ch:Appendix}). 
+Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. Thus the following results focus on the `Simple Concatenation' and `Semantic Coherence' embedding spaces. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see Appendix~\ref{ch:Appendix_A}. 
 
 
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Experiment 2: Clustering Performance Results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder)}
+\caption{Topological Clustering Results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder)}
 \label{tab:experiment_2_results_mnli}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
@@ -812,7 +814,7 @@ Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Experiment 2: Clustering Performance Results on \ac{SNLI} - \textit{stsb-bert-large} encoder)}
+\caption{Topological Clustering Results on \ac{SNLI} - \textit{stsb-bert-large} encoder)}
 \label{tab:experiment_2_results_snli_stsb_bert_large}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
@@ -1014,7 +1016,7 @@ Given the encouraging performance achieved with unsupervised clustering, a logic
 \begin{table}[H]
 \centering
 \caption{Sample-based topological approach \ac{CNN} classification results}
-\label{tab:topological_sample_based_clustering}
+\label{tab:topological_sample_based_classification}
 \begin{tabular}{cccc}
 \toprule
 \textbf{Approach} & \textbf{SNLI Acc.} & \textbf{MNLI Mat. Acc.} & \textbf{MNLI Mismat. Acc.}\\
@@ -1420,7 +1422,7 @@ $H_0$ features not included as they are identical for all autoencoders due to th
     \label{fig:H1_ReconOnly_Topology}
 \end{subfigure}
 \caption{Reconstruction Only Autoencoder Topology vs. Input Topology}
-\label{fig:Reconstruction_Only_Topolgoy}
+\label{fig:Reconstruction_Only_Topology}
 \end{figure}
 
 There are multiple interesting insights we can draw from these results. Firstly, the `Reconstruction Only' autoencoder preserves the topology of the input embeddings significantly better than all other autoencoders; managing to preserve both the topological complexity hierarchy (entailment being simpler than neutral, and contradiction in turn), and the inverse hierarchy relating to $H_1$ mean persistence, where entailment features have longer lifespans than neutral, and then contradiction. 
@@ -1508,9 +1510,9 @@ This chapter focused on answering the question set out in \ref{rq:third}, namely
 
 This thesis began with an aim of answering three research questions:
 \begin{enumerate}[label=RQ\arabic*]
-\item \label{rq:first} Do logically distinct semantic relationships - such as those of entailment, neutral, and contradiction - exhibit an inherent and unique topology, that surpasses simple lexical differences, and captures logical, semantic meaning? 
-\item \label{rq:second} Can the topological signatures of entailment classes be used to improve classification and clustering performance in typical \ac{NLI} tasks?
-\item \label{rq:third} Can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do \ac{NLI} classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?
+\item Do logically distinct semantic relationships - such as those of entailment, neutral, and contradiction - exhibit an inherent and unique topology, that surpasses simple lexical differences, and captures logical, semantic meaning? 
+\item Can the topological signatures of entailment classes be used to improve classification and clustering performance in typical \ac{NLI} tasks?
+\item Can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do \ac{NLI} classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?
 \end{enumerate}
 
 In this section, we evaluate our achievements with respect to these research questions, discuss the significant implications of our novel findings, and highlight the many opportunities for future work that our novel discoveries have opened the way for. 
@@ -1566,8 +1568,7 @@ This project did not collect, process or use any human, personal, or sensitive d
 \begin{itemize}[itemsep=0pt]
     \item Testing and debugging code on smaller subsets of data, and only training large models when confident the code is correct and will produce the necessary results, to avoid multiple training runs
     \item Saving regular checkpoints during training, so that training did not have to begin from scratch if the program crashed or exceeded its alloted time limit
-\end{itemize} \newline
-
+\end{itemize}
 
 
 \textbf{Availability of Data and Materials}
@@ -1604,7 +1605,7 @@ Further instructions for training models and reproducing the experimental result
 \begin{table}[H]
 \centering
 \caption{Full clustering performance results on \ac{MNLI} - \textit{all-mpnet-base-v2} encoder. Note, order concatenation and hyperbolic concatenation embedding spaces are using Order Embedding and Hyperbolic Projection models trained on the \ac{SNLI} dataset, rather than \ac{MNLI} dataset}
-\label{tab:experiment_2_results_mnli}
+\label{tab:experiment_2_full_results_mnli_appendix}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
 \begin{tabular}{@{}l|ccccc@{}}
@@ -1669,7 +1670,7 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/CH4_SNLI_Order_Model.png}
 \caption{SNLI Sample-Level Order Embedding Model: Mean Order Violation Energy per class during training}
-\label{fig:Ch4_Order_Embedding_Model}
+\label{fig:Ch4_SNLI_Order_Embedding_Model}
 \end{figure}
 
 
@@ -1677,14 +1678,14 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/CH4_SNLI_Asymmetry_Model.png}
 \caption{SNLI Sample-Level Asymmetry Embedding Model: Forward and Backward Energy per class during training}
-\label{fig:Ch4_Order_Embedding_Model}
+\label{fig:Ch4_SNLI_Asymmetry_Embedding_Model}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/CH4_MNLI_Order_Model.png}
 \caption{MNLI Sample-Level Order Embedding Model: Mean Order Violation Energy per class during training}
-\label{fig:Ch4_Order_Embedding_Model}
+\label{fig:Ch4_MNLI_Order_Embedding_Model}
 \end{figure}
 
 
@@ -1692,7 +1693,7 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/CH4_MNLI_Asymmetry_Model.png}
 \caption{MNLI Sample-Level Asymmetry Embedding Model: Forward and Backward Energy per class during training}
-\label{fig:Ch4_Order_Embedding_Model}
+\label{fig:Ch4_MNLI_Asymmetry_Embedding_Model}
 \end{figure}
 
 
@@ -1701,7 +1702,7 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \begin{table}[H]
 \centering
 \caption{\textbf{SNLI Test Set}: Confusion Matrix for Unsupervised Clustering Results}
-\label{tab:confusion_matrix}
+\label{tab:confusion_matrix_snli}
 \begin{tabular}{lccccc}
 \toprule
 & & \multicolumn{3}{c}{\textbf{Predicted}} & \\
@@ -1721,7 +1722,7 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \begin{table}[H]
 \centering
 \caption{\textbf{MNLI Val. Matched}: Confusion Matrix for Unsupervised Clustering Results}
-\label{tab:confusion_matrix}
+\label{tab:confusion_matrix_mnli_val_matched}
 \begin{tabular}{lccccc}
 \toprule
 & & \multicolumn{3}{c}{\textbf{Predicted}} & \\
@@ -1741,7 +1742,7 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \begin{table}[H]
 \centering
 \caption{\textbf{MNLI Val. Mismatched}: Confusion Matrix for Unsupervised Clustering Results}
-\label{tab:confusion_matrix}
+\label{tab:confusion_matrix_mnli_val_mismatched}
 \begin{tabular}{lccccc}
 \toprule
 & & \multicolumn{3}{c}{\textbf{Predicted}} & \\
@@ -1777,7 +1778,7 @@ While entailment and neutral samples are rarely misclassified as contradiction d
 \begin{table}[H]
 \centering
 \caption{$H_0$ and $H_1$ Topological Statistics - `Simple Concatenation' + Euclidean}
-\label{tab:sbert_concat_cosine_topo_stats}
+\label{tab:sbert_concat_euclidean_topo_stats}
 \begin{tabular}{lccc}
 \toprule
 \textbf{Metric} & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} \\
@@ -1795,7 +1796,35 @@ $H_1$ Mean Persistence & 0.148 & 0.129 & 0.115 \\
 \end{tabular}
 \end{table}
 
-ADD SEMANTIC COHERENCE + COSINE PERSISTENCE DIAGRAM, and table
+\begin{figure}[H]
+\centering
+\includegraphics[height = 0.7\textwidth]{./figures/Semantic_Coherence_Cosine_Topology.png}
+\caption{$H_0$ and $H_1$ persistence diagrams for `Semantic Coherence' + Cosine}
+\label{fig:Semantic_Coherence_Cosine_Topology}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{$H_0$ and $H_1$ Topological Statistics - `Semantic Coherence' + Cosine}
+\label{tab:semantic_coherence_cosine_topo_stats}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Entailment} & \textbf{Neutral} & \textbf{Contradiction} \\
+\midrule
+$H_0$ Features & 949 & 949 & 949 \\
+$H_0$ Total Persistence & 435 & 512 & 551 \\
+$H_0$ Max. Persistence & 0.727 & 0.736 & 0.753 \\
+$H_0$ Mean Persistence & 0.458 & 0.540 & 0.581 \\
+\midrule
+$H_1$ Features & 1529 & 2038 & 2793 \\
+$H_1$ Total Persistence & 65.1 & 76.3 & 102.3 \\
+$H_1$ Max. Persistence & 0.230 & 0.190 & 0.174 \\
+$H_1$ Mean Persistence & 0.0426 & 0.0374 & 0.0366 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
 
 
 \subsection{The topology of the latent Space of autoencoder variations}
