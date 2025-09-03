@@ -721,9 +721,13 @@ Experiment 2 was designed to provide answers to research question \ref{rq:first}
 
 \subsubsection{Experiment 2: Results}
 
-Baseline results here --- text only -- as no topology involved, no distance matrices used for K-Means, but we could use different distance matrices for silhouette score...  0.343 accuracy for `Simple Concatenation' space, 0.523 accuracy for `Lattice Containment' embedding space. Silhouette scores from ... to ...; showing that the embeddings alone with no topology do not have any distinct clusters to them at all....
+We firstly present the baseline results achieved when performing K-Means Clustering on the raw \ac{SBERT} embeddings as a means of comparison to the topological clustering results we will subsequently present.
 
+\par As mentioned above, since persistent homology calculations were not required for the baseline clustering on the \ac{SBERT} embeddings, we only have one accuracy score per embedding space, computed using the default sci-kit learn K-Means implementation with Euclidean distance for clustering --- matching our subsequent clustering implementation for our topological method. We were able to use the seven different distance metrics to calculate the silhouette score on this baseline, however. 
 
+\par The baseline clustering achieved an accuracy of 34.3\% and silhouette scores ranging from 0.014--0.047 in the \textit{`Simple Concatenation'} embedding space, while the \textit{`Semantic Coherence'} embedding space baseline achieved an accuracy of 52.3\% and silhouette scores between -0.033--0.017. The essentially random performance of the `Simple Concatenation' embedding space (barely above the 33\% random baseline) demonstrates that these embeddings are not semantically meaningful on their own; without analysing the topology of the embeddings. The `Semantic Coherence' embedding space does however capture some entailment-relevant information, performing materially above the random baseline of 33\%. For both embedding spaces, the near-zero silhouette scores indicate very poorly defined cluster boundaries, with significantly overlapping clusters.
+
+\par Bearing this baseline in mind, we now present the results of the topological K-Means Clustering experiment, following the methodology outlined above. 
 
 % Experiment 2 clustering results table
 \begin{table}[H]
@@ -780,13 +784,10 @@ Bray-Curtis & 65.3\% & 0.502 & 0/10 & & \\
 \end{adjustbox}
 \end{table}
 
-Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. Thus the following results focus on the \textit{`Simple Concatenation'} and \textit{`Semantic Coherence'} embedding spaces. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see Appendix~\ref{ch:Appendix_A}. 
-
-
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Topological Clustering Results on \ac{MNLI} --- \textit{all-mpnet-base-v2} encoder)}
+\caption{Topological Clustering Results on \ac{MNLI} --- \textit{all-mpnet-base-v2} encoder}
 \label{tab:experiment_2_results_mnli}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
@@ -817,12 +818,13 @@ Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
 \end{tabular}
 \end{adjustbox}
 \end{table}
+\footnotesize{Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see Appendix~\ref{ch:Appendix_A}. }
 
 
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
-\caption{Topological Clustering Results on \ac{SNLI} --- \textit{stsb-bert-large} encoder)}
+\caption{Topological Clustering Results on \ac{SNLI} --- \textit{stsb-bert-large} encoder}
 \label{tab:experiment_2_results_snli_stsb_bert_large}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
