@@ -480,12 +480,12 @@ Choices regarding embedding space encompass both the choice of encoder model for
 
 \par For our topological approach to work, based on the theory outlined in Section~\ref{subsec:entailment as lattice}, our encoder model must be able to produce vectorised sentence representations that are as semantically coherent and faithful to the text as possible; so that the semantic meaning of the premise or hypothesis is not lost during the embedding. This makes the choice of embedding model critical to the success of our methodology. We employ the \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} \ac{SBERT} model rather than a \ac{BERT} or \ac{RoBERTa} encoder, as the CLS token embeddings from these latter models are optimised primarily for masked language modelling rather than semantic similarity tasks. Benchmarking \citep{reimers2019sentencebertsentenceembeddingsusing} demonstrates that \ac{SBERT} models significantly outperform \ac{BERT} CLS embeddings on sentence similarity tasks, which serve as a direct indicator of a model's ability to faithfully encode semantic information by ensuring that sentences with similar meanings are positioned closer together in the embedding space while dissimilar sentences are pushed apart. 
 
-\par The underlying MPNet model \citep{song2020mpnetmaskedpermutedpretraining} that forms the base of \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} was pretrained exclusively on text corpora (Wikipedia, BooksCorpus, OpenWebText, CC-News, and Stories) using masked and permuted language modelling objectives. This base model was subsequently fine-tuned using a contrastive learning objective on approximately 1 billion sentence pairs across 20+ diverse datasets to maximise consistency and accuracy for semantic similarity tasks. We specifically chose the \textit{all-mpnet-base-v2} model because the \ac{SNLI} and \ac{MNLI} training datasets were included in this fine-tuning phase, improving the model's ability to accurately represent the semantic information of the premises and hypotheses that we test our topological approach against. We are not concerned about the inclusion of \ac{SNLI} and \ac{MNLI} datasets in the fine-tuning phase of this \ac{SBERT} model impacting our results for several reasons:
+\par The underlying MPNet model \citep{song2020mpnetmaskedpermutedpretraining} that forms the base of \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} was pretrained exclusively on text corpora (Wikipedia, BooksCorpus, OpenWebText, CC-News, and Stories) using masked and permuted language modelling objectives. This base model was subsequently fine-tuned using a contrastive learning objective on approximately 1 billion sentence pairs across 20+ diverse datasets to maximise consistency and accuracy for semantic similarity tasks. We specifically chose the \textit{all-mpnet-base-v2} model because it is the highest performing pre-trained \ac{SBERT} encoder available, ranking top of HuggingFace's Sentence Embeddings leaderboard \citep{hugging-face-leaderboard}, that assesses a model's ability to accurately represent the semantic information of the premises and hypotheses that we test our topological approach against. We are not concerned about the inclusion of \ac{SNLI} and \ac{MNLI} datasets in the fine-tuning phase of this \ac{SBERT} model impacting our results for several reasons:
 \begin{itemize}
     \item The fine-tuning exercise to refine \textit{all-mpnet-base-v2} \citep{all-mpnet-base-v2} model employed a contrastive learning objective focused on maximising sentence-pair similarity (i.e. the ability to faithfully represent a sentence), rather than having any entailment classification objectives;
     \item Our topological approach operates on token-level geometric relationships that emerge primarily from the model's fundamental language understanding that is produced during the base training, and that undergoes only modest adjustments during fine-tuning;
-    \item The \ac{SNLI} and \ac{MNLI} datasets represent less than 0.1\% of the total data points used to fine-tune the \textit{all-mpnet-base-v2}; 
-    \item We repeated the experiments detailed in Section~\ref{subsec:experiment_1_ch3} and~\ref{subsec:experiment_2_ch3} with the `\textit{stsb-bert-large}' \citep{stsb-bert-large} \ac{SBERT} model, which was trained exclusively on Semantic Textual Similarity data \textbf{without any \ac{NLI} exposure}, and achieved equally strong clustering results --- reinforcing that the critical factor is semantic representation quality rather than specific fine-tuning data. Given this, we use \textit{all-mpnet-base-v2} as our primary encoder for future experiments in Chapters~\ref{ch:topological_classification_clustering} and~\ref{ch:topology_compressed_space}, due to its significantly superior semantic similarity performance compared to alternative \ac{SBERT} models.
+    \item The \ac{SNLI} and \ac{MNLI} datasets represent less than 0.1\% of the total $\sim$1 billion data points used to fine-tune the \textit{all-mpnet-base-v2}; 
+    \item We repeated the experiments detailed in Section~\ref{subsec:experiment_1_ch3} and~\ref{subsec:experiment_2_ch3} with the `\textit{stsb-bert-large}' \citep{stsb-bert-large} \ac{SBERT} model, which was trained exclusively on Semantic Textual Similarity data \textbf{without any \ac{NLI} exposure}, and achieved equally strong clustering results. Given the above, we use \textit{all-mpnet-base-v2} as our primary encoder for future experiments in Chapters~\ref{ch:topological_classification_clustering} and~\ref{ch:topology_compressed_space}, due to its significantly superior semantic similarity performance compared to alternative \ac{SBERT} models.
 \end{itemize}
 
 As mentioned, in addition to the choice of encoder model, the method used to combine the 768-dimensional premise and hypothesis vectors produced by our \ac{SBERT} encoder into a single data point for persistent homology analysis also impacts the output of the topological analysis. We hence tested a range of methods to combine premise and hypothesis embeddings in the experiments detailed in the following sections. 
@@ -529,12 +529,12 @@ where $\psi$ represents an `asymmetry-weight' hyperparameter, that we set at 1.7
 
 \par \textbf{Hyperbolic Entailment Cone Methods}: Following the methodology of Ganea et al. \citep{ganea2018hyperbolicentailmentconeslearning} outlined in Section~\ref{subsec:order_embeddings}, we construct entailment cones in hyperbolic space that should, theoretically, improve upon the euclidean or hyperbolic orthant-based order embeddings. To construct the entailment cones, each premise embedding defines an entailment cone with apex at the premise point and aperture determined by the formula used by Ganea et al. $\psi(x) = \arcsin(K(1 - ||x||^2)/||x||)$, where $K$ is the cone aperture parameter and $||x||$ is the hyperbolic norm of the premise. A hypothesis embedding that lies within the premise's entailment cone should indicate entailment, while points outside the cone represent neutral or contradiction relationships. Following Ganea et al. once more \citep{ganea2018hyperbolicentailmentconeslearning}, we compute cone violation energies using $E(p,h) = \max(0, \Xi(p,h) - \psi(p))$, where $\Xi(p,h)$ is the angle between premise-hypothesis and premise-origin geodesics. This approach aims to improve on the euclidean order embedding space, since the exponential volume growth of hyperbolic geometry provides an improved ability to embed hierarchical lattice-like structures that characterise entailment relationships, while the cone formulation can capture the directionality (specificity-to-generality) inherent in relationships of logical entailment. A final embedding space tested in our experiments to investigate whether distinct topological signatures exist for different entailment classes is thus the entailment cone violation energies.
 \subsubsection{Distance Metrics}
-For each of the nine embedding spaces described above, we used eight different distance metrics to compute the distance matrices between data points from which the Vietoris-Rips complex would be created to conduct the persistent homology analysis. These were implemented using the sci-kit learn pairwise distance algorithms in Python \citep{scikit-learn}, and comprised the following distance metrics: Euclidean, Manhattan, Cosine, Minkowski-3, Minkowski-4, Chebyshev, Bray-Curtis, Canberra.
+For each of the nine embedding spaces described above, we used seven different distance metrics to compute the distance matrices between data points from which the Vietoris-Rips complex would be created to conduct the persistent homology analysis. These were implemented using the sci-kit learn pairwise distance algorithms in Python \citep{scikit-learn}, and comprised the following distance metrics: Euclidean, Manhattan, Cosine, Minkowski-3, Minkowski-4, Chebyshev, Bray-Curtis.
 
 \subsection{Experiment 1: Persistent Homology Dimension Consistency}
 \label{subsec:experiment_1_ch3}
 
-The highly exploratory nature of the research question (\ref{rq:first}) that we are trying to answer in this Chapter --- does a `Topology of Language' exist to any extent for different entailment classes --- explains the need to cover as large a number of embedding space and distance metric combinations as possible; to give us the best possible chance of finding the right combination in which the topological distinctions are distinguishable. We hence go into Experiment 1 with a total of 72 different embedding space and distance metric combinations to evaluate. Given the constraints on this thesis from both a time and computational resources perspective, it was unfeasible to run Experiment 2 --- a statistically significant clustering experiment using combined $H_0$ and $H_1$ persistence diagrams --- across all 72 combinations. 
+The highly exploratory nature of the research question (\ref{rq:first}) that we are trying to answer in this Chapter --- does a `Topology of Language' exist to any extent for different entailment classes --- explains the need to cover as large a number of embedding space and distance metric combinations as possible; to give us the best possible chance of finding the right combination in which the topological distinctions are distinguishable. We hence go into Experiment 1 with a total of 63 different embedding space and distance metric combinations to evaluate. Given the constraints on this thesis from both a time and computational resources perspective, it was unfeasible to run Experiment 2 --- a statistically significant clustering experiment using combined $H_0$ and $H_1$ persistence diagrams --- across all 63 combinations. 
 
 \subsubsection{Experiment 1: Methodology}
 
@@ -544,7 +544,7 @@ The highly exploratory nature of the research question (\ref{rq:first}) that we 
     \item Consistent ordering of \ac{PHD} values per class (i.e., $E < N < C$)
     \item Distinguishable gaps between the \ac{PHD} values for each class 
 \end{itemize}
- We follow Birdal et al.'s implementation of the \ac{PHD} metric, outlined in Section~\ref{subsec:persistent_homology_intro} \citep{birdal2021intrinsicdimensionpersistenthomology}. We repeat the \ac{PHD} calculation three times for each class, each using a different random seed, and sample-size scaling parameters set to a minimum point size of 200, maximum point size of 1000, and point jump of 50.\footnote{Note that the \ac{PHD} metric measures how the weighted sum of the persistence values of topological features scales with the number of data points included in the calculation, hence the need for a minimum and maximum point size, and point jump parameters.}
+ We follow Birdal et al.'s implementation of the \ac{PHD} metric, outlined in Section~\ref{subsec:persistent_homology_intro} \citep{birdal2021intrinsicdimensionpersistenthomology}. We repeat the \ac{PHD} calculation three times for each class, each using a different random seed, and sample-size scaling parameters set to a minimum point size of 200, maximum point size of 1000, and point jump of 50.\footnote{The \ac{PHD} metric measures how the weighted sum of the persistence values of topological features scales with the number of data points included in the calculation, hence the need for a minimum and maximum point size, and point jump parameters.}
 
  \subsubsection{Experiment 1: Results}
 
@@ -571,7 +571,6 @@ Chebyshev & 19.789 & 25.778 & 29.674 & 18.512 & 27.147 & 33.076 & 21.607 & 22.97
 Cosine & 8.435 & 11.330 & 12.873 & 7.535 & 12.046 & 13.774 & 8.438 & 10.213 & 12.985 & ($E<N<C$) \\
 Minkowski 3 & 17.871 & 23.272 & 26.642 & 15.797 & 26.776 & 29.964 & 18.233 & 21.966 & 28.690 & ($E<N<C$) \\
 Minkowski 4 & 18.705 & 23.808 & 27.413 & 16.379 & 27.369 & 31.281 & 19.080 & 22.570 & 29.732 & ($E<N<C$) \\
-Canberra & 23.669 & 37.488 & 38.501 & 23.099 & 38.749 & 42.675 & 24.242 & 32.652 & 39.715 & ($E<N<C$) \\
 Bray-Curtis & 11.611 & 15.693 & 16.771 & 10.654 & 16.646 & 17.941 & 11.684 & 13.970 & 16.987 & ($E<N<C$) \\
 \midrule
 \multicolumn{11}{l}{\textbf{Semantic Coherence}} \\
@@ -582,7 +581,6 @@ Chebyshev & 33.373 & 37.554 & 39.584 & 31.726 & 41.059 & 40.221 & 33.771 & 38.77
 Cosine & 15.646 & 27.313 & 55.884 & 14.580 & 24.783 & 26.637 & 18.998 & 21.310 & 34.262 & ($E<N<C$) \\
 Minkowski 3 & 28.845 & 50.268 & 67.737 & 29.171 & 55.015 & 65.165 & 34.794 & 49.775 & 81.214 & ($E<N<C$) \\
 Minkowski 4 & 30.321 & 51.517 & 68.317 & 30.437 & 54.908 & 66.290 & 36.979 & 52.245 & 86.498 & ($E<N<C$) \\
-Canberra & 81.935 & 113.890 & 270.350 & 63.483 & 75.279 & 91.036 & 92.234 & 94.077 & 121.774 & ($E<N<C$) \\
 Bray-Curtis & 29.677 & 52.396 & 105.266 & 28.720 & 41.167 & 34.525 & 39.358 & 38.979 & 49.620 & $\times$ \\
 \midrule
 \multicolumn{11}{l}{\textbf{Order Embedding Concatenation}} \\
@@ -593,7 +591,6 @@ Chebyshev & 15.336 & 20.627 & 19.178 & 16.832 & 19.264 & 19.006 & 15.883 & 18.19
 Cosine & 7.969 & 9.860 & 10.222 & 8.016 & 9.893 & 12.341 & 7.893 & 10.743 & 10.627 & ($E<N/C$) \\
 Minkowski 3 & 16.829 & 21.604 & 21.521 & 16.138 & 22.353 & 22.676 & 16.745 & 21.043 & 22.283 & ($E<N/C$) \\
 Minkowski 4 & 16.813 & 21.650 & 21.787 & 16.436 & 22.429 & 22.321 & 16.985 & 20.915 & 22.682 & ($E<N/C$) \\
-Canberra & 18.485 & 27.907 & 27.179 & 20.122 & 26.301 & 30.644 & 17.986 & 26.274 & 27.704 & ($E<N/C$) \\
 Bray-Curtis & 15.318 & 20.285 & 19.187 & 15.482 & 19.675 & 23.758 & 14.871 & 20.502 & 20.415 & ($E<N/C$) \\
 \midrule
 \multicolumn{11}{l}{\textbf{Hyperbolic Concatenation}} \\
@@ -604,7 +601,6 @@ Chebyshev & 14.564 & 17.000 & 16.034 & 14.334 & 17.890 & 15.212 & 14.452 & 16.88
 Cosine & 7.771 & 9.327 & 9.018 & 7.964 & 8.704 & 9.538 & 7.785 & 10.093 & 9.147 & $\times$ \\
 Minkowski 3 & 16.035 & 20.265 & 18.170 & 15.161 & 19.597 & 18.201 & 15.447 & 20.210 & 19.047 & ($E<C<N$) \\
 Minkowski 4 & 15.869 & 19.745 & 18.111 & 15.063 & 19.460 & 17.729 & 15.516 & 20.308 & 19.010 & ($E<C<N$) \\
-Canberra & 18.099 & 26.482 & 21.508 & 16.222 & 24.976 & 22.430 & 17.616 & 24.558 & 20.763 & ($E<C<N$) \\
 Bray-Curtis & 14.935 & 18.333 & 16.537 & 14.101 & 17.129 & 17.700 & 13.752 & 18.617 & 16.716 & ($E<C<N$) \\
 \bottomrule
 \end{tabular}
@@ -634,7 +630,6 @@ Chebyshev & 19.053 & 23.140 & 25.439 & 16.538 & 22.944 & 25.112 & 18.114 & 23.21
 Cosine & 7.987 & 9.371 & 10.965 & 7.443 & 10.577 & 11.247 & 7.924 & 10.638 & 11.686 & ($E<N<C$) \\
 Minkowski 3 & 16.873 & 19.949 & 24.002 & 15.532 & 22.009 & 23.609 & 16.722 & 21.964 & 24.851 & ($E<N<C$) \\
 Minkowski 4 & 17.469 & 20.451 & 24.910 & 15.909 & 22.545 & 23.974 & 17.217 & 22.409 & 25.340 & ($E<N<C$) \\
-Canberra & 23.179 & 29.113 & 29.724 & 22.136 & 34.744 & 34.236 & 22.563 & 33.366 & 32.413 & $\times$ \\
 Bray-Curtis & 11.341 & 13.010 & 14.235 & 10.664 & 14.997 & 15.116 & 11.165 & 14.830 & 15.294 & ($E<N<C$) \\
 \midrule
 \multicolumn{11}{l}{\textbf{Lattice Containment}} \\
@@ -645,7 +640,6 @@ Chebyshev & 35.348 & 38.732 & 44.933 & 32.445 & 44.161 & 46.622 & 36.855 & 41.65
 Cosine & 15.753 & 15.719 & 22.557 & 11.741 & 20.141 & 19.322 & 15.852 & 20.215 & 27.080 & $\times$ \\
 Minkowski 3 & 28.628 & 35.553 & 55.092 & 25.391 & 37.441 & 53.607 & 30.670 & 37.595 & 60.132 & ($E<N<C$) \\
 Minkowski 4 & 29.889 & 37.343 & 58.866 & 26.743 & 38.553 & 56.708 & 31.802 & 39.531 & 63.841 & ($E<N<C$) \\
-Canberra & 73.861 & 58.782 & 79.795 & 48.686 & 95.866 & 82.958 & 81.785 & 79.205 & 110.070 & $\times$ \\
 Bray-Curtis & 29.332 & 25.866 & 31.466 & 19.777 & 35.888 & 26.970 & 29.653 & 35.432 & 39.782 & $\times$ \\
 \bottomrule
 \end{tabular}
@@ -675,7 +669,6 @@ Chebyshev & 33.790 & 30.692 & 36.603 & 27.500 & 30.967 & 32.104 & 28.860 & 31.30
 Cosine & 14.611 & 15.736 & 18.953 & 13.751 & 17.139 & 18.102 & 14.683 & 16.630 & 17.218 & ($E<N<C$) \\
 Minkowski 3 & 34.093 & 36.812 & 43.647 & 26.862 & 38.336 & 41.124 & 32.199 & 34.701 & 36.513 & ($E<N<C$) \\
 Minkowski 4 & 34.488 & 36.688 & 43.530 & 27.010 & 38.385 & 41.320 & 32.016 & 35.153 & 36.765 & ($E<N<C$) \\
-Canberra & 55.698 & 60.187 & 68.638 & 51.198 & 66.103 & 64.933 & 56.409 & 62.782 & 63.015 & $\times$ \\
 Bray-Curtis & 19.875 & 21.041 & 24.707 & 18.662 & 22.683 & 23.605 & 20.089 & 22.354 & 22.719 & ($E<N<C$) \\
 \midrule
 \multicolumn{11}{l}{\textbf{Semantic Coherence}} \\
@@ -686,7 +679,6 @@ Chebyshev & 46.019 & 45.917 & 41.954 & 34.659 & 36.261 & 49.239 & 39.648 & 36.46
 Cosine & 70.334 & 42.412 & 42.753 & 46.606 & 49.169 & 37.774 & 42.255 & 42.805 & 52.224 & $\times$ \\
 Minkowski 3 & 51.964 & 66.337 & 69.975 & 53.475 & 69.189 & 124.015 & 82.166 & 51.110 & 90.729 & $\times$ \\
 Minkowski 4 & 54.075 & 70.335 & 66.669 & 51.525 & 67.176 & 118.040 & 73.740 & 50.565 & 85.307 & $\times$ \\
-Canberra & -1144.558 & 199.014 & 93.482 & 167.726 & 235.297 & 133.655 & 83.207 & 237.252 & 229.062 & $\times$ \\
 Bray-Curtis & 316.671 & 75.282 & 52.959 & 106.606 & 89.660 & 54.241 & 72.729 & 83.037 & 96.448 & $\times$ \\
 \bottomrule
 \end{tabular}
@@ -695,12 +687,12 @@ Bray-Curtis & 316.671 & 75.282 & 52.959 & 106.606 & 89.660 & 54.241 & 72.729 & 8
 
 \subsubsection{Experiment 1: Evaluation of successful embedding spaces to progress to Experiment 2}
 
-`\textbf{Simple Concatenation}' demonstrated consistent $E<N<C$ ordering across the majority of distance metrics, suggesting that the raw embeddings of \ac{SBERT} encoder models already contain sufficient geometric structure to distinguish entailment relationships topologically. We theorise that the success of the concatenation approach is thanks to its preservation of the full semantic information from both premise and hypothesis while maintaining their individual characteristics, allowing the natural hierarchical relationships encoded in \ac{SBERT}'s representation space to manifest as distinct topological signatures. 
+`\textbf{Simple Concatenation}' demonstrated consistent $E<N<C$ ordering across the majority of distance metrics, suggesting that the raw embeddings of \ac{SBERT} encoder models already contain sufficient geometric structure to distinguish entailment relationships topologically. We suggest that the success of the concatenation approach can be linked directly back to the theory discussed in Section~\ref{subsec:entailment as lattice}, in which Jennings et al. \citep{leibnizianAnalysis} show how entailment relations should form lattice structures and are hence governed by certain rules and conditions that must be met to form these lattice structures. Neutral and contradiction, on the other hand, can be seen as progressive violations of the lattice structure and the rules that govern it. That the \ac{PHD} --- and hence topological complexity --- of the entailment class is less than neutral, which in turn is less than contradiction is thus unsurprising. The fact that entailing premise-hypothesis pairs are governed by conditions that enable the lattice structure to form, also results in them clustering in a organised manner, with their shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. Neutral and contradiction classes, which increasingly violate the lattice-structuring conditions that entailment relations follow, are hence increasingly disorganised in the manner in which they cluster, leading to increasing topological complexity. We investigate the specific nature of these topological differences further in Section~\ref{sec:nature_of_topological_differences} 
 
 \par `\textbf{Semantic Coherence}' produced the most dramatic separation between classes, with particularly strong $E<N<C$ hierarchies in the \ac{SNLI} dataset, and --- despite losing stability in \ac{MNLI} --- produced the largest absolute differences in $H_0$ \ac{PHD} values across both \ac{SNLI} and \ac{MNLI}. We theorise that for relatively simple premise-hypothesis pairs - such as those in \ac{SNLI} - this embedding space captures element-wise semantic alignment patterns that translate into topological complexity: entailment pairs exhibit high semantic coherence across dimensions, creating compact, well-connected point clouds with low topological complexity; neutral pairs show mixed alignment patterns leading to intermediate fragmentation; while contradiction pairs generate systematic opposition patterns that create the most topologically complex, hole-rich structures.  
 
 \par `\textbf{Hyperbolic Concatenation}' uniquely exhibited an
-$E<C<N$ ordering in \ac{SNLI}, where contradictions became topologically simpler than neutral relationships. This inversion likely reflects multiple factors. Firstly, the hyperbolic model received the order embeddings as input. The `\textbf{Order Embedding Concatenation}' embedding space successfully produced clear entailment vs. non-entailment distinctions in its $H_0$ \ac{PHD} values, where the \ac{PHD} of entailment was always materially less than the neutral and contradiction counterparts, but failed to consistently separate neutral and contradiction classes. This is likely due to the order embedding loss function's design, where the max-margin loss treats both neutral and contradiction pairs as `negative examples' that should exhibit high order violation energies relative to entailment pairs. Since the model was trained to distinguish entailment from non-entailment rather than to differentiate between types of non-entailment, the resulting embedding space lacked the geometric structure necessary to topologically separate neutral from contradiction relationships; despite the attempts of our asymmetry loss component to rectify this. Once projected through the hyperbolic transformation model, we suggest that the inconsistent and unstable ordering of neutral and contradiction classes was resolved, due to hyperbolic space's capacity to better organise the oppositional relationships. Namely, whilst contradictions represent direct semantic opposition (which can be geometrically structured in hyperbolic space), neutral relationships lack any systematic relationship pattern, leading to more chaotic, topologically complex arrangements. The hyperbolic geometry's exponential capacity appears to transform the chaotic nature of neutral pairs into higher topological complexity while allowing contradictions' structured opposition to manifest as intermediate complexity.
+$E<C<N$ ordering in \ac{SNLI}, where contradictions became topologically simpler than neutral relationships. This inversion likely reflects multiple factors. Firstly, the hyperbolic model received order embeddings as input. The `\textbf{Order Embedding Concatenation}' embedding space successfully produced clear entailment vs. non-entailment distinctions in its $H_0$ \ac{PHD} values, where the \ac{PHD} of entailment was always materially less than its neutral and contradiction counterparts, but failed to consistently separate neutral and contradiction classes. This is likely due to the order embedding loss function's design, where the max-margin loss treats both neutral and contradiction pairs as `negative examples' that should exhibit high order violation energies relative to entailment pairs. Since the model was trained to distinguish entailment from non-entailment rather than to differentiate between types of non-entailment, the resulting embedding space lacked the geometric structure necessary to topologically separate neutral from contradiction relationships; despite the attempts of our asymmetry loss component to rectify this. It is harder to be certain why, once projected through the hyperbolic transformation model, we achieved consistent separation of neutral from contradiction, and indeed in such a way that contradiction manifests as topologically simpler than neutral --- the hyperbolic transformation itself was not trained with this goal in mind. One potential explanation would be that the simultaneous hyperbolic projection and dimensionality reduction amplifies subtle geometric differences between neutral and contradiction pairs that were present in the order embedding space, but inconsistent or undetectable when viewed in its 50D Euclidean space. 
 
 
 \subsubsection{Experiment 1: Evaluation of unsuccessful embedding spaces}
@@ -752,7 +744,6 @@ Chebyshev & 95.7\% & 0.586 & 5/10 &  & \\
 Cosine & 99.3\% & 0.749 & 8/10 & &  \\
 Minkowski 3 & 99.3\% & 0.746 & 8/10 & & \\
 Minkowski 4 & 99.3\% & 0.753 & 8/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 99.3\% & 0.754 & 8/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
@@ -763,7 +754,6 @@ Chebyshev & 91.7\% & 0.478 & 0/10 & & \\
 Cosine & 100.0\% & 0.913 & 10/10 & & \\
 Minkowski 3 & 99.7\% & 0.832 & 9/10 & & \\
 Minkowski 4 & 100.0\% & 0.795 & 10/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 100.0\% & 0.909 & 10/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Order Concatenation}} \\
@@ -774,7 +764,6 @@ Chebyshev & 100.0\% & 0.730 & 10/10 & & \\
 Cosine & 82.0\% & 0.488 & 0/10 & & \\
 Minkowski 3 & 100.0\% & 0.782 & 10/10 & & \\
 Minkowski 4 & 100.0\% & 0.785 & 10/10 & & \\
-Canberra & 34.3\% & 0.290 & 0/10 & & \\
 Bray-Curtis & 64.3\% & 0.474 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
@@ -785,7 +774,6 @@ Chebyshev & 98.7\% & 0.663 & 6/10 & & \\
 Cosine & 81.3\% & 0.569 & 0/10 & & \\
 Minkowski 3 & 99.3\% & 0.755 & 8/10 & & \\
 Minkowski 4 & 100.0\% & 0.755 & 10/10 & & \\
-Canberra & 40.0\% & 0.890 & 0/10 & & \\
 Bray-Curtis & 65.3\% & 0.502 & 0/10 & & \\
 \bottomrule
 \end{tabular}
@@ -814,7 +802,6 @@ Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
 Cosine & 72.7\% & 0.443 & 0/10 & &  \\
 Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
 Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
@@ -825,7 +812,6 @@ Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
 Cosine & 99.7\% & 0.815 & 9/10 & & \\
 Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
 Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
 \bottomrule
 \end{tabular}
@@ -852,7 +838,6 @@ Chebyshev & 100.0\% & 0.754 & 10/10 &  & \\
 Cosine & 99.3\% & 0.709 & 8/10 & &  \\
 Minkowski 3 & 42.7\% & 0.791 & 0/10 & & \\
 Minkowski 4 & 63.0\% & 0.529 & 0/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 99.7\% & 0.665 & 9/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
@@ -863,7 +848,6 @@ Chebyshev & 99.0\% & 0.536 & 0/10 & & \\
 Cosine & 100.0\% & 0.875 & 10/10 & & \\
 Minkowski 3 & 100.0\% & 0.846 & 10/10 & & \\
 Minkowski 4 & 100.0\% & 0.832 & 10/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 100.0\% & 0.870 & 10/10 & & \\
 \bottomrule
 \end{tabular}
@@ -879,7 +863,7 @@ The clustering results demonstrate several key patterns that validate and extend
 
 \par Despite this, the `\textit{Semantic Coherence}' embedding space demonstrates robustness across \ac{SNLI} and \ac{MNLI}, particularly when paired with Cosine and Bray-Curtis distance metrics, achieving near-perfect clustering (....\%) even on \ac{MNLI}. The fact that the `\textit{Semantic Coherence}' embedding space produced the best results on \ac{MNLI} is worth noting, since in Experiment 1, it failed to produce consistent $H_0$ \ac{PHD} differences across random seeds on the \ac{MNLI} dataset, while the `\textit{Simple Concatenation}' embedding space succeeded. The performance of these embedding spaces is reversed in Experiment 2 results suggesting that the topological differences enabling successful classification are not fully captured by $H_0$ \ac{PHD} values alone. Rather, the complete $H_0$ and $H_1$ persistence diagrams contain richer geometric information that can distinguish entailment relationships from neutral and contradiction, even when the simpler dimensional summaries fail to detect consistent patterns. 
 
-\par Another key finding from Experiment 2 relates to the consistent success of the Bray-Curtis and Cosine distance metrics, which performed best across both datasets and encoder models tested. This success pattern suggests that ratio-based distance metrics (Cosine measuring angular relationships, Bray-Curtis measuring proportional differences) are particularly suited to capturing the topological differences encoded in logically distinct semantic entailment classes. This is possibly because Cosine and Bray-Curtis distances normalise for magnitude differences while preserving relational structure. In contrast, the consistent failure of Manhattan and Canberra metrics across all datasets indicates these distance measures cannot effectively distinguish the topological signatures, likely due to their sensitivity to absolute rather than proportional differences in persistence image features. 
+\par Another key finding from Experiment 2 relates to the consistent success of the Bray-Curtis and Cosine distance metrics, which performed best across both datasets and encoder models tested. This success pattern suggests that ratio-based distance metrics (Cosine measuring angular relationships, Bray-Curtis measuring proportional differences) are particularly suited to capturing the topological differences encoded in logically distinct semantic entailment classes. This is possibly because Cosine and Bray-Curtis distances normalise for magnitude differences while preserving relational structure. In contrast, the relatively consistent failure of Manhattan metrics across most datasets (except `\textit{Hyperbolic Concatenation}') indicates its inability to effectively distinguish the topological signatures, likely due to its sensitivity to absolute rather than proportional differences in persistence image features. 
 
 \par A final result that we can ascertain from Experiment 2 is that, as expected, the `\textit{all-mpnet-base-v2}' encoder outperformed \textit{stsb-bert-large}, reflecting its ability to generate significantly superior sentence encodings of premise and hypothesis statements, that retain a greater degree of the sentence's semantic information, and thereby more clearly encoding the geometric relationships necessary for topological analysis. Nevertheless, even the weaker encoder achieved perfect clustering in several embedding space and distance metric combinations, suggesting that topological entailment signatures are sufficiently robust to persist across different encoding approaches.
 
@@ -1643,7 +1627,6 @@ Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
 Cosine & 72.7\% & 0.443 & 0/10 & &  \\
 Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
 Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
@@ -1654,7 +1637,6 @@ Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
 Cosine & 99.7\% & 0.815 & 9/10 & & \\
 Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
 Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
-Canberra & 33.3\% & 0.000 & 0/10 & & \\
 Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Order Concatenation}} \\
@@ -1665,7 +1647,6 @@ Chebyshev & 70.7\% & 0.460 & 0/10 & & \\
 Cosine & 64.0\% & 0.505 & 0/10 & & \\
 Minkowski 3 & 68.7\% & 0.514 & 0/10 & & \\
 Minkowski 4 & 66.3\% & 0.552 & 0/10 & & \\
-Canberra & 35.0\% & 0.483 & 0/10 & & \\
 Bray-Curtis & 65.7\% & 0.495 & 0/10 & & \\
 \midrule
 \multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
@@ -1676,7 +1657,6 @@ Chebyshev & 70.3\% & 0.456 & 0/10 & & \\
 Cosine & 67.3\% & 0.496 & 0/10 & & \\
 Minkowski 3 & 69.0\% & 0.526 & 0/10 & & \\
 Minkowski 4 & 68.7\% & 0.528 & 0/10 & & \\
-Canberra & 46.0\% & 0.694 & 0/10 & & \\
 Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
 \bottomrule
 \end{tabular}
