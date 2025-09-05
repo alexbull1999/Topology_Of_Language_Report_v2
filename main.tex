@@ -514,35 +514,49 @@ For each of the nine embedding spaces described above, we used seven different d
 \subsection{Experiment 1: Persistent homology dimension consistency}
 \label{subsec:experiment_1_ch3}
 
-The highly exploratory nature of the research question (\ref{rq:first}) that we are trying to answer in this Chapter --- does a `Topology of Language' exist to any extent for different entailment classes --- explains the need to cover as large a number of embedding space and distance metric combinations as possible; to give us the best possible chance of finding the right combination in which the topological distinctions are distinguishable. We hence go into Experiment 1 with a total of 63 different embedding space and distance metric combinations to evaluate. Given the constraints on this thesis from both a time and computational resources perspective, it was unfeasible to run Experiment 2 --- a statistically significant clustering experiment using combined $H_0$ and $H_1$ persistence diagrams --- across all 63 combinations. 
+The highly exploratory nature of the research question (\ref{rq:first}) that we are trying to answer in this Chapter --- does a `topology of language' exist for different entailment classes --- explains the need to cover a large number of embedding space and distance metric combinations; to give us the best possible chance of finding the right combination in which the topological distinctions are detectable. We hence go into Experiment 1 with a total of 63 different embedding space and distance metric combinations to evaluate. Due to time and computational constraints, it was unfeasible to run Experiment 2 --- a statistically significant clustering experiment using combined $H_0$ and $H_1$ persistence diagrams --- across all 63 combinations. The purpose of Experiment 1 was thus to evaluate promising candidate embedding space and distance metric combinations to progress through to Experiment 2.
 
 \subsubsection{Experiment 1: Methodology}
 
-\par The purpose of Experiment 1 was thus to evaluate promising candidate embedding space and distance metric combinations to progress through to Experiment 2. To do this, we calculate the $H_0$ persistent homology dimension (\ac{PHD}) metric for entailment, neutral, and contradiction class of the \ac{SNLI} dataset, and look for embedding space and metric combinations with the following features:
+\par We calculate the $H_0$ persistent homology dimension (\ac{PHD}) metric for entailment, neutral, and contradiction class of \ac{SNLI} and \ac{MNLI} datasets, and look for embedding space and metric combinations with the following features:
 \begin{itemize}[noitemsep]
     \item Consistent, stable \ac{PHD} values for each class;
-    \item Consistent ordering of \ac{PHD} values per class (i.e., $E < N < C$)
-    \item Distinguishable gaps between the \ac{PHD} values for each class 
+    \item Consistent hierarchical ordering of \ac{PHD} values per class (i.e., $E < N < C$)
+    \item Material gaps between the \ac{PHD} values for each class 
 \end{itemize}
- We follow Birdal et al.'s implementation of the \ac{PHD} metric, outlined in Section~\ref{subsec:persistent_homology_intro} \citep{birdal2021intrinsicdimensionpersistenthomology}. We repeat the \ac{PHD} calculation three times for each class, each using a different random seed, and sample-size scaling parameters set to a minimum point size of 200, maximum point size of 1000, and point jump of 50.\footnote{The \ac{PHD} metric measures how the weighted sum of the persistence values of topological features scales with the number of data points included in the calculation, hence the need for a minimum and maximum point size, and point jump parameters.}
+ We follow Birdal et al.'s implementation of the \ac{PHD} metric, outlined in Section~\ref{subsec:persistent_homology_intro} \citep{birdal2021intrinsicdimensionpersistenthomology}. We repeat the \ac{PHD} calculation thrice per class, each with a different random seed, and with a minimum point size of 200, maximum point size of 1000, and point jump of 50.\footnote{The \ac{PHD} metric measures how the weighted sum of the persistence values of topological features scales with the number of data points included in the calculation, hence the need for a minimum and maximum point size, and point jump parameters.}
 
  \subsubsection{Experiment 1: Results}
 
- Three embedding spaces (\textit{`Simple Concatenation'}, \textit{`Semantic Coherence'}, and \textit{`Hyperbolic Concatenation'} in particular met the criteria for progression to Experiment 2 across almost all distance metrics, implying the existence of very strong topological differences between entailment classes. A fourth embedding space, \textit{`Order Embedding Concatenation'} achieved consistent distinctions in the $H_0$ \ac{PHD}  between entailment and non-entailment classes, but failed to distinguish well between neutral and contradiction. For the sake of space, we have only included the results for these embedding spaces in full.
+ Three embedding spaces (\textit{`Simple Concatenation'}, \textit{`Semantic Coherence'}, and \textit{`Hyperbolic Concatenation'} in particular met the criteria for progression to Experiment 2 across almost all distance metrics, implying the existence of strong topological differences between entailment classes. A fourth embedding space, \textit{`Order Embedding Concatenation'} achieved consistent distinctions in the $H_0$ \ac{PHD} between entailment and non-entailment classes, but failed to distinguish well between neutral and contradiction. For the sake of space, we include only the results for these embedding spaces.
 
- % Focused results table with successful methods only
-\begin{table}[H]
-\centering
-\caption[PHD results - \textit{all-mpnet-base-v2} encoder (\ac{SNLI})]{\ac{PHD} results across embedding spaces (\ac{SNLI} - \textit{all-mpnet-base-v2} encoder)}
-\label{tab:successful_results}
-\small % Readable font size
-\begin{adjustbox}{width=\textwidth,center}
-\begin{tabular}{@{}l|ccc|ccc|ccc|l@{}}
+{
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}l|ccc|ccc|ccc|l@{}}
+\caption[PHD results - \textit{all-mpnet-base-v2} encoder (\ac{SNLI})]{\ac{PHD} results across embedding spaces (\ac{SNLI} - \textit{all-mpnet-base-v2} encoder)} \label{tab:successful_results} \\
 \toprule
-\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\multirow{2}{*}{\textbf{Metric Space}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
 \cmidrule{2-10}
 & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
 \midrule
+\endfirsthead
+
+\multicolumn{11}{c}{\textit{Continued from previous page}} \\
+\toprule
+\multirow{2}{*}{\textbf{Metric Space}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\cmidrule{2-10}
+& \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{11}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
 \multicolumn{11}{l}{\textbf{Simple Concatenation}} \\
 \midrule
 Euclidean & 16.715 & 22.441 & 25.179 & 15.030 & 25.742 & 28.026 & 17.068 & 21.138 & 27.153 & ($E<N<C$) \\
@@ -582,23 +596,21 @@ Cosine & 7.771 & 9.327 & 9.018 & 7.964 & 8.704 & 9.538 & 7.785 & 10.093 & 9.147 
 Minkowski 3 & 16.035 & 20.265 & 18.170 & 15.161 & 19.597 & 18.201 & 15.447 & 20.210 & 19.047 & ($E<C<N$) \\
 Minkowski 4 & 15.869 & 19.745 & 18.111 & 15.063 & 19.460 & 17.729 & 15.516 & 20.308 & 19.010 & ($E<C<N$) \\
 Bray-Curtis & 14.935 & 18.333 & 16.537 & 14.101 & 17.129 & 17.700 & 13.752 & 18.617 & 16.716 & ($E<C<N$) \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
+\end{longtable}
+}
 
-To validate these results, we also repeated the experiment using both the `\textit{stsb-bert-large}' \citep{stsb-bert-large} encoder model, as well as the \ac{MNLI} dataset. Since our two `simple' embedding spaces --- `\textit{Simple Concatenation}', and `\textit{Semantic Coherence}' --- performed so well on \ac{SNLI}, we conducted our validation experiments using only these embedding spaces, to save having to train multiple further order embedding and hyperbolic projection models. As the table below show, the results for the \textit{stsb-bert-large} encoder model are almost identical to our original \textit{all-mpnet-base-v2} encoder's results. 
+To validate these results, we also repeated the experiment using both the `\textit{stsb-bert-large}' \citep{stsb-bert-large} encoder model, as well as the \ac{MNLI} dataset. Since our two `simple' embedding spaces --- `\textit{Simple Concatenation}', and `\textit{Semantic Coherence}' --- performed so well on \ac{SNLI}, we conducted our validation experiments using only these embedding spaces, to save having to train multiple further Order Embedding and Hyperbolic Projection models. As the table below shows, the results for the \textit{stsb-bert-large} encoder model are very similar to our original \textit{all-mpnet-base-v2} encoder's results. 
 
 % Focused results table with successful methods only
 \begin{table}[H]
 \centering
-\caption[PHD results --- \textit{sts-b-bert-large} encoder (\ac{SNLI})]{PHD results across embedding spaces (\ac{SNLI} --- \textit{sts-b-bert-large} Encoder)}
+\caption[PHD results --- \textit{sts-b-bert-large} encoder (\ac{SNLI})]{PHD results across embedding spaces (\ac{SNLI} --- \textit{stsb-bert-large} Encoder)}
 \label{tab:snli_stsb_results}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
 \begin{tabular}{@{}l|ccc|ccc|ccc|l@{}}
 \toprule
-\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\multirow{2}{*}{\textbf{Metric Space}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
 \cmidrule{2-10}
 & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
 \midrule
@@ -626,7 +638,8 @@ Bray-Curtis & 29.332 & 25.866 & 31.466 & 19.777 & 35.888 & 26.970 & 29.653 & 35.
 \end{adjustbox}
 \end{table}
 
-As for the \ac{MNLI} dataset, only the `\textit{Simple Concatenation}' embedding space maintains \ac{PHD} consistency, with the `\textit{Semantic Coherence}' space developing significant fluctuations. This is not entirely unexpected; the \ac{MNLI} dataset is materially more complex and diverse in both genre and length of the premise and hypothesis statements it comprises. The increased PHD variance on \ac{MNLI} in the `\textit{Semantic Coherence}' embedding space likely reflects the increased semantic complexity and genre diversity of this dataset. While the element-wise multiplication formula $(P[i] \times H[i]) / (|P[i]| + |H[i]| + \epsilon)$ effectively captures semantic alignment patterns in the relatively homogeneous \ac{SNLI} dataset, the diverse genres and complex linguistic structures in \ac{MNLI} may produce inconsistent semantic coherence patterns that do not reliably translate to stable topological signatures across different random seeds. Importantly, despite the lack of consistent ordering of entailment classes in this embedding space, there are still relatively large gaps between the \ac{PHD} values of different classes, that nevertheless suggests relatively different topological signatures per class that may develop into a consistent pattern when the more detailed persistence image based clustering in Experiment 2 may be able to detect.
+
+As for the \ac{MNLI} dataset, only the `\textit{Simple Concatenation}' embedding space maintains \ac{PHD} consistency, with the `\textit{Semantic Coherence}' space developing significant fluctuations. This is not entirely unexpected; the \ac{MNLI} dataset is materially more complex and diverse in both genre and length of the premise and hypothesis statements it comprises. The increased PHD variance on \ac{MNLI} in the `\textit{Semantic Coherence}' embedding space likely reflects the increased semantic complexity and genre diversity of this dataset. While the element-wise multiplication formula $(p_i \times h_i)/(|p_i|+|h_i| + \epsilon)$ effectively captures semantic alignment patterns in the relatively homogeneous \ac{SNLI} dataset, the diverse genres and complex linguistic structures in \ac{MNLI} likely produce inconsistent semantic coherence patterns that do not reliably translate to stable topological signatures across different random seeds. Importantly, despite the lack of consistent ordering of entailment classes in this embedding space, there are still relatively large gaps between the \ac{PHD} values of different classes, that nevertheless suggests relatively different topological signatures per class that may develop into a consistent pattern which the more detailed persistence image based clustering in Experiment 2 may be able to detect.
 
 % Focused results table with successful methods only
 \begin{table}[H]
@@ -667,21 +680,21 @@ Bray-Curtis & 316.671 & 75.282 & 52.959 & 106.606 & 89.660 & 54.241 & 72.729 & 8
 
 \subsubsection{Experiment 1: Evaluation of successful embedding spaces to progress to Experiment 2}
 
-`\textbf{Simple Concatenation}' demonstrated consistent $E<N<C$ ordering across the majority of distance metrics, suggesting that the raw embeddings of \ac{SBERT} encoder models already contain sufficient geometric structure to distinguish entailment relationships topologically. We suggest that the success of the concatenation approach can be linked directly back to the theory discussed in Section~\ref{subsec:entailment as lattice}, in which Jennings et al. \citep{leibnizianAnalysis} show how entailment relations should form lattice structures and are hence governed by certain rules and conditions that must be met to form these lattice structures. Neutral and contradiction, on the other hand, can be seen as progressive violations of the lattice structure and the rules that govern it. That the \ac{PHD} --- and hence topological complexity --- of the entailment class is less than neutral, which in turn is less than contradiction is thus unsurprising. The fact that entailing premise-hypothesis pairs are governed by conditions that enable the lattice structure to form, also results in them clustering in a organised manner, with their shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. Neutral and contradiction classes, which increasingly violate the lattice-structuring conditions that entailment relations follow, are hence increasingly disorganised in the manner in which they cluster, leading to increasing topological complexity. We investigate the specific nature of these topological differences further in Section~\ref{sec:nature_of_topological_differences} 
+`\textbf{Simple Concatenation}' demonstrated consistent $E<N<C$ ordering across the majority of distance metrics, suggesting that the raw embeddings of \ac{SBERT} encoder models already contain sufficient geometric structure to distinguish entailment relationships topologically. We speculate that the success of the concatenation approach may be conceptually linked to the theoretical framework discussed in Section~\ref{subsec:entailment as lattice}, in which Jennings et al. \citep{leibnizianAnalysis} show how entailment relations should form lattice structures and are hence governed by certain rules and conditions that must be met to form these lattice structures. The concatenation approach may enable the detection of these lattice-theoretic properties by preserving both premise and hypothesis information in a unified representation. When premise and hypothesis embeddings are concatenated into a single 1536D vector, the resulting point cloud could potentially reflect the degree to which premise-hypothesis pairs satisfy the subsumption conditions required for proper entailment relationships. While the precise mechanism by which \ac{SBERT} embeddings encode logical relationships remains unclear, we can observe that the topological complexity ordering ($E<N<C$) aligns with theoretical predictions from the lattice theory. Entailment pairs, which should be governed by strict subsumption requirements, exhibit the most regular geometric clustering and lowest topological complexity at a class-level. Neutral and contradiction pairs, which violate these logical constraints to progressive degrees --- and hence have more freedom in how they position themselves in embedding space ---  show increasingly chaotic class-level clustering patterns and higher topological complexity. We investigate the specific nature of these topological differences further in Section~\ref{sec:nature_of_topological_differences}.
 
 \par `\textbf{Semantic Coherence}' produced the most dramatic separation between classes, with particularly strong $E<N<C$ hierarchies in the \ac{SNLI} dataset, and --- despite losing stability in \ac{MNLI} --- produced the largest absolute differences in $H_0$ \ac{PHD} values across both \ac{SNLI} and \ac{MNLI}. We theorise that for relatively simple premise-hypothesis pairs - such as those in \ac{SNLI} - this embedding space captures element-wise semantic alignment patterns that translate into topological complexity: entailment pairs exhibit high semantic coherence across dimensions, creating compact, well-connected point clouds with low topological complexity; neutral pairs show mixed alignment patterns leading to intermediate fragmentation; while contradiction pairs generate systematic opposition patterns that create the most topologically complex, hole-rich structures.  
 
 \par `\textbf{Hyperbolic Concatenation}' uniquely exhibited an
-$E<C<N$ ordering in \ac{SNLI}, where contradictions became topologically simpler than neutral relationships. This inversion likely reflects multiple factors. Firstly, the hyperbolic model received order embeddings as input. The `\textbf{Order Embedding Concatenation}' embedding space successfully produced clear entailment vs. non-entailment distinctions in its $H_0$ \ac{PHD} values, where the \ac{PHD} of entailment was always materially less than its neutral and contradiction counterparts, but failed to consistently separate neutral and contradiction classes. This is likely due to the order embedding loss function's design, where the max-margin loss treats both neutral and contradiction pairs as `negative examples' that should exhibit high order violation energies relative to entailment pairs. Since the model was trained to distinguish entailment from non-entailment rather than to differentiate between types of non-entailment, the resulting embedding space lacked the geometric structure necessary to topologically separate neutral from contradiction relationships; despite the attempts of our asymmetry loss component to rectify this. It is harder to be certain why, once projected through the hyperbolic transformation model, we achieved consistent separation of neutral from contradiction, and indeed in such a way that contradiction manifests as topologically simpler than neutral --- the hyperbolic transformation itself was not trained with this goal in mind. One potential explanation would be that the simultaneous hyperbolic projection and dimensionality reduction amplifies subtle geometric differences between neutral and contradiction pairs that were present in the order embedding space, but inconsistent or undetectable when viewed in its 50D Euclidean space. 
+$E<C<N$ ordering in \ac{SNLI}, where contradictions became topologically simpler than neutral relationships. This inversion likely reflects multiple factors. Firstly, the hyperbolic model received order embeddings as input. The `\textbf{Order Embedding Concatenation}' embedding space successfully produced clear entailment vs. non-entailment distinctions in its $H_0$ \ac{PHD} values, where the \ac{PHD} of entailment was always materially less than its neutral and contradiction counterparts, but failed to consistently separate neutral and contradiction classes. This is likely due to the design of the Order Embedding model's loss function, where the max-margin loss treats both neutral and contradiction pairs as `negative examples' that should exhibit high order violation energies relative to entailment pairs. Since the model was trained to distinguish entailment from non-entailment rather than to differentiate between types of non-entailment, the resulting embedding space lacked the geometric structure necessary to topologically separate neutral from contradiction relationships; despite the attempts of our asymmetry loss component to rectify this. It is harder to be certain why, once projected through the hyperbolic transformation model, we achieved consistent separation of neutral from contradiction, and indeed in such a way that contradiction manifests as topologically simpler than neutral --- the hyperbolic transformation itself was not trained with this goal in mind. One potential explanation would be that the simultaneous hyperbolic projection and dimensionality reduction amplifies subtle geometric differences between neutral and contradiction pairs that were present in the order embedding space, but inconsistent or undetectable when viewed in its 50D Euclidean space. 
 
 
 \subsubsection{Experiment 1: Evaluation of unsuccessful embedding spaces}
 
-The unsuccessful embedding spaces were primarily those that used an element-wise difference method to represent hypothesis and premise as a joint data point. We suggest that the reason for the failure of the 768-dimensional `difference' embedding spaces, compared to the relative success of the 1536-dimensional `concatenation' embedding spaces, is likely due to the element-wise difference operation altering the geometric relationships in ways that obscure the topological distinctions. Namely, when we compute element-wise differences $H_i - P_i$, we lose absolute positioning information that may be crucial for creating distinct point cloud geometries. Instead of preserving the individual semantic "locations" of premise and hypothesis embeddings in the vector space, difference vectors capture only the relative displacement between them. This transformation may eliminate the clustering patterns and geometric arrangements that allow different entailment relationships to exhibit distinct topological signatures.
+The unsuccessful embedding spaces were primarily those that used an element-wise difference method to represent hypothesis and premise as a joint data point. We suggest that the reason for the failure of the 768-dimensional `difference' embedding spaces, compared to the relative success of the 1536-dimensional `concatenation' embedding spaces, is likely due to the element-wise difference operation altering the geometric relationships in ways that obscure the topological distinctions. Namely, when we compute element-wise differences, we lose absolute positioning information that may be crucial for creating distinct point cloud geometries. Instead of preserving the individual semantic `locations' of premise and hypothesis embeddings in the vector space, difference vectors capture only the relative displacement between them. This transformation may eliminate the clustering patterns and geometric arrangements that allow different entailment relationships to exhibit distinct topological signatures.
 \subsection{Experiment 2: Topological clustering accuracy}
 \label{subsec:experiment_2_ch3}
 
-Experiment 2 was designed to provide answers to research question \ref{rq:first} as conclusively as possible. It uses the accuracy of K-Means clustering results conducted on the topological signatures of entailment, neutral, and contradiction classes as evidence to either demonstrate or disprove the existence of distinct topological signatures for these different logical semantic relationships. The positive results from Experiment 1 provided confidence for Experiment 2. If clear topological distinctions between entailment classes can be seen from the $H_0$ \ac{PHD} value alone, we expect an unsupervised K-Means clustering algorithm on the persistence diagrams to deliver strong performance, since persistence diagrams contain significantly richer topological information than the \ac{PHD} value alone. 
+Experiment 2 was designed to provide conclusive answers to research question \ref{rq:first}. It uses the accuracy of K-Means clustering results conducted on the topological signatures of entailment, neutral, and contradiction classes as evidence to either demonstrate or disprove the existence of distinct topological signatures for these different logical semantic relationships. The positive results from Experiment 1 provided confidence for Experiment 2. If clear topological distinctions between entailment classes can be seen from the $H_0$ \ac{PHD} value alone, we expect an unsupervised K-Means clustering algorithm on persistence images to deliver strong performance, since persistence images contain significantly richer topological information than the \ac{PHD} value alone. 
 
 \subsubsection{Experiment 2: Methodology}
 \begin{enumerate}[itemsep=2pt]
@@ -689,153 +702,162 @@ Experiment 2 was designed to provide answers to research question \ref{rq:first}
     \item Within each of the 10 tests, we take 10 different random subsets of 1000 points per entailment class, on which we calculate both $H_0$ and $H_1$ persistence diagrams.
     \item For each sample of 1000 points, we:
     \begin{itemize}[nosep]
-        \item normalize its $H_0$ and $H_1$ persistence images by dividing each pixel value, by the images maximum pixel value;
+        \item convert the $H_0$ and $H_1$ persistence diagrams to persistence images, using the Persim library in Python;
+        \item normalize its $H_0$ and $H_1$ persistence images by dividing each pixel value by the images maximum pixel value;
         \item scale its persistence images to a fixed resolution of 20x20, to allow for fair comparison between samples;
         \item concatenate the $H_0$ and $H_1$ images together, before flattening into a single 400-dimensional vector, that represents this sample in the K-Means Clustering run
     \end{itemize}
-    \item For each of the 10 independent tests, the K-Means algorithm hence receives 30 standardised vectors (10 per entailment class), each encoding the complete topological signature of that sample of 1000 points. We use the sci-kit learn implementation of the K-Means algorithm \citep{scikit-learn}, which by default uses euclidean distance for its clustering algorithm.\footnote{I.e., while a range of distance metrics are used to calculate the $H_0$ and $H_1$ persistence diagrams that form the 30 vectors on which the clustering analysis is conducted, the K-Means clustering of these 30 vectors always uses euclidean distance} 
-    \item After running the experiment 10 times independently, we calculate the mean clustering accuracy and silhouette scores\footnote{A metric that evaluates the quality of a clustering result. It ranges from -1 to +1, with higher scores indicating better-defined, well-separated clusters.} over the 10 tests, alongside how many of the 10 individual experiment runs achieved `perfect clustering' (i.e., 100\% accuracy). We also report two p-values based on the results of the 10 independent clustering tests. The first validates our results against a random baseline (i.e., 33\% clustering accuracy), the second compares our results against a `strong performance' baseline (i.e., 90\% clustering accuracy)
+    \item For each of the 10 independent tests, the K-Means algorithm hence receives 30 standardised vectors (10 per entailment class), each encoding the complete topological signature of a sample of 1000 points. We use the sci-kit learn implementation of the K-Means algorithm \citep{scikit-learn}, which by default uses Euclidean distance for its clustering algorithm.\footnote{I.e., while a range of distance metrics are used to calculate the $H_0$ and $H_1$ persistence diagrams that form the 30 vectors on which the clustering analysis is conducted, the K-Means clustering of these 30 vectors always uses euclidean distance} 
+    \item After running the experiment 10 times independently, we calculate the mean clustering accuracy and silhouette scores\footnote{A metric that evaluates the quality of a clustering result. It ranges from -1 to +1, with higher scores indicating better-defined, well-separated clusters.} over the 10 tests, alongside how many of the 10 individual experiment runs achieved `perfect clustering' (i.e., 100\% accuracy). 
     \item Finally, we reran this experiment but performed the K-Means Clustering on the raw \ac{SBERT} embeddings, for both the `\textit{Simple Concatenation}' and `\textit{Semantic Coherence}' embedding spaces. This provides a baseline for the clustering accuracy scores without the inclusion of topological data analysis. Note that since no persistent homology analysis is conducted, this baseline only has one `distance metric' --- i.e. the euclidean distance metric used by the sci-kit learn K-Means implementation.
 \end{enumerate}
 
 
 \subsubsection{Experiment 2: Results}
 
-We firstly present the baseline results achieved when performing K-Means Clustering on the raw \ac{SBERT} embeddings as a means of comparison to the topological clustering results we will subsequently present.
+We firstly present the baseline results achieved when performing K-Means Clustering on the raw \ac{SBERT} embeddings as a means of comparison to the topological clustering results we will subsequently present. Since persistent homology calculations were not required for the baseline clustering on the \ac{SBERT} embeddings, we only have one accuracy score per embedding space, computed using the default sci-kit learn K-Means implementation with Euclidean distance for clustering --- matching the subsequent clustering implementation for our topological method. We were, however, able to use the seven different distance metrics to calculate the silhouette score on this baseline. 
 
-\par As mentioned above, since persistent homology calculations were not required for the baseline clustering on the \ac{SBERT} embeddings, we only have one accuracy score per embedding space, computed using the default sci-kit learn K-Means implementation with Euclidean distance for clustering --- matching our subsequent clustering implementation for our topological method. We were able to use the seven different distance metrics to calculate the silhouette score on this baseline, however. 
-
-\par The baseline clustering achieved an accuracy of 34.3\% and silhouette scores ranging from 0.014--0.047 in the \textit{`Simple Concatenation'} embedding space, while the \textit{`Semantic Coherence'} embedding space baseline achieved an accuracy of 52.3\% and silhouette scores between -0.033--0.017. The essentially random performance of the `Simple Concatenation' embedding space (barely above the 33\% random baseline) demonstrates that these embeddings are not semantically meaningful on their own; without analysing the topology of the embeddings. The `Semantic Coherence' embedding space does however capture some entailment-relevant information, performing materially above the random baseline of 33\%. For both embedding spaces, the near-zero silhouette scores indicate very poorly defined cluster boundaries, with significantly overlapping clusters.
+\par The baseline clustering achieved an accuracy of 34.8\% and silhouette scores of 0.024--0.075 for \textit{`Simple Concatenation'} on \ac{SNLI}, while \textit{`Semantic Coherence'} managed ...  On \ac{MNLI}, the \textit{`Simple Concatenation'} embedding space achieved 34.3\% accuracy and silhouette scores ranging from 0.014--0.047, while \textit{`Semantic Coherence'} reached an accuracy of 52.3\% and silhouette scores between -0.033--0.017. The essentially random performance of \textit{`Simple Concatenation'} (barely above the 33\% random baseline) demonstrates that these embeddings are not semantically meaningful on their own; without analysing the topology of the embeddings. The `Semantic Coherence' embedding space does however capture some entailment-relevant information, performing materially above the random baseline of 33\%. For both embedding spaces, the near-zero silhouette scores indicate very poorly defined cluster boundaries, with significantly overlapping clusters.
 
 \par Bearing this baseline in mind, we now present the results of the topological K-Means Clustering experiment, following the methodology outlined above. 
 
-% Experiment 2 clustering results table
-\begin{table}[H]
-\centering
-\caption{Topological clustering results on \ac{SNLI} --- \textit{all-mpnet-base-v2} encoder}
-\label{tab:experiment_2_results_snli}
-\small % Readable font size
-\begin{adjustbox}{width=\textwidth,center}
-\begin{tabular}{@{}l|ccccc@{}}
+
+{
+\footnotesize
+\begin{longtable}{@{}l|ccc@{}}
+\caption{Topological clustering results on \ac{SNLI} --- \textit{all-mpnet-base-v2} encoder} \label{tab:experiment_2_results_snli} \\
 \toprule
-\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
-\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\endfirsthead
+
+\multicolumn{4}{c}{\textit{Continued from previous page}} \\
+\toprule
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
-Euclidean & 99.3\% & 0.764 & 8/10 &  &  \\
-Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
-Chebyshev & 95.7\% & 0.586 & 5/10 &  & \\
-Cosine & 99.3\% & 0.749 & 8/10 & &  \\
-Minkowski 3 & 99.3\% & 0.746 & 8/10 & & \\
-Minkowski 4 & 99.3\% & 0.753 & 8/10 & & \\
-Bray-Curtis & 99.3\% & 0.754 & 8/10 & & \\
+\endhead
+
 \midrule
-\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
-\midrule
-Euclidean & 100.0\% & 0.829 & 10/10 & & \\
-Manhattan & 41.3\% & 0.864 & 0/10 & & \\
-Chebyshev & 91.7\% & 0.478 & 0/10 & & \\
-Cosine & 100.0\% & 0.913 & 10/10 & & \\
-Minkowski 3 & 99.7\% & 0.832 & 9/10 & & \\
-Minkowski 4 & 100.0\% & 0.795 & 10/10 & & \\
-Bray-Curtis & 100.0\% & 0.909 & 10/10 & & \\
-\midrule
-\multicolumn{6}{l}{\textbf{Order Concatenation}} \\
-\midrule
-Euclidean & 100.0\% & 0.810 & 10/10 & & \\
-Manhattan & 41.3\% & 0.892 & 0/10 & & \\
-Chebyshev & 100.0\% & 0.730 & 10/10 & & \\
-Cosine & 82.0\% & 0.488 & 0/10 & & \\
-Minkowski 3 & 100.0\% & 0.782 & 10/10 & & \\
-Minkowski 4 & 100.0\% & 0.785 & 10/10 & & \\
-Bray-Curtis & 64.3\% & 0.474 & 0/10 & & \\
-\midrule
-\multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
-\midrule
-Euclidean & 100.0\% & 0.758 & 10/10 & & \\
-Manhattan & 99.7\% & 0.767 & 9/10 & & \\
-Chebyshev & 98.7\% & 0.663 & 6/10 & & \\
-Cosine & 81.3\% & 0.569 & 0/10 & & \\
-Minkowski 3 & 99.3\% & 0.755 & 8/10 & & \\
-Minkowski 4 & 100.0\% & 0.755 & 10/10 & & \\
-Bray-Curtis & 65.3\% & 0.502 & 0/10 & & \\
+\multicolumn{4}{r}{\textit{Continued on next page}} \\
+\endfoot
+
 \bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
+\endlastfoot
+
+\multicolumn{4}{l}{\textbf{Simple Concatenation}} \\
+\midrule
+Euclidean & 99.3\% & 0.764 & 8/10 \\
+Manhattan & 33.3\% & 0.000 & 0/10 \\
+Chebyshev & 95.7\% & 0.586 & 5/10 \\
+Cosine & 99.3\% & 0.749 & 8/10 \\
+Minkowski 3 & 99.3\% & 0.746 & 8/10 \\
+Minkowski 4 & 99.3\% & 0.753 & 8/10 \\
+Bray-Curtis & 99.3\% & 0.754 & 8/10 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Semantic Coherence}} \\
+\midrule
+Euclidean & 100.0\% & 0.829 & 10/10 \\
+Manhattan & 41.3\% & 0.864 & 0/10 \\
+Chebyshev & 91.7\% & 0.478 & 0/10 \\
+Cosine & 100.0\% & 0.913 & 10/10 \\
+Minkowski 3 & 99.7\% & 0.832 & 9/10 \\
+Minkowski 4 & 100.0\% & 0.795 & 10/10 \\
+Bray-Curtis & 100.0\% & 0.909 & 10/10 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Order Concatenation}} \\
+\midrule
+Euclidean & 100.0\% & 0.810 & 10/10 \\
+Manhattan & 41.3\% & 0.892 & 0/10 \\
+Chebyshev & 100.0\% & 0.730 & 10/10 \\
+Cosine & 82.0\% & 0.488 & 0/10 \\
+Minkowski 3 & 100.0\% & 0.782 & 10/10 \\
+Minkowski 4 & 100.0\% & 0.785 & 10/10 \\
+Bray-Curtis & 64.3\% & 0.474 & 0/10 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Hyperbolic Concatenation}} \\
+\midrule
+Euclidean & 100.0\% & 0.758 & 10/10 \\
+Manhattan & 99.7\% & 0.767 & 9/10 \\
+Chebyshev & 98.7\% & 0.663 & 6/10 \\
+Cosine & 81.3\% & 0.569 & 0/10 \\
+Minkowski 3 & 99.3\% & 0.755 & 8/10 \\
+Minkowski 4 & 100.0\% & 0.755 & 10/10 \\
+Bray-Curtis & 65.3\% & 0.502 & 0/10 \\
+\end{longtable}
+}
+
+As per Experiment 1, we did not train an Order Embedding model or Hyperbolic Projection model on the \ac{MNLI} dataset, nor with the `\textit{stsb-bert-large}' encoder, due to time and resource constraints. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see Appendix~\ref{ch:Appendix_A}.
+
 
 % Experiment 2 clustering results table
 \begin{table}[H]
 \centering
 \caption{Topological clustering results on \ac{MNLI} --- \textit{all-mpnet-base-v2} encoder}
 \label{tab:experiment_2_results_mnli}
-\small % Readable font size
-\begin{adjustbox}{width=\textwidth,center}
-\begin{tabular}{@{}l|ccccc@{}}
+\footnotesize % Readable font size
+\begin{tabular}{@{}l|ccc@{}}
 \toprule
-\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
-\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\multicolumn{4}{l}{\textbf{Simple Concatenation}} \\
 \midrule
-Euclidean & 67.0\% & 0.565 & 0/10 &  &  \\
-Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
-Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
-Cosine & 72.7\% & 0.443 & 0/10 & &  \\
-Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
-Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
-Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
+Euclidean & 67.0\% & 0.565 & 0/10 \\
+Manhattan & 33.3\% & 0.000 & 0/10 \\
+Chebyshev & 60.3\% & 0.393 & 0/10 \\
+Cosine & 72.7\% & 0.443 & 0/10 \\
+Minkowski 3 & 62.3\% & 0.505 & 0/10 \\
+Minkowski 4 & 62.0\% & 0.456 & 0/10 \\
+Bray-Curtis & 76.7\% & 0.440 & 0/10 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\multicolumn{4}{l}{\textbf{Semantic Coherence}} \\
 \midrule
-Euclidean & 70.3\% & 0.652 & 0/10 & & \\
-Manhattan & 38.7\% & -0.324 & 0/10 & & \\
-Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
-Cosine & 99.7\% & 0.815 & 9/10 & & \\
-Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
-Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
-Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
+Euclidean & 70.3\% & 0.652 & 0/10 \\
+Manhattan & 38.7\% & -0.324 & 0/10 \\
+Chebyshev & 69.3\% & 0.458 & 0/10 \\
+Cosine & 99.7\% & 0.815 & 9/10 \\
+Minkowski 3 & 68.7\% & 0.648 & 0/10 \\
+Minkowski 4 & 66.7\% & 0.639 & 0/10 \\
+Bray-Curtis & 99.3\% & 0.800 & 8/10 \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
-\footnotesize{Note: As per Experiment 1, we did not train an Order Embedding Model or Hyperbolic Projection Model on the \ac{MNLI} dataset, nor using the `\textit{stsb-bert-large}' encoder model, due to time and resource constraints. We did, however, test the `Order Concatenation' and `Hyperbolic Concatenation' embedding spaces on the \ac{MNLI} dataset by employing our \ac{SNLI}-trained Order Embedding and Hyperbolic Projection models on the \ac{MNLI} dataset. For those full results, please see Appendix~\ref{ch:Appendix_A}.}
 \end{table}
 
 
 
 % Experiment 2 clustering results table
+{
 \begin{table}[H]
 \centering
 \caption{Topological clustering results on \ac{SNLI} --- \textit{stsb-bert-large} encoder}
 \label{tab:experiment_2_results_snli_stsb_bert_large}
-\small % Readable font size
-\begin{adjustbox}{width=\textwidth,center}
-\begin{tabular}{@{}l|ccccc@{}}
+\footnotesize % Readable font size
+\begin{tabular}{@{}l|ccc@{}}
 \toprule
-\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
-\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\multicolumn{4}{l}{\textbf{Simple Concatenation}} \\
 \midrule
-Euclidean & 39.3\% & 0.706 & 0/10 &  &  \\
-Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
-Chebyshev & 100.0\% & 0.754 & 10/10 &  & \\
-Cosine & 99.3\% & 0.709 & 8/10 & &  \\
-Minkowski 3 & 42.7\% & 0.791 & 0/10 & & \\
-Minkowski 4 & 63.0\% & 0.529 & 0/10 & & \\
-Bray-Curtis & 99.7\% & 0.665 & 9/10 & & \\
+Euclidean & 39.3\% & 0.706 & 0/10 \\
+Manhattan & 33.3\% & 0.000 & 0/10 \\
+Chebyshev & 100.0\% & 0.754 & 10/10 \\
+Cosine & 99.3\% & 0.709 & 8/10 \\
+Minkowski 3 & 42.7\% & 0.791 & 0/10 \\
+Minkowski 4 & 63.0\% & 0.529 & 0/10 \\
+Bray-Curtis & 99.7\% & 0.665 & 9/10 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\multicolumn{4}{l}{\textbf{Semantic Coherence}} \\
 \midrule
-Euclidean & 41.7\% & 0.839 & 0/10 & & \\
-Manhattan & 33.0\% & 0.000 & 0/10 & & \\
-Chebyshev & 99.0\% & 0.536 & 0/10 & & \\
-Cosine & 100.0\% & 0.875 & 10/10 & & \\
-Minkowski 3 & 100.0\% & 0.846 & 10/10 & & \\
-Minkowski 4 & 100.0\% & 0.832 & 10/10 & & \\
-Bray-Curtis & 100.0\% & 0.870 & 10/10 & & \\
+Euclidean & 41.7\% & 0.839 & 0/10 \\
+Manhattan & 33.0\% & 0.000 & 0/10 \\
+Chebyshev & 99.0\% & 0.536 & 0/10 \\
+Cosine & 100.0\% & 0.875 & 10/10 \\
+Minkowski 3 & 100.0\% & 0.846 & 10/10 \\
+Minkowski 4 & 100.0\% & 0.832 & 10/10 \\
+Bray-Curtis & 100.0\% & 0.870 & 10/10 \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
 \end{table}
+}
 
 
 
@@ -844,9 +866,9 @@ Bray-Curtis & 100.0\% & 0.870 & 10/10 & & \\
 
 The clustering results demonstrate several key patterns that validate and extend the findings from Experiment 1. Firstly, the results confirm that the \ac{SNLI} dataset produces significantly more distinct topological signatures than \ac{MNLI}, with multiple embedding space and distance metric combinations achieving perfect clustering accuracy (100\%) on \ac{SNLI} while struggling on the more complex \ac{MNLI} dataset. This performance drop aligns with our hypothesis from Experiment 1 that the increased genre diversity, linguistic complexity, and longer premise and hypothesis lengths in \ac{MNLI} lead to more variable and less accurate \ac{SBERT} representations of the premises and hypothesis respectively. In turn, this creates more variable topological signatures within and between entailment classes that resist clean clustering. 
 
-\par Despite this, the `\textit{Semantic Coherence}' embedding space demonstrates robustness across \ac{SNLI} and \ac{MNLI}, particularly when paired with Cosine and Bray-Curtis distance metrics, achieving near-perfect clustering (....\%) even on \ac{MNLI}. The fact that the `\textit{Semantic Coherence}' embedding space produced the best results on \ac{MNLI} is worth noting, since in Experiment 1, it failed to produce consistent $H_0$ \ac{PHD} differences across random seeds on the \ac{MNLI} dataset, while the `\textit{Simple Concatenation}' embedding space succeeded. The performance of these embedding spaces is reversed in Experiment 2 results suggesting that the topological differences enabling successful classification are not fully captured by $H_0$ \ac{PHD} values alone. Rather, the complete $H_0$ and $H_1$ persistence diagrams contain richer geometric information that can distinguish entailment relationships from neutral and contradiction, even when the simpler dimensional summaries fail to detect consistent patterns. 
+\par Despite this, the `\textit{Semantic Coherence}' embedding space demonstrates robustness across \ac{SNLI} and \ac{MNLI}, particularly when paired with Cosine and Bray-Curtis distance metrics, achieving near-perfect clustering (99.7\% mean accuracy) even on \ac{MNLI}. The fact that the `\textit{Semantic Coherence}' embedding space produced the best results on \ac{MNLI} is worth noting, since in Experiment 1, it failed to produce consistent $H_0$ \ac{PHD} differences across random seeds on the \ac{MNLI} dataset, while the `\textit{Simple Concatenation}' embedding space succeeded. The performance of these embedding spaces is reversed in Experiment 2 results suggesting that the topological differences enabling successful classification are not fully captured by $H_0$ \ac{PHD} values alone. Rather, the complete $H_0$ and $H_1$ persistence diagrams contain richer geometric information that can distinguish entailment relationships from neutral and contradiction, even when the simpler dimensional summaries fail to detect consistent patterns. 
 
-\par Another key finding from Experiment 2 relates to the consistent success of the Bray-Curtis and Cosine distance metrics, which performed best across both datasets and encoder models tested. This success pattern suggests that ratio-based distance metrics (Cosine measuring angular relationships, Bray-Curtis measuring proportional differences) are particularly suited to capturing the topological differences encoded in logically distinct semantic entailment classes. This is possibly because Cosine and Bray-Curtis distances normalise for magnitude differences while preserving relational structure. Indeed, the only embedding spaces in which Cosine and Bray-Curtis distance metrics did not perform so well were \textit{`Order Concatenation'} and \textit{`Hyperbolic Concatenation'}. Interestingly, the Manhattan distance metric, which failed relatively consistently across most embedding spaces, succeeded only in the \textit{`Order Embedding'} and \textit{`Hyperbolic Concatenation'} spaces. This is indicative of the fact that most embedding spaces require ratio-based distance metrics for clear class-based topological signatures to emerge, but when embeddings are processed through our order embedding and hyperbolic projection models, the topological differences become magnitude-based rather than ratio-based. In these transformed spaces, Manhattan distance's sensitivity to coordinate-wise absolute differences becomes advantageous for detecting the directional violations and hierarchical structures that these models encode, while the normalisation properties of Cosine and Bray-Curtis distances seem to actually obscure these magnitude-dependent geometric relationships.
+\par Another key finding from Experiment 2 relates to the consistent success of the Bray-Curtis and Cosine distance metrics, which performed best across both datasets and encoder models tested. This success pattern suggests that ratio-based distance metrics (Cosine measuring angular relationships, Bray-Curtis measuring proportional differences) are particularly suited to capturing the topological differences encoded in logically distinct semantic entailment classes. This is possibly because Cosine and Bray-Curtis distances both focus on relational distances (angular and ratio-based respectively), rather than being sensitive to absolute differences in magnitude. Indeed, the only embedding spaces in which Cosine and Bray-Curtis distance metrics did not perform so well were \textit{`Order Concatenation'} and \textit{`Hyperbolic Concatenation'}. Interestingly, the Manhattan distance metric, which failed relatively consistently across most embedding spaces, succeeded only in the \textit{`Order Embedding'} and \textit{`Hyperbolic Concatenation'} spaces. This is indicative of the fact that most embedding spaces require ratio-based distance metrics for clear class-based topological signatures to emerge, but when embeddings are processed through our order embedding and hyperbolic projection models, the topological differences become magnitude-based rather than ratio-based. In these specific embedding spaces, Manhattan distance's sensitivity to coordinate-wise absolute differences becomes advantageous for detecting the directional violations and hierarchical structures that these models encode, while the normalising properties of Cosine and Bray-Curtis distances seem to obscure these magnitude-dependent topological differences.
 
 \par A final result that we can ascertain from Experiment 2 is that, as expected, the `\textit{all-mpnet-base-v2}' encoder outperformed \textit{stsb-bert-large}, reflecting its ability to generate significantly superior sentence encodings of premise and hypothesis statements, that retain a greater degree of the sentence's semantic information, and thereby more clearly encoding the geometric relationships necessary for topological analysis. Nevertheless, even the weaker encoder achieved perfect clustering in several embedding space and distance metric combinations, suggesting that topological entailment signatures are sufficiently robust to persist across different encoding approaches.
 
@@ -857,10 +879,10 @@ The experiments in this chapter were designed with the aim of answering \ref{rq:
 
 \par The results from our experiments affirm conclusively that highly distinct topological differences do exist between entailment classes, and can be detected across both simpler and more complex \ac{NLI} datasets (\ac{SNLI} and \ac{MNLI}), with both advanced and more basic encoder models (`\textit{all-mpnet-base-v2}' and `\textit{stsb-bert-large}'). This confirms the robustness and generalisability of topological entailment signatures. Furthermore, the stark failure of the \ac{SBERT} raw embeddings in the baseline clustering comparisons highlights that these topological differences are not reflecting simple lexical differences in premise and hypothesis pairs, but are capturing more fundamental logical and semantic relationships between statements. 
 
-\par To our knowledge, this is the first work to discover such clear and robust topological signals distinguishing logical semantic relationships in natural language, which opens a range of research avenues centred around understanding entailment through geometric and topological analysis rather than purely lexical or syntactic approaches. For the purpose of this thesis in particular, these  findings pave the way for further investigations into the topology of semantic entailment, including: 
+\par To our knowledge, this is the first work to discover such clear and robust topological signals that distinguish logical semantic relationships in natural language, which opens a range of research avenues centred around understanding entailment through geometric and topological analysis rather than purely lexical or syntactic approaches. For the purpose of this thesis in particular, these findings pave the way for further investigations into the topology of semantic entailment, including: 
 \begin{itemize}[itemsep=2pt]
     \item Leveraging these topological differences to improve entailment classification performance beyond current \ac{SOTA} methods (\ref{rq:second}, addressed in Chapter~\ref{ch:topological_classification_clustering});
-    \item Investigating the precise nature of these topological differences (i.e., what do the topological differences manifest as?), while developing methods to preserve entailment class topologies in compressed latent representations (\ref{rq:third}, addressed in Chapter~\ref{ch:topology_compressed_space})
+    \item Investigating the precise nature of these topological differences, while developing methods to preserve entailment class topologies in compressed latent representations (\ref{rq:third}, addressed in Chapter~\ref{ch:topology_compressed_space})
 \end{itemize} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1599,49 +1621,49 @@ Further instructions for training models and reproducing the experimental result
 \label{tab:experiment_2_full_results_mnli_appendix}
 \small % Readable font size
 \begin{adjustbox}{width=\textwidth,center}
-\begin{tabular}{@{}l|ccccc@{}}
+\begin{tabular}{@{}l|ccc@{}}
 \toprule
-\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Embedding Space/Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
-\multicolumn{6}{l}{\textbf{Simple Concatenation}} \\
+\multicolumn{4}{l}{\textbf{Simple Concatenation}} \\
 \midrule
-Euclidean & 67.0\% & 0.565 & 0/10 &  &  \\
-Manhattan & 33.3\% & 0.000 & 0/10 &  &  \\
-Chebyshev & 60.3\% & 0.393 & 0/10 &  & \\
-Cosine & 72.7\% & 0.443 & 0/10 & &  \\
-Minkowski 3 & 62.3\% & 0.505 & 0/10 & & \\
-Minkowski 4 & 62.0\% & 0.456 & 0/10 & & \\
-Bray-Curtis & 76.7\% & 0.440 & 0/10 & & \\
+Euclidean & 67.0\% & 0.565 & 0/10 \\
+Manhattan & 33.3\% & 0.000 & 0/10 \\
+Chebyshev & 60.3\% & 0.393 & 0/10 \\
+Cosine & 72.7\% & 0.443 & 0/10 \\
+Minkowski 3 & 62.3\% & 0.505 & 0/10 \\
+Minkowski 4 & 62.0\% & 0.456 & 0/10 \\
+Bray-Curtis & 76.7\% & 0.440 & 0/10 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Semantic Coherence}} \\
+\multicolumn{4}{l}{\textbf{Semantic Coherence}} \\
 \midrule
-Euclidean & 70.3\% & 0.652 & 10/10 & & \\
-Manhattan & 38.7\% & -0.324 & 0/10 & & \\
-Chebyshev & 69.3\% & 0.458 & 0/10 & & \\
-Cosine & 99.7\% & 0.815 & 9/10 & & \\
-Minkowski 3 & 68.7\% & 0.648 & 0/10 & & \\
-Minkowski 4 & 66.7\% & 0.639 & 0/10 & & \\
-Bray-Curtis & 99.3\% & 0.800 & 8/10 & & \\
+Euclidean & 70.3\% & 0.652 & 10/10 \\
+Manhattan & 38.7\% & -0.324 & 0/10 \\
+Chebyshev & 69.3\% & 0.458 & 0/10 \\
+Cosine & 99.7\% & 0.815 & 9/10 \\
+Minkowski 3 & 68.7\% & 0.648 & 0/10 \\
+Minkowski 4 & 66.7\% & 0.639 & 0/10 \\
+Bray-Curtis & 99.3\% & 0.800 & 8/10 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Order Concatenation}} \\
+\multicolumn{4}{l}{\textbf{Order Concatenation}} \\
 \midrule
-Euclidean & 70.0\% & 0.535 & 0/10 & & \\
-Manhattan & 42.3\% & 0.827 & 0/10 & & \\
-Chebyshev & 70.7\% & 0.460 & 0/10 & & \\
-Cosine & 64.0\% & 0.505 & 0/10 & & \\
-Minkowski 3 & 68.7\% & 0.514 & 0/10 & & \\
-Minkowski 4 & 66.3\% & 0.552 & 0/10 & & \\
-Bray-Curtis & 65.7\% & 0.495 & 0/10 & & \\
+Euclidean & 70.0\% & 0.535 & 0/10 \\
+Manhattan & 42.3\% & 0.827 & 0/10 \\
+Chebyshev & 70.7\% & 0.460 & 0/10 \\
+Cosine & 64.0\% & 0.505 & 0/10 \\
+Minkowski 3 & 68.7\% & 0.514 & 0/10 \\
+Minkowski 4 & 66.3\% & 0.552 & 0/10 \\
+Bray-Curtis & 65.7\% & 0.495 & 0/10 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Hyperbolic Concatenation}} \\
+\multicolumn{4}{l}{\textbf{Hyperbolic Concatenation}} \\
 \midrule
-Euclidean & 68.0\% & 0.511 & 0/10 & & \\
-Manhattan & 66.0\% & 0.524 & 0/10 & & \\
-Chebyshev & 70.3\% & 0.456 & 0/10 & & \\
-Cosine & 67.3\% & 0.496 & 0/10 & & \\
-Minkowski 3 & 69.0\% & 0.526 & 0/10 & & \\
-Minkowski 4 & 68.7\% & 0.528 & 0/10 & & \\
-Bray-Curtis & 64.0\% & 0.520 & 0/10 & & \\
+Euclidean & 68.0\% & 0.511 & 0/10 \\
+Manhattan & 66.0\% & 0.524 & 0/10 \\
+Chebyshev & 70.3\% & 0.456 & 0/10 \\
+Cosine & 67.3\% & 0.496 & 0/10 \\
+Minkowski 3 & 69.0\% & 0.526 & 0/10 \\
+Minkowski 4 & 68.7\% & 0.528 & 0/10 \\
+Bray-Curtis & 64.0\% & 0.520 & 0/10 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
