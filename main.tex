@@ -1159,14 +1159,14 @@ i) analysing the nature of these topological differences and exploring how they 
 \end{itemize}
 
 
-We have reason to believe that it may be possible to model such an entailment manifold from our experimental results in Section~\ref{subsec:experiment_1_ch3} demonstrated that in both the \textit{`Simple Concatenation'} and \textit{`Semantic Coherence'} embedding spaces the \ac{PHD} of entailment samples was consistently lower than that of neutral, which in turn was simpler again than contradiction. As explained in Section~\ref{subsec:persistent_homology_intro}, \ac{PHD} is a measure of the intrinsic dimensionality of data, revealing how many degrees of freedom --- or dimensions --- are actually necessary to capture the essential relationships within that data. Across the eight distance metrics tested in the \textit{`Simple Concatenation'} embedding space, the average entailment \ac{PHD} was 16.5, while neutral and contradiction were 22.6 and 25.0 respectively. This means that the number of dimensions required to contain all the essential structural information needed to model entailment, neutral, and contradiction relationships topologically is significantly less than the 1536-dimensional \textit{`Simple Concatenation'} embedding space in which they were detected. Demonstrating the ability to preserve the topological differences between entailment classes observed in the original 1536-dimensional embeddings, in a compressed latent space of, e.g., 75 dimensions would reinforce our belief in the feasibility of learning of such a manifold.
+We have reason to believe that it may be possible to model such an entailment manifold from our experimental results in Section~\ref{subsec:experiment_1_ch3}, which demonstrated that in both the \textit{`Simple Concatenation'} and \textit{`Semantic Coherence'} embedding spaces, the \ac{PHD} of entailment samples was consistently lower than that of neutral, which in turn was simpler than contradiction. As explained in Section~\ref{subsec:persistent_homology_intro}, \ac{PHD} is a measure of the intrinsic dimensionality of data, revealing how many degrees of freedom --- or dimensions --- are actually necessary to capture the essential relationships within that data. Across the eight distance metrics tested in the \textit{`Simple Concatenation'} embedding space, the average entailment \ac{PHD} was 16.5, while neutral and contradiction were 22.6 and 25.0 respectively. This means that the number of dimensions required to contain all the essential structural and topological information needed to model entailment, neutral, and contradiction relationships topologically is significantly less than the 1536-dimensions of the \textit{`Simple Concatenation'} embedding space in which they were detected. Demonstrating the ability to preserve the topological differences between entailment classes observed in the original 1536-dimensional embeddings, in a compressed latent space of, e.g., 75 dimensions would reinforce our belief in the feasibility of learning of such a manifold.
 
 \section{Investigations into the nature of the topological differences between entailment classes}
 \label{sec:nature_of_topological_differences}
 
 To study the nature of the topological differences between entailment, neutral, and contradiction classes, we need to find an accurate representation of the typical or `prototype' topology per entailment class, from which we can make inter-class comparisons. However, it is not computationally feasible to use all $\sim$150,000 entailment, neutral, and contradiction premise-hypothesis pairs available in the \ac{SNLI} dataset in a single persistent homology analysis, to obtain per-class persistence diagrams composed of all possible samples. We hence must find a means of computing an `average' persistence diagram per class from smaller subsets of premise-hypothesis pairs. 
 
-\par To ensure that computing an `average' persistence diagram per entailment class would provide a reasonably representative view of the entire class' topology, we first check that regardless of which subset of entailment, neutral, or contradiction data points used to generate the persistence diagrams, the results would remain stable and consistent. To do this, we run 10 independent tests. In each test, we create 10 persistence diagrams per entailment class, with each persistence diagram generated from a different random sample of $\sim$1000 premise-hypothesis pairs from that class. For each of the 10 tests, we calculate the average of key topological statistics across the 10 persistence diagrams per class, including the total number of $H0$ and $H1$ features, and the total persistence (or lifespan) of these features. This allows us to calculate the \ac{CV} \footnote{CV = (Standard Deviation / Mean) $\times$ 100\%} of these average topological features, as a measure of the stability of the persistence diagrams per class. We present the results of this analysis on the \textit{`Simple Concatenation'} embedding space with both euclidean and cosine distance matrices, whose very low \ac{CV} scores are representative of the stable class-level topology across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. 
+\par To ensure that computing an `average' persistence diagram per entailment class would provide a reasonably representative view of the entire class' topology, we first check that regardless of which subset of entailment, neutral, or contradiction data points used to generate the persistence diagrams, the results would remain stable and consistent. To do this, we run 10 independent tests. In each test, we create 10 persistence diagrams per entailment class, with each persistence diagram generated from a different random sample of $\sim$1000 premise-hypothesis pairs from that class. For each of the 10 tests, we calculate the average of key topological statistics across the 10 persistence diagrams per class, including the total number of $H0$ and $H1$ features, and the total persistence (or lifespan) of these features. This allows us to calculate the \ac{CV}\footnote{CV = (Standard Deviation / Mean) $\times$ 100\%} of these average topological features, as a measure of the stability of the persistence diagrams per class. We present the results of this analysis on the \textit{`Simple Concatenation'} embedding space with both Euclidean and cosine distance matrices, whose very low \ac{CV} scores are representative of the stable class-level topology across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. 
 
 \begin{table}[H]
 \centering
@@ -1195,27 +1195,27 @@ contradiction & 0.4\% & 3.8\% & 0.0\% & 3.4\% \\
 \end{tabular}
 }
 \footnotesize
-Note, the 0.0\% variation in total $H_0$ features is to be expected. The total and maximum number of $H_0$ connected components is always equal to the total number of data points in the analysis when the `radius' of the Vietoris-Rips complex is 0. Since we are using samples of the same number of data points per entailment class, the total number of finite $H_0$ features is the same across classes, and equals one less than the total number of data points used (due to one infinite feature).  
+Note, 0.0\% variation in total $H_0$ features is to be expected. The total number of $H_0$ connected components is always equal to the total number of data points in the analysis when the `radius' of the Vietoris-Rips complex is 0. Since we are using samples of the same number of data points per entailment class, the total number of finite $H_0$ features is the same across classes, and equals one less than the total number of data points used (due to one infinite feature).  
 \end{table}
 
 Having established the high stability and consistency of the topology of entailment classes, we can confidently calculate an average or `prototype' persistence diagram per entailment class, from which we can analyse the nature of the topological differences that brought us clustering and classification successes in the previous chapters. Out of the 100 persistence diagrams used per class to conduct the topological stability analysis, we took a random subset of 10 for computational feasibility, and selected the medoid using the bottleneck distance \citep{bottleneck_distance, agami2020comparisonpersistencediagrams}. This allows us to find the persistence diagram from the subset which minimises the sum of bottleneck distances to the other 9 persistence diagrams of its class --- effectively identifying the most representative diagram in the set. The bottleneck distance measures the shortest distance for which all points between the two diagrams can be matched, with unmatched points assigned to the diagonal, as shown in Figure~\ref{fig:Bottleneck Distance}, taken from Kono et al. \citep{kono2020studybaryonacousticoscillation} (p. 16).
 
 \begin{figure}[H]
 \centering
-\includegraphics[height = 0.3\textwidth]{./figures/Persistence_Diagram_Matching.png}
+\includegraphics[height = 0.2\textwidth]{./figures/Persistence_Diagram_Matching.png}
 \caption{Bottleneck distance illustration.}
 \label{fig:Bottleneck Distance}
 \end{figure}
 
 
-Below are the persistence diagrams from the \textit{`Simple Concatenation'} embedding space, using the cosine distance persistence diagram as representative of the topological differences observed across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. Note that additional persistence diagrams are available in the Appendix, including from the \textit{`Semantic Coherence'} embedding space which exhibited the same topological patterns apparent from the persistence diagrams below. 
-
 \begin{figure}[H]
 \centering
-\includegraphics[height = 0.7\textwidth]{./figures/Cosine_Prototype_Persim.png}
-\caption{$H_0$ and $H_1$ persistence diagrams for \textit{`Simple Concatenation'} + Cosine}
+\includegraphics[height = 0.6\textwidth]{./figures/Cosine_Prototype_Persim.png}
+\caption{$H_0$ and $H_1$ `prototype' persistence diagrams for \textit{`Simple Concatenation'} + Cosine}
 \label{fig:SBERT_Concat_Cosine_PersistenceDiagram}
 \end{figure}
+
+Above are the `prototype' persistence diagrams per class from the \textit{`Simple Concatenation'} embedding space, using the cosine distance persistence diagram as representative of the topological differences observed across all successful distance metrics from the experiments in Chapter~\ref{ch:discovering_topology_of_language}. Note additional `prototype' persistence diagrams are available in the Appendix, including from the \textit{`Semantic Coherence'} embedding space which exhibited the same topological patterns apparent in the persistence diagrams above, and summarised in Table~\ref{tab:sbert_concat_cosine_topo_stats} below. 
 
 \begin{table}[H]
 \centering
@@ -1238,15 +1238,15 @@ $H_1$ Mean Persistence & 0.043 & 0.037 & 0.037 \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:SBERT_Concat_Cosine_PersistenceDiagram} and Table~\ref{tab:sbert_concat_cosine_topo_stats} provide insights into the exact nature of the topological differences between entailment class, that fit neatly into the theoretical expectation that entailment forms ordered lattice structures, outlined in Section~\ref{subsec:entailment as lattice}. 
+Figure~\ref{fig:SBERT_Concat_Cosine_PersistenceDiagram} and Table~\ref{tab:sbert_concat_cosine_topo_stats} provide insights into the exact nature of the topological differences between entailment class, that fit with our theoretical expectations outlined in Section~\ref{subsec:entailment as lattice}. 
 
-\par Firstly, the results demonstrate a consistent topological complexity hierarchy across entailment classes. Entailment consistently exhibits (including across other distance metrics and embedding spaces) the simplest topology, across $H_0$ total persistence, $H_1$ total features and $H_1$ total persistence\footnote{Note, the identical number of $H_0$ features is an expected result of persistence diagrams being computed on a total sample of 950 points per entailment class.}, followed consistently by neutral with medium complexity, while contradiction is always the most complex class topologically. This hierarchy correlates with the theoretical prediction made by Jennings et al. \citep{leibnizianAnalysis} that entailment relationships, which they describe as subsumption relationships of hypergraphs, manifest as geometrically ordered lattice structures in embedding space, that are governed by certain constraints, such as having to comply with partial ordering and rules for lattice operations. These constraints force entailing premise-hypothesis pairs to cluster coherently, with the shared adherence to lattice principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. 
+\par Firstly, the results demonstrate a consistent topological complexity hierarchy across entailment classes. Entailment continually exhibits (including across other distance metrics and embedding spaces) the simplest topology across $H_0$ total persistence, $H_1$ total features and $H_1$ total persistence\footnote{Note, the identical number of $H_0$ features is an expected result of persistence diagrams being computed on a total sample of 950 points per entailment class.}, followed consistently by neutral with medium complexity, while contradiction is always the most complex class topologically. This hierarchy correlates with our theoretical hypothesis that --- following Jennings et al. \citep{leibnizianAnalysis} who show that logical entailment relationships, which are characterised as subsumption relationships of hypergraphs, form algebraic lattice structures --- semantic entailment relationships in embedding space may also be governed by analogous constraints, such as systematic geometric dependencies similar to the partial ordering and subsumption relationship requirements found in lattice structures. These constraints would force entailing premise-hypothesis pairs to cluster coherently, with the shared adherence to these principles creating class-level geometric coherence, which leads to connected structures with minimal topological holes and complexity. 
 
-\par Conversely, neutral and contradiction classes progressively violate these ordering principles and constraints that Jennings et al. \citep{leibnizianAnalysis} theorise entailment relationships are bound by. Neutral relationships, for example, lack direct subsumption (premise and hypothesis can be at similar generality levels), while contradictions can actively infringe subsumption by placing premises at levels of greater generality relative to their hypotheses. This theoretical breakdown of lattice constraints means that neutral and contradiction premise-hypothesis pairs cluster progressively unpredictably, as the ordering constraints are broken to progressively greater degrees. Topologically, this results in as increasing numbers of disconnected regions and gaps, leading to the greater number of $H_1$ features and $H_1$ total persistence measured empirically. 
+\par Conversely, neutral and contradiction classes progressively violate these ordering principles and constraints that Jennings et al. \citep{leibnizianAnalysis} theorise entailment relationships are bound by. Neutral relationships, for example, lack direct subsumption (premise and hypothesis can be at similar generality levels), while contradictions can actively infringe subsumption by placing premises at levels of greater generality relative to their hypotheses. This breakdown of constraints that we suggest govern how embeddings are relationally positioned in embedding space, means that neutral and contradiction premise-hypothesis pairs would cluster progressively unpredictably, as the ordering constraints are broken to greater degrees. Topologically, this results in increasing numbers of disconnected regions and gaps, leading to the greater number of $H_1$ features and $H_1$ total persistence measured empirically. 
 
-\par Secondly, we can see an inverse topological ordering with regards to $H_1$ max. and mean persistence values, where entailment topological features have greater maximum and mean persistence values than neutral, and in turn contradiction. This pattern again aligns with the theory: while entailment's adherence to lattice-structuring constraints and subsumption relationships (where every logical requirement of the hypothesis is underwritten by the premise) creates fewer topological features overall, those that do exist benefit from the geometric stability inherent to well-ordered lattice structures. In contrast, the progressively more abundant but less persistent topological features in neutral and contradiction respectively reflects the greater degree of topological noise and transient structures that arise from the lack of organizing principles that the embeddings must adhere to. With progressively fewer organisational constraints, neutral and contradiction classes generate weaker and shorter-lived features that appear and disappear rapidly as the filtration scale of the Vietoris-Rips complex changes. 
+\par Secondly, we can see an inverse topological ordering with regards to $H_1$ max. and mean persistence values, where entailment topological features have greater maximum and mean persistence values than neutral, and in turn contradiction. This pattern again aligns with our theoretical hypothesis: while entailment's adherence to structuring constraints and subsumption relationships (where every logical requirement of the hypothesis is underwritten by the premise) creates fewer topological features overall, those that do exist benefit from the geometric stability inherent to well-ordered lattice-like structures. In contrast, the progressively more abundant but less persistent topological features in neutral and contradiction respectively reflects the greater degree of topological noise and transient structures that arise from the lack of organizing principles that the embeddings must adhere to. With progressively fewer organisational constraints, neutral and contradiction classes generate weaker and shorter-lived features that appear and disappear rapidly as the filtration scale of the Vietoris-Rips complex changes. 
 
-\par It is worth noting that the hierarchy of topological complexity described here is unsurprising given the scope of the semantic entailment tasks this thesis focuses on. Following the nature of the \ac{SNLI} and \ac{MNLI} datasets, all hypotheses are plausibly related to the premise statement; and are derived from the same language and semantics. This means we do not consider randomly generated or ungrammatical strings as viable hypotheses for neutral class labels, even if they would be logically unrelated and independent of the premise. Had this restriction not been imposed, we would have expected the neutral class to have significantly higher topological complexity to account for the inclusion of randomly generated strings as permissible neutral hypotheses. Such random strings would possess maximal Kolmogorov complexity --- approaching the length of the string itself --- as no compression algorithm could generate a shorter program than simply reproducing the string character by character. We would expect this maximal algorithmic complexity to manifest topologically as highly irregular, unpredictable embedding patterns with numerous disconnected components and topological holes, resulting in substantially greater $H_1$ feature counts and persistence values. By constraining our analysis to semantically coherent and plausible natural language pairs, we observe the more moderate topological complexity hierarchy documented above, where neutral relationships reflect the geometric structure of meaningful semantic independence rather than the chaotic topology of truly random combinations.
+\par It is worth noting that the hierarchy of topological complexity described here is conditional on the scope of the semantic entailment tasks this thesis focuses on. Following the nature of the \ac{SNLI} and \ac{MNLI} datasets, all hypotheses are plausibly related to the premise statement; and are derived from the same language and semantics. This means we do not consider randomly generated or ungrammatical strings as viable hypotheses for neutral class labels. Had this restriction not been imposed, we would have expected the neutral class to have significantly higher topological complexity to account for the inclusion of randomly generated strings as permissible neutral hypotheses. Such random strings would possess maximal Kolmogorov complexity --- the length of the string itself --- as no compression algorithm could generate a shorter program than simply reproducing the string character by character. We would expect this maximal algorithmic complexity to manifest topologically as highly irregular, unpredictable embedding patterns with numerous disconnected components and topological holes, resulting in substantially greater $H_1$ feature counts and persistence values. By constraining our analysis to semantically coherent and plausible natural language pairs, we observe the more moderate topological complexity hierarchy documented above, where neutral relationships reflect the geometric structure of meaningful semantic independence rather than the chaotic topology of truly random combinations.
 
 \section{Implementation: Experimental set-up and design}
 
@@ -1261,7 +1261,7 @@ Having established the nature of the topological differences that we have discov
 
 \subsection{Autoencoder architectures}
 
-We trained and tested five different types of autoencoders, alongside an `identity' autoencoder to establish a baseline. Each autoencoder had a different combination of loss functions, as listed in Table~\ref{tab:autoencoder_models}.
+We trained and tested five different types of autoencoders, each with a different combination of loss functions, as listed in Table~\ref{tab:autoencoder_models}.
 
 \begin{table}[H]
 \centering
@@ -1271,34 +1271,31 @@ We trained and tested five different types of autoencoders, alongside an `identi
 \toprule
 \textbf{Autoencoder Model} \\
 \midrule
-1) Identity Autoencoder \\
-2) Reconstruction Loss Only \\
-3) Reconstruction and Contrastive Loss \\
-4) Reconstruction and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
-5) Reconstruction, Contrastive, and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
-6) Reconstruction and Gromov-Wasserstein Topological Loss \\
+1) Reconstruction Loss Only \\
+2) Reconstruction and Contrastive Loss \\
+3) Reconstruction and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
+4) Reconstruction, Contrastive, and `Moor' Topological Loss \citep{moor2021topologicalautoencoders} \\
+5) Reconstruction and Gromov-Wasserstein Topological Loss \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsubsection{Input, hidden and latent dimensions}
 
-As a baseline, the identity autoencoder simply takes our 1536D \textit{`Simple Concatenation'} embeddings as input and reproduces them exactly as they are as the output. It hence does not have any hidden layers. 
-
-\par All other autoencoder configurations, except for the `Reconstruction Loss Only', have a 1536D input layer, followed by 1024-, 768-, 512-, 256-, and 128-dimensional hidden layers, before reaching the final 75D latent space. The decoders use a single linear layer to reconstruct the original 1536D embeddings from the 75D latent space. To assess the importance of hidden layers in these autoencoders and the more gradual compression of information that they permit, the `Reconstruction Loss Only' autoencoder does not contain any hidden layers, compressing the 1536D input dimensions immediately to the 75D latent space. 
+\par All autoencoder configurations, except for the `Reconstruction Loss Only', have a 1536D input layer, followed by 1024-, 768-, 512-, 256-, and 128-dimensional hidden layers, before reaching the final 75D latent space. The decoders use a single linear layer to reconstruct the original 1536D embeddings from the 75D latent space. To assess the importance of hidden layers in these autoencoders and the more gradual compression of information that they permit, the `Reconstruction Loss Only' autoencoder does not contain any hidden layers, compressing the 1536D input dimensions immediately to the 75D latent space. 
 
 \subsubsection{Training parameters}
 
-The autoencoders were trained for between 50 and 200 epochs, with a patience threshold of 10 epochs to prevent overfitting. Autoencoders with multiple loss function components (e.g., reconstruction loss and topological loss), had the respective loss weights optimised to balance both loss objectives, with loss weight scheduling regimes utilised to help mitigate conflicting loss objectives (particularly amongst the contrastive and topological losses). Autoencoders were optimised over several hyperparameter search tests to find ideal learning rate, dropout, and weight decay parameters, but a learning rate of 0.001, dropout rate of 0.2, and weight decay of $1\text{e-}5$ tended to work well amongst most of the configurations tested.
+The autoencoders were trained for between 50 and 200 epochs, with a patience threshold of 10 epochs to prevent overfitting. Autoencoders with multiple loss function components (e.g., reconstruction loss and topological loss), had the respective loss weights optimised to balance loss objectives evenly, with loss weight scheduling regimes utilised to help mitigate conflicting loss objectives (particularly amongst the contrastive and topological losses). Autoencoders were optimised over several hyperparameter search tests to find ideal learning rate, dropout, and weight decay parameters; a learning rate of 0.001, dropout rate of 0.2, and weight decay of $1\text{e-}5$ tended to work well amongst most of the configurations tested.
 
 \subsubsection{Loss functions}
 
-\textit{Reconstructive Loss} represents a fundamental component of any autoencoder architecture, and hence features in all five autoencoder configurations. Reconstructive loss enables the autoencoder to reconstruct the original input from its compressed 75D latent representation. We use \ac{MSE} for our reconstructive loss. For our input embeddings $\mathbf{x} \in \mathbb{R}^{1536}$ and their reconstructions $\hat{\mathbf{x}} \in \mathbb{R}^{1536}$, this is computed as:
+\textit{Reconstructive Loss} is a fundamental component of any autoencoder architecture, and hence features in all five autoencoder configurations. Reconstructive loss enables the autoencoder to reconstruct the original input from its compressed 75D latent representation. We use \ac{MSE} for our reconstructive loss. For our input embeddings $\mathbf{x} \in \mathbb{R}^{1536}$ and their reconstructions $\hat{\mathbf{x}} \in \mathbb{R}^{1536}$, this is computed as:
 \begin{equation}
     \mathcal{L}_{recon} = MSE(\mathbf{x}, \hat{\mathbf{x}}) = \frac{1}{1536}\sum_{i=1}^{1536}(x_i - \hat{x}_i)^2
 \end{equation}
 
-The \textit{Contrastive Loss} function is designed to push `positive' data points (i.e., those of the same entailment class) closer together, whilst simultaneously pushing `negative' data points (those of different classes) further away. In doing so, we hoped to form three distinct clusters in the latent space for entailment, neutral, and contradiction respectively, whose topological signatures and clustering/classification accuracy we were interested in examining. For a batch of latent features $\mathbf{z}_i \in \mathbb{R}^{75}$, with corresponding labels $y_i$ the basic contrastive loss is defined as:
+The \textit{Contrastive Loss} function is designed to push `positive' data points (i.e., those of the same entailment class) closer together, whilst simultaneously pushing `negative' data points (those of different classes) further away. In doing so, we aim to form three distinct clusters in the latent space for entailment, neutral, and contradiction respectively, whose topological signatures and clustering accuracy we were interested in examining. For a batch of latent features $\mathbf{z}_i \in \mathbb{R}^{75}$, with corresponding labels $y_i$ the basic contrastive loss is defined as:
 \begin{equation}
     \mathcal{L}_{contrastive} = \frac{1}{|\mathcal{P}|}\sum_{(i, j)\in\mathcal{P}}max(0, d(\mathbf{z}_i, \mathbf{z}_j) - m_{pos}) + \frac{1}{|\mathcal{N}|}\sum_{(i,k)\in\mathcal{N}}max(0, m_{neg} - d(\mathbf{z}_i, \mathbf{z}_k)) 
 \end{equation}
@@ -1319,10 +1316,10 @@ From empirical testing, we found that employing the contrastive loss as above to
     \item \textbf{Dynamic Updating}: The global feature cache is refreshed regularly to reflect the evolving latent space as training progresses.
 \end{enumerate}
 
-The \textit{`Moor' Topological Loss} function was borrowed from Moor et al's `Topological Autoencoders' paper \citep{moor2021topologicalautoencoders}, in which they develop a loss function that preserves the topological structure between the input space and the autoencoder's latent space. To do this, they focus on identifying which pairs of data-points are `topologically important' in the input space, (i.e., create or destroy topological features), and attempt to preserve the distances between them in the latent space. In practise, to preserve the $H_0$ topology, this involves preserving the distances between points which correspond to the \ac{MST} edges of the dataset. For an input space $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and latent space $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, the loss function is calculated via the following steps:
+The \textit{`Moor' Topological Loss} function was borrowed from Moor et al's `Topological Autoencoders' paper \citep{moor2021topologicalautoencoders}, in which they develop a loss function that preserves the topological structure between the input space and an autoencoder's latent space. To do this, they focus on identifying which pairs of data-points are `topologically important' in the input space, (i.e., create or destroy topological features), and attempt to preserve the distances between them in the latent space. In practise, to preserve the $H_0$ topology, this involves preserving the distances between points which correspond to the \ac{MST} edges of the dataset. For an input space $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and latent space $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, the loss function is calculated via the following steps:
 \begin{enumerate}[itemsep=1pt]
     \item Compute distance matrices for both input and latent spaces using pairwise Euclidean distances between all points in the batch:
-    $$D_X[i,j] = \|\mathbf{x}_i - \mathbf{x}_j\|_2, \quad D_Z[i,j] = \|\mathbf{z}_i - \mathbf{z}_j\|_2$$ 
+    $$D_X[i,j] = \|\mathbf{x}_i - \mathbf{x}_j\|, \quad D_Z[i,j] = \|\mathbf{z}_i - \mathbf{z}_j\|$$ 
     While the input and latent spaces have different dimensionality, the pairwise distance matrices of $n$ points in both space have the same dimensionality, enabling comparison.
     $${D}_X[i,j]  \in \mathbb{R}^{n\times n}, {D}_Z[i,j]  \in \mathbb{R}^{n\times n}$$
     \item Construct a Vietoris-Rips complex from the points in both the input space and latent space, keeping track of the first edge to connect an originally independent component to the rest of the data points in $H_0$. The set of these edges correspond to the \ac{MST} in the input and latent space, that we denote as $\Pi_X$ and $\Pi_Z$ respectively.
@@ -1335,12 +1332,13 @@ The \textit{`Moor' Topological Loss} function was borrowed from Moor et al's `To
 
 The \textit{Gromov-Wasserstein Loss} function takes a different approach to preserving the topological differences we observed in the input embedding space. Rather than focusing on preserving the distances between points forming critical edges on the \ac{MST} in $H_0$, this loss function uses optimal transport theory \citep{santambrogio2010introductionoptimaltransporttheory} to minimise the difference between persistence diagrams in the input and latent space
 \begin{itemize}
-    \item \textbf{Compute Distance Matrices}: For sets of $n$ points, $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, compute their pairwise distance matrices, that `lifts' both point sets into the same dimensionality, allowing comparison:
-    $$\tilde{\mathbf{X}}[i,j] = d(\mathbf{x}_i, \mathbf{x}_j), \tilde{\mathbf{X}} \in \mathbb{R}^{n\times n}$$
-    $$\tilde{\mathbf{Z}}[i,j] = d(\mathbf{z}_i, \mathbf{z}_j), \tilde{\mathbf{Z}} \in \mathbb{R}^{n\times n}$$
-    \item \textbf{Compute Persistence Diagram}: Compute persistence diagrams $D_X = \text{PH}(\tilde{\mathbf{X}})$ and $D_Z = \text{PH}(\tilde{\mathbf{Z}})$ for both $H_0$ and $H_1$, filtering out noise features with persistence below a minimum threshold, as well as infinite features. This produces persistence diagrams containing topologically significant features in the input and latent space;
-    \item \textbf{Use Gromov-Wasserstein Distance as loss}: $$\mathcal{L}_{\text{GW}} = \text{GW}(D_X^{H_0}, D_Z^{H_0}) + \text{GW}(D_X^{H_1}, D_Z^{H_1})$$
-    where the Gromov-Wasserstein distance is approximated using Sinkhorn iterations: $$\text{GW}(D_1, D_2) \approx \text{Sinkhorn}(C, \mu_1, \mu_2)$$ in which $C$ is the cost matrix encoding the cost of moving each point in persistence diagram $D_1$ to each point in persistence diagram $D_2$, while $\mu_1, \mu_2$ represent the marginal distributions over the two persistence diagrams \citep{lacombe2018largescalecomputationmeans, eufrazio2025dimensionalityreductiontechniquebased, chambers2025stabletheoreticallygroundedgromovwasserstein}.
+    \item \textbf{Compute Distance Matrices}: For sets of $n$ points, $\mathbf{X} \in \mathbb{R}^{n \times 1536}$ and $\mathbf{Z} \in \mathbb{R}^{n \times 75}$, compute their pairwise distance matrices, that `lifts' both point sets into the same dimensionality, allowing comparison (as per the `Moor' Topological Loss:
+    $$D_X[i,j] = \|\mathbf{x}_i - \mathbf{x}_j\|, \quad D_Z[i,j] = \|\mathbf{z}_i - \mathbf{z}_j\|$$     
+    $${D}_X[i,j]  \in \mathbb{R}^{n\times n}, {D}_Z[i,j]  \in \mathbb{R}^{n\times n}$$
+    \item \textbf{Compute Persistence Diagram}: Compute persistence diagrams $\mathcal{PD}_X = \text{PH}(D_X[i,j])$ and $\mathcal{PD}_Z = \text{PH}(D_Z[i,j])$ for both $H_0$ and $H_1$, filtering out noise features with persistence below a minimum threshold, as well as infinite features. This produces persistence diagrams containing topologically significant features in the input and latent space;
+    \item \textbf{Use Gromov-Wasserstein Distance as loss}: $$\mathcal{L}_{\text{GW}} = \text{GW}(\mathcal{PD}_X^{H_0}, \mathcal{PD}_Z^{H_0}) + \text{GW}(\mathcal{PD}_X^{H_1}, \mathcal{PD}_Z^{H_1})$$
+    where the Gromov-Wasserstein distance is approximated using Sinkhorn iterations: $$\text{GW}(\mathcal{PD}_1, \mathcal{PD}_2) \approx \text{Sinkhorn}(C, \mu_1, \mu_2)$$ in which $C$ is the cost matrix encoding the cost of moving each point in persistence diagram $D_1$ to each point in persistence diagram $D_2$, while $\mu_1, \mu_2$ represent the marginal distributions over the two persistence diagrams \citep{lacombe2018largescalecomputationmeans, eufrazio2025dimensionalityreductiontechniquebased, 
+    chambers2025stabletheoreticallygroundedgromovwasserstein}. Note that in our final implementation of the Gromov-Wasserstein loss, we combined the above $L_{GW}$ loss function with a minimally weighted distance-preserving loss function calculated as $L_{dist}=\frac{1}{n^2}\sum_{i,j}(D_X[i,j]-D_Z[i,j])^2$, so as to help preserve local geometric relationships between individual points. 
 \end{itemize}
 
 \subsection{Evaluation of experimental results}
@@ -1348,32 +1346,42 @@ The \textit{Gromov-Wasserstein Loss} function takes a different approach to pres
 \subsubsection{Topological signatures of latent space embeddings}
 
 We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings for all autoencoder configurations to analyse the extent to which topological patterns detected in the input embedding space were preserved. For the sake of space, we have summarised our results from the cosine distance persistent homology analysis in tabular form below, and only included the persistence diagrams of the best performing autoencoder (`Reconstruction Only'). Persistence diagrams of other autoencoders, and results for other distance metrics, are found in the Appendix. 
-\begin{table}[H]
-\centering
-\small 
-\renewcommand{\arraystretch}{0.9}
-\caption{$H_0$ and $H_1$ topological statistics across autoencoder models --- Cosine}
-\label{tab:autoencoder_topo_stats}
-\adjustbox{width=\textwidth, center}
+
 {
-% Changed from {lcccccc} to {lccccc} to remove one column
-\begin{tabular}{lccccc} 
+\footnotesize{
+\renewcommand{\arraystretch}{0.9}
+\begin{longtable}{lccccc}
+\caption{$H_0$ and $H_1$ topological statistics across autoencoder models --- Cosine} \label{tab:autoencoder_topo_stats} \\
 \toprule
-% Removed the "% change" column header
 \textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
 \midrule
+\endfirsthead
+
+\multicolumn{6}{c}{\textit{Continued from previous page}} \\
+\toprule
+\textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{6}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
 \multirow{7}{*}{\makecell{Reconstruction \\ Only}}
-& $H_0$ Total Persistence & 310.0 (-29\%) & 358.9 (-30\%) & 407.1 (-26\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Total Persistence & 310.0 (-29\%) & 358.9 (-30\%) & 407.1 (-26\%) & \multirow{7}{*}{\makecell{Topological\\simplicity\\hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence\\hierarchy: $\checkmark$}} \\
 & $H_0$ Max. Persistence & 0.63 (-14\%) & 0.61 (-18\%) & 0.62 (-17\%) & \\
 & $H_0$ Mean Persistence & 0.32 (-30\%) & 0.38 (-30\%) & 0.43 (-26\%) & \\
-\cmidrule{2-5} % Changed from {2-6} to {2-5}
+\cmidrule{2-5}
 & $H_1$ Features & 1396 (-9\%) & 1678 (-18\%) & 2196 (-21\%) & \\
 & $H_1$ Total Persistence & 68.8 (+6\%) & 74.9 (-2\%) & 94.5 (-8\%) & \\
 & $H_1$ Max. Persistence & 0.25 (+9\%) & 0.20 (+5\%) & 0.20 (+18\%) & \\
 & $H_1$ Mean Persistence & 0.049 (+14\%) & 0.045 (+22\%) & 0.043 (+16\%) & \\
 \midrule
 \multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive}} 
-& $H_0$ Total Persistence & 3.2 (-99\%) & 6.7 (-99\%) & 2.4 (-99\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+& $H_0$ Total Persistence & 3.2 (-99\%) & 6.7 (-99\%) & 2.4 (-99\%) & \multirow{7}{*}{\makecell{Contrastive loss\\destroys\\topology: \ding{55}}} \\
 & $H_0$ Max. Persistence & 0.088 (-88\%) & 0.040 (-95\%) & 0.10 (-86.7\%) & \\
 & $H_0$ Mean Persistence & 0.0033 (-99\%) & 0.0071 (-99\%) & 0.0025 (-99\%) & \\
 \cmidrule{2-5}
@@ -1382,8 +1390,8 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 & $H_1$ Max. Persistence & 0.0063 (-97\%) & 0.0093 (-95\%) & 0.0062 (-96\%) & \\
 & $H_1$ Mean Persistence & 0.0004 (-99\%) & 0.0015 (-96\%) & 0.0002 (-99\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & 253.6 (-41\%) & 299.8 (-41\%) & 340.3 (-38\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor\\Topological}}
+& $H_0$ Total Persistence & 253.6 (-41\%) & 299.8 (-41\%) & 340.3 (-38\%) & \multirow{7}{*}{\makecell{Topological\\simplicity\\hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence\\hierarchy: $\checkmark$}} \\
 & $H_0$ Max. Persistence & 0.58 (-21\%) & 0.59 (-20\%) & 0.57 (-24\%) & \\
 & $H_0$ Mean Persistence & 0.27 (-41\%) & 0.32 (-41\%) & 0.36 (-38\%) & \\
 \cmidrule{2-5}
@@ -1392,8 +1400,8 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 & $H_1$ Max. Persistence & 0.29 (+26\%) & 0.26 (+37\%) & 0.26 (+53\%) & \\
 & $H_1$ Mean Persistence & 0.064 (+49\%) & 0.058 (57\%) & 0.055 (+49\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & 106.0 (-76\%) & 151.0 (-71\%) & 98.2 (-82\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ impacts topology \\ but tempered by \\ topological loss: $\sim$}} \\
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor\\Topological}}
+& $H_0$ Total Persistence & 106.0 (-76\%) & 151.0 (-71\%) & 98.2 (-82\%) & \multirow{7}{*}{\makecell{Contrastive loss\\tempered by\\topological\\loss: $\sim$}} \\
 & $H_0$ Max. Persistence & 0.45 (-38\%) & 0.39 (-47\%) & 0.43 (-43\%) & \\
 & $H_0$ Mean Persistence & 0.11 (-76\%) & 0.16 (-70\%) & 0.10 (-83\%) & \\
 \cmidrule{2-5}
@@ -1402,8 +1410,8 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 & $H_1$ Max. Persistence & 0.18 (-22\%) & 0.30 (+58\%) & 0.16 (-6\%) & \\
 & $H_1$ Mean Persistence & 0.026 (-40\%) & 0.028 (-24\%) & 0.013 (-65\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-Wasserstein}}
-& $H_0$ Total Persistence & 1.4 (-99\%) & 1.1 (-99\%) & 0.9 (-99\%) & \multirow{7}{*}{\makecell{Gromov-Wasserstein \\ loss fails: \ding{55}}} \\
+\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-\\Wasserstein}}
+& $H_0$ Total Persistence & 1.4 (-99\%) & 1.1 (-99\%) & 0.9 (-99\%) & \multirow{7}{*}{\makecell{Gromov-\\Wasserstein \\ loss fails: \ding{55}}} \\
 & $H_0$ Max. Persistence & 0.026 (-96\%) & 0.019 (-97\%) & 0.014 (-98\%) & \\
 & $H_0$ Mean Persistence & 0.0014 (-99\%) & 0.0011 (-99\%) & 0.0010 (-99\%) & \\
 \cmidrule{2-5}
@@ -1411,12 +1419,12 @@ We computed $H_0$ and $H_1$ persistence diagrams of the latent space embeddings 
 & $H_1$ Total Persistence & 0.38 (-99\%) & 0.29 (-99\%) & 0.26 (-99\%) & \\
 & $H_1$ Max. Persistence & 0.048 (-79\%) & 0.035 (-82\%) & 0.023 (-86\%) & \\
 & $H_1$ Mean Persistence & 0.0013 (-97\%) & 0.0009 (-98\%) & 0.0008 (-98\%) & \\
-\bottomrule
-\end{tabular}
-}
-\footnotesize
+\end{longtable}
+\vspace{-2\baselineskip} % Reduces space by one line height
 $H_0$ features not included as they are identical for all autoencoders due to the persistence image creation methodology, explained in Table~\ref{tab:cv_results_combined}. \textbf{(\%)} represents percentage change vs. input embedding topology. \textbf{`Consistent?'} refers to whether input topological patterns are preserved.
-\end{table}
+}
+}
+
 
 \begin{figure}[H]
 \centering
@@ -1429,27 +1437,27 @@ $H_0$ features not included as they are identical for all autoencoders due to th
 \hfill
 \begin{subfigure}[b]{0.49\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/H1_Persim_Comparison_InputvsReconstruction.png}
+    \includegraphics[width=\linewidth]{figures/H1_Persim_Comparison_InputvsReconstruction_Crop.png}
     \caption{$H_1$}
     \label{fig:H1_ReconOnly_Topology}
 \end{subfigure}
-\caption{`Reconstruction-only' autoencoder topology vs. input embedding topology}
+\caption[`Reconstruction-only' autoencoder topology vs. input embedding topology]{`Reconstruction-only' autoencoder topology (top row) vs. input embedding topology (bottom row)}
 \label{fig:Reconstruction_Only_Topology}
 \end{figure}
 
-There are multiple interesting insights we can draw from these results. Firstly, the `Reconstruction Only' autoencoder preserves the topology of the input embeddings significantly better than all other autoencoders; managing to preserve both the topological complexity hierarchy (entailment being simpler than neutral, and contradiction in turn), and the inverse hierarchy relating to $H_1$ mean persistence, where entailment features have longer lifespans than neutral, and then contradiction. 
+There are multiple interesting insights we can draw from these results. Firstly, the `Reconstruction Only' autoencoder preserves the topology of the input embeddings significantly better than all other autoencoders; managing to preserve both the topological complexity hierarchy (entailment being simpler than neutral, and contradiction in turn), and the inverse hierarchy relating to $H_1$ mean persistence, where entailment features have longer lifespans than neutral, and contradiction sequentially. 
 
 \par Indeed, the `Reconstruction Only' autoencoder outperforms even the `Reconstruction + Moor Topological' loss autoencoder, where the additional topological loss function was designed specifically to enhance topological preservation. This suggests that explicit topological constraints may be unnecessary for preserving the essential topological structure of entailment classes; and that simply ensuring the latent embeddings can be decoded accurately back to the input embeddings forces topological preservation --- indicating that the topology of these classes is something inherent and fundamental to their existence. The results suggest that topological signatures distinguishing entailment classes are not arbitrary geometric artifacts, but essential information structures. When forced to compress 1536D embeddings into 75D while maintaining reconstruction fidelity, the autoencoder naturally discovers and preserves the topological relationships \textbf{precisely because} they represent the most efficient encoding of the underlying semantic structure.  
 
-\par Interestingly, both the `Reconstruction-Only' autoencoder, and the `Reconstruction + Moor Topological' autoencoder --- which are the two best performing in terms of topology preservation --- have notable increases in $H_1$ max. persistence, mean persistence, and even total persistence, despite the absolute number of $H_1$ features decreasing. Essentially, in the 75D latent embeddings for both autoencoders, there are fewer $H_1$ features, but these features are more robust with longer lifespans. We cannot be certain why this is the case, but can theorise that, if $H_1$ topological features encode important semantic structure, then the model may learn to make those salient features more robust and persistent to improve its reconstruction performance. 
+\par Interestingly, both the `Reconstruction-Only' autoencoder, and the `Reconstruction + Moor Topological Loss' autoencoder --- which are the two best performing in terms of topology preservation --- have notable increases in $H_1$ max. persistence, mean persistence, and even total persistence, despite the absolute number of $H_1$ features decreasing. Essentially, in the 75D latent embeddings for both autoencoders, there are fewer $H_1$ features, but these features are more robust with longer lifespans. We cannot be certain why this is the case, but can theorise that, if $H_1$ topological features encode important semantic structure, then the model may learn to make those salient features more robust and persistent to improve its reconstruction performance. 
 
-\par The final insights worth noting from these results relate to the failure of the contrastive loss and Gromov-Wasserstein loss functions with regards to topological preservation. It is not unsurprising that the contrastive loss completely destroyed the original topological signatures, since by its very design of minimising the distance between positive samples and maximising the distance between negative samples; it would inevitably majorly impact the latent topology. The topological collapse caused by the contrastive loss, as evidenced by the results, is hence due to the extreme proximity of all `same-class' points to each other. What is interesting, however, is the inability of either the reconstruction loss or moor topological loss functions, when paired with the contrastive loss, to counter the contrastive loss' topologically-destructive nature. Similarly, the Gromov-Wasserstein loss function, despite its theoretical sophistication in comparing topological signatures across different dimensional spaces, also failed to preserve the essential topological hierarchies observed in the input embeddings. The complexity underlying the Gromov-Wasserstein distance calculation --- involving optimal transport approximations and persistence diagram filtering --- may have introduced computational instabilities or competing gradient signals that prevented effective topological preservation during training.
+\par The final insights worth noting from these results relate to the failure of the contrastive loss and Gromov-Wasserstein loss functions with regards to topological preservation. It is not unsurprising that the contrastive loss destroyed the original topological signatures, since by its very design of minimising the distance between positive samples and maximising the distance between negative samples; it would inevitably majorly impact the latent topology. The topological collapse caused by the contrastive loss, as evidenced by the results, is hence due to the extreme proximity of all `same-class' points to each other; which the moor topological loss function, when paired with the contrastive loss, was only partially able to counter. Similarly, the Gromov-Wasserstein loss function, despite its theoretical sophistication in comparing topological signatures across different dimensional spaces, also failed to preserve the essential topological hierarchies observed in the input embeddings. The complexity underlying the Gromov-Wasserstein distance calculation --- involving optimal transport approximations and persistence diagram filtering --- may have introduced computational instabilities or competing gradient signals that prevented effective topological preservation during training.
 
 \subsubsection{Clustering performance in latent space}
 
 To further assess the ability of our autoencoders to preserve the distinct topological signatures of entailment classes, we repeated the topological clustering accuracy experiment from Section~\ref{subsec:experiment_2_ch3} with identical methodology, except for performing the clustering on $H_0$ and $H_1$ persistence images extracted from the latent 75D embeddings, rather than the input 1536D embeddings. 
 
-\par We conducted this experiment for Euclidean, Cosine and Bray-Curtis distance metrics. All these metrics achieved mean accuracy scores of 99.3\%, with 8/10 `Perfect Clustering' rates in the original experiment, whilst attaining 0.764, 0.749, and 0.754 mean silhouette scores respectively.
+\par We conducted this experiment for Euclidean, Cosine and Bray-Curtis distance metrics. All these metrics achieved mean accuracy scores of 99.3\%, with 8/10 `Perfect Clustering' rates in the original experiment on the \ac{SNLI} dataset, whilst attaining 0.764, 0.749, and 0.754 mean silhouette scores respectively.
 
 \begin{table}[H]
 \centering
@@ -1461,60 +1469,60 @@ To further assess the ability of our autoencoders to preserve the distinct topol
 \begin{tabular}{@{}l|l|ccccc@{}}
 \toprule
 % Added the new "Autoencoder Model" column header
-\textbf{Autoencoder} & \textbf{Distance Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} & \textbf{P-Value ($>$33\%)} & \textbf{P-Value ($>$90\%)} \\
+\textbf{Autoencoder} & \textbf{Distance Metric} & \textbf{Mean Accuracy} & \textbf{Mean Silhouette Score} & \textbf{Perfect Clustering Rate} \\
 \midrule
 
 % --- Model 1 ---
 \multirow{2}{*}{\makecell{Reconstruction \\ Only}} 
-& Euclidean & 62.3\% & 0.375 & 0/10 &  &  \\
-& Cosine & 98.0\% & 0.689 & 6/10 &  &  \\
-& Bray-Curtis & 98.0\% & 0.643 & 6/10 & & \\ 
+& Euclidean & 62.3\% & 0.375 & 0/10 \\
+& Cosine & 98.0\% & 0.689 & 6/10 \\
+& Bray-Curtis & 98.0\% & 0.643 & 6/10 \\ 
 \midrule
 
 % --- Model 2 ---
 \multirow{2}{*}{\makecell{Reconstruction + \\ Contrastive}} 
-& Euclidean & 53.7\% & 0.476 & 0/10 &  &  \\
-& Cosine & 66.0\% & 0.651 & 0/10 &  &  \\
-& Bray-Curtis & 63.3\% & 0.597 & 0/10 & & \\ 
+& Euclidean & 53.7\% & 0.476 & 0/10 \\
+& Cosine & 66.0\% & 0.651 & 0/10 \\
+& Bray-Curtis & 63.3\% & 0.597 & 0/10 \\ 
 \midrule
 
 % --- Model 3 ---
 \multirow{2}{*}{\makecell{Reconstruction + \\ Moor Topological}} 
-& Euclidean & 93.3\% & 0.576 & 2/10 &  &  \\
-& Cosine & 95.0\% & 0.600 & 1/10 &  &  \\
-& Bray-Curtis & 95.0\% & 0.584 & 1/10 & & \\ 
+& Euclidean & 93.3\% & 0.576 & 2/10 \\
+& Cosine & 95.0\% & 0.600 & 1/10 \\
+& Bray-Curtis & 95.0\% & 0.584 & 1/10 \\ 
 
 \midrule
 
 % --- Model 4 ---
 \multirow{2}{*}{\makecell{Reconstruction + \\ Contrastive + \\ Moor Topological}} 
-& Euclidean & 96.0\% & 0.598 & 4/10 &  &  \\
-& Cosine & 92.0\% & 0.569 & 1/10 &  &  \\
-& Bray-Curtis & 93.3\% & 0.619 & 2/10 & & \\ 
+& Euclidean & 96.0\% & 0.598 & 4/10 \\
+& Cosine & 92.0\% & 0.569 & 1/10 \\
+& Bray-Curtis & 93.3\% & 0.619 & 2/10 \\ 
 \midrule
 
 % --- Model 5 ---
 \multirow{2}{*}{\makecell{Reconstruction + \\ Gromov-Wasserstein}} 
-& Euclidean & 84.3\% & 0.552 & 1/10 &  &  \\
-& Cosine & 66.7\% & 0.540 & 0/10 &  &  \\
-& Bray-Curtis & 85.0\% & 0.585 & 0/10 & & \\ 
+& Euclidean & 84.3\% & 0.552 & 1/10 \\
+& Cosine & 66.7\% & 0.540 & 0/10 \\
+& Bray-Curtis & 85.0\% & 0.585 & 0/10 \\ 
 \bottomrule
 \end{tabular}
 }
 \end{adjustbox}
 \end{table}
 
-As expected, the `Reconstruction Only' autoencoder, which best preserved the topology of the input embeddings, also performs best on the clustering task, achieving 98\% mean accuracy with both Cosine and Bray-Curtis distance metrics, which is almost identical to the 99.3\% mean accuracy achieved on the input embeddings. The Euclidean distance metric did, however, perform poorly with this autoencoder, but we believe this performance reflects limitations in how the Euclidean-based persistence images interacted with the K-Means clustering algorithm, rather than a failure in topological preservation; particularly because a subsequent clustering experiment on $H_0$ \ac{PHD} values calculated using Euclidean distance on the latent embeddings achieved 98.7\%. 
+As expected, the `Reconstruction Only' autoencoder, which best preserved the topology of the input embeddings, also performs best on the clustering task, achieving 98\% mean accuracy with both Cosine and Bray-Curtis distance metrics, which is almost identical to the 99.3\% mean accuracy achieved on the input embeddings. The Euclidean distance metric did, however, perform poorly with this autoencoder, but we believe this performance reflects limitations in how the Euclidean-based persistence images interacted with the K-Means clustering algorithm, rather than a failure in topological preservation; particularly because a subsequent clustering experiment on just the $H_0$ \ac{PHD} values calculated using Euclidean distance on the latent embeddings achieved 98.7\% accuracy. 
 
-\par Interestingly, both autoencoders that use the `Moor Topological' loss function perform well across all distance metrics. This includes the autoencoder that combines the `Moor Topological' loss function with Contrastive loss, despite it exhibiting substantially worse topological preservation statistics in Table~\ref{tab:autoencoder_topo_stats}. This suggests that, despite failing to preserve the input topology, the `Moor Topological' loss function did prevent the Contrastive loss from destroying the distinct class-based topological differences. However, the topological differences between classes were altered, and different to the nature of the topology original embeddings. The same can be said, to a lesser extent, for the Gromov-Wasserstein loss autoencoder. While we can clearly see from Table~\ref{tab:autoencoder_topo_stats} that it failed to preserve the input topological differences, the latent clustering accuracy results of up to 85\% show that it has created alternative topological differences between classes, which are weaker, but nevertheless present. 
+\par Interestingly, both autoencoders that use the `Moor Topological' loss function perform well across all distance metrics. This includes the autoencoder that combines the `Moor Topological' loss function with contrastive loss, despite it exhibiting substantially worse topological preservation statistics in Table~\ref{tab:autoencoder_topo_stats}. This suggests that, despite failing to preserve the input topology, the `Moor Topological' loss function did prevent the contrastive loss from destroying the distinct class-based topological differences altogether. However, the topological differences between classes were clearly altered in the latent space, and different to the nature of the topological differences of the original embeddings. The same can be said, to a lesser extent, for the Gromov-Wasserstein loss autoencoder. While we can clearly see from Table~\ref{tab:autoencoder_topo_stats} that it failed to preserve the input topological differences, the latent clustering accuracy results of up to 85\% show that it has created alternative topological differences between classes, which are weaker, but nevertheless present. 
 
 \section{Summary of findings and verdict on \ref{rq:third}}
 
-This chapter focused on answering the question set out in \ref{rq:third}, namely: `can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do NLI classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?' We sought to address this question through, firstly, analysing the nature of the topological differences between entailment classes, that we have observed in previous chapters, in the 1536D input embedding space, before, secondly, testing whether these differences could be preserved through significant dimensionality reduction.  
+This chapter focused on answering the question set out in \ref{rq:third}, namely: `can topological signatures of entailment classes be distilled into a compressed latent space, and, if so, how well do NLI classification and clustering tasks perform in this latent space that extracts essential structural relationships from the semantic richness of the higher-dimensional original embeddings?' We sought to address this question through, firstly, analysing the nature of the topological differences between entailment classes that we observed in previous chapters in the 1536D input embedding space, before, secondly, testing whether these differences could be preserved under significant dimensionality reduction.  
 
-\par Throughout the chapter, we established that entailment is a topologically simpler class than neutral, which in turn is topologically simpler than contradiction. This manifests as lesser $H_0$ and $H_1$ total persistence of topological features, as well as fewer $H_1$ topological features overall. We also determined that entailment forms topologically more robust features, with entailment $H_1$ features having consistently greater max. and mean persistence values than neutral and contradiction in turn. Both these findings reflect the theoretical foundations of this thesis highlighted in Section~\ref{subsec:entailment as lattice}, in which, following Jennings et al.'s theory \citep{leibnizianAnalysis}, we expected entailment relationships to form lattice-based structures governed by several conditions, which enforces a structure upon entailment premise-hypothesis samples and results in them forming coherent, organised point clouds with simpler, but more robust, topology. 
+\par Throughout the chapter, we established that entailment is a topologically simpler class than neutral, which in turn is topologically simpler than contradiction. This manifests as lesser $H_0$ and $H_1$ total persistence values, as well as fewer $H_1$ topological features overall. We also determined that entailment forms topologically more robust features, with entailment $H_1$ features having consistently greater max. and mean persistence values than neutral and contradiction in turn. Both these findings align with the theoretical expectations at the start of this thesis in Section~\ref{subsec:entailment as lattice}, in which, following Jennings et al.'s proof that logical entailment relationships are governed by specific constraints that enable the formation of algebraic lattice structures \citep{leibnizianAnalysis}, we hypothesised that semantic entailment relationships may be governed by analogous geometric constraints in embedding space. Such constraints would cause entailment premise-hypothesis samples to form coherent, organised point clouds with simpler, but more robust, topology --- a prediction that our empirical results support. 
 
-\par Finally, the autoencoder experiments described in this chapter conclusively demonstrate that the topology of our input 1536D embeddings can indeed be preserved in a latent space with a compression ratio of over 20 times the original, at 75D. Both the `Reconstruction Only' and `Reconstruction + Moor Topological' autoencoder variants were able to preserve the input topology relatively successfully, achieving 95\%+ clustering accuracies that are highly similar to the clustering performance obtained on the original 1536D embeddings. Perhaps the most intriguing and significant finding of this chapter, however, relates to the fact that the `Reconstruction Only' autoencoder achieved the most faithful preservation of the topology of the original input embeddings. When forced to compress our 1536D embeddings into 75D with an objective of only maintaining reconstruction fidelity, our autoencoder naturally discovers and preserves topological relationships \textbf{precisely because} they represent the most efficient encoding of the underlying semantic structure. This finding has many philosophical implications, including the suggestion that topology and semantics are more deeply intertwined than previously understood, with topological organization emerging organically from information-theoretic optimization rather than requiring explicit topological enforcement. 
+\par Finally, the autoencoder experiments described in this chapter conclusively demonstrate that the topology of our input 1536D embeddings can indeed be preserved in a latent space of 75D with a compression ratio of $\sim$20x. Both the `Reconstruction Only' and `Reconstruction + Moor Topological' autoencoder variants were able to preserve the input topology relatively successfully, achieving 95\%+ clustering accuracies that are highly similar to the clustering performance obtained on the original 1536D embeddings. Perhaps the most intriguing and significant finding of this chapter, however, relates to the fact that the `Reconstruction Only' autoencoder achieved the most faithful preservation of the topology of the original input embeddings. Under the constraint of reducing 1536-dimensional embeddings to just 75 dimensions while solely optimising for reconstruction accuracy, the autoencoder naturally retains topological patterns, suggesting that these constitute the most compact representation of the fundamental semantic organisation. This finding has many philosophical implications, including the suggestion that topology and semantics are more deeply intertwined than previously understood, with topological organisation emerging organically from information-theoretic optimisation rather than requiring explicit topological enforcement. 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \chapter{Conclusion}
@@ -1533,8 +1541,8 @@ In this section, we evaluate our achievements with respect to these research que
 
 As the first work to investigate semantic entailment through the lens of topology, we have made several novel contributions.
 \begin{enumerate}
-    \item \textbf{We proved that topological differences exist on a class-level between logically different semantic entailment relationships; establishing the existence of a `Topology of Language'}. We demonstrated the strength of the topological differences between entailment, neutral, and contradiction classes in Chapter~\ref{ch:discovering_topology_of_language}, where we achieved 100\% clustering accuracy across several distance metrics and embedding spaces. In Chapter~\ref{ch:topology_compressed_space}, we subsequently investigated the nature of these topological differences, illustrating how they manifest in ways that aligned with our theoretical expectations that we set out in Section~\ref{subsec:entailment as lattice}.
-    \item \textbf{We showed how topological differences can be extended from a class-level to an individual sample-level to achieve \ac{SOTA} classification accuracies on key \ac{NLI} datasets}. In Chapter~\ref{ch:topological_classification_clustering}, we developed a methodology that exploits the hierarchical and asymmetric nature of entailment relationships using Order and Asymmetry models to generate sufficient data points per premise and hypothesis pair for stable persistent homology analysis. Using K-Means Clustering on the $H_0$ and $H_1$ persistence diagrams from the persistent homology analysis allowed us to achieve unsupervised classification scores of 70.8\%, 59.7\%, and 60.6\% on \ac{SNLI} test, \ac{MNLI} matched, and \ac{MNLI} mismatched datasets respectively. These scores beat previous benchmarks by a between 5--10\%.
+    \item \textbf{We proved that topological differences exist on a class-level between logically different semantic entailment relationships; establishing the existence of a `topology of language'}. We demonstrated the strength of the topological differences between entailment, neutral, and contradiction classes in Chapter~\ref{ch:discovering_topology_of_language}, where we achieved 100\% clustering accuracy across several distance metrics and embedding spaces. In Chapter~\ref{ch:topology_compressed_space}, we subsequently investigated the nature of these topological differences, illustrating how they manifest in ways that aligned with our theoretical expectations that we set out in Section~\ref{subsec:entailment as lattice}.
+    \item \textbf{We showed how topological differences can be extended from a class-level to an individual sample-level to achieve \ac{SOTA} classification accuracies on key \ac{NLI} datasets}. In Chapter~\ref{ch:topological_classification_clustering}, we developed a methodology that exploits the hierarchical and asymmetric nature of entailment relationships using Order and Asymmetry models to generate sufficient data points per premise and hypothesis pair for stable persistent homology analysis. Using K-Means Clustering on the $H_0$ and $H_1$ persistence diagrams from the persistent homology analysis allowed us to achieve unsupervised classification scores of 70.8\%, 59.7\%, and 60.6\% on \ac{SNLI} test, \ac{MNLI} matched, and \ac{MNLI} mismatched datasets respectively. These scores beat previous \ac{SOTA} scores by between 5--10\%.
     \item \textbf{We demonstrated how our topological method captures fundamental information about entailment relationships that traditional \ac{NLI} models miss, and which allows us to more accurately predict the distribution of human judgements on ambiguous entailment cases.} We argue in Section~\ref{sec:NLI_approaches} that the nature of gold-label classification tasks as a means of evaluating a model's \ac{NLI} capabilities is flawed given the inherent ambiguity and subjectivity at the heart of language. We extend this argument in Chapter~\ref{ch:topological_classification_clustering}, emphasising how predicting the distribution of human opinions --- as the \ac{ChaosNLI} challenge asks models to do --- is a superior means of assessment. We subsequently demonstrate how a \ac{CNN} trained on persistence images from our topological method materially improves the performance of all existing \ac{SOTA} models' performance on \ac{ChaosNLI}, whether measured by \ac{JSD} or by \ac{KL} divergence. 
     \item \textbf{We prove that topological differences between entailment classes can be preserved in an extremely compressed latent space}. We train a variety of autoencoders in Chapter~\ref{ch:topology_compressed_space} to take the input 1536D embeddings that achieved $\sim$100\% clustering accuracy in Chapter~\ref{ch:discovering_topology_of_language}, and compress them by over 20 times, to a 75D latent space. We show how several of our autoencoder variations are able to maintain to a high degree of accuracy the topological signatures of the input embeddings, with these best performing autoencoders achieving 98\% accuracy on an identical clustering task using the 75D latent embeddings. 
     \item \textbf{We discovered that the topology of entailment classes is preserved organically from information-theoretic optimisation objectives, rather than requiring explicit topological guidance}. In Chapter~\ref{ch:topology_compressed_space}, we saw how a purely reconstruction loss-driven autoencoder, with no purpose-built loss functions aimed at topological preservation, managed to preserve the topology of our original embeddings better than all other autoencoder variations. This finding implied a deeper connection between topology and semantics than we had previously expected. Namely, it demonstrates that there is a strong link between the topological signatures of entailment classes and the underlying semantic structure of said classes, since the topology was preserved purely from an autoencoder attempting to create the most efficient encodings of the input embeddings. 
@@ -1542,12 +1550,12 @@ As the first work to investigate semantic entailment through the lens of topolog
 
 \section{Implications and future work}
 
-The findings of this thesis unlock several future research pathways, many of which have been discussed at different points throughout this thesis. We summarise here the key areas where we believe future work should focus on. The immediate areas for future work seek to address the limitations of this thesis that have arisen given the associated time constraints; examples include extending our monolingual experiments to multilingual datasets, and broadening our topological method to questions of visual entailment, rather than solely focusing on textual entailment. Beyond this, there are several core research pathways that our findings pave the way for, and which, in part, constituted the motivation for this thesis. We highlighted these pathways in the abstract, and return to them below.
+The findings of this thesis unlock several future research pathways, many of which have been discussed at different points throughout this thesis. We summarise here the key areas that we believe future work should focus on. The immediate areas for future work seek to address the limitations of this thesis that have arisen given its scope. Examples include extending our monolingual experiments to multilingual datasets, and broadening our topological method to questions of visual entailment, rather than solely focusing on textual entailment. Beyond this, there are several core research pathways that our findings pave the way for, which in many ways constituted the motivation for this thesis. We highlighted these pathways in the abstract, and return to them below.
 
 \par \textbf{Immediate areas for future work}:
 \begin{enumerate}
-    \item \textbf{Repeating the experiments described in this thesis across a range of \ac{NLI} datasets that are in different languages or that are multi-lingual}, to demonstrate the universality of the topological signatures of different entailment classes. We expect the findings in this thesis to hold regardless of the language they are tested in since the theoretical foundations (e.g., Jennings et al. \citep{leibnizianAnalysis}) upon which this thesis is based were developed using binary logics, \ac{CNF}, hypergraph theory and lattice theory. The latter operate at a mathematical level that should be language-agnostic. 
-    \item \textbf{Conducting sample-based classification accuracy experiments in a significantly compressed latent space}. In Chapter~\ref{ch:topology_compressed_space}, we saw how the class-level experiments from Chapter~\ref{ch:discovering_topology_of_language} that demonstrated the existence of distinct topological signatures for entailment, neutral, and contradiction in an original 1536D embedding space, were able to repeated with near perfect accuracy in a 75D latent space. It would be interesting to train an autoencoder, using reconstruction loss only, to compress the sequence of 768D tokens derived from \ac{SBERT} hidden layers and Order Embedding and Asymmetry models that we used for the individual sample-based classification experiments in Chapter~\ref{ch:topological_classification_clustering}. Given how accurately the `Reconstruction-Only' autoencoder preserved the original class-level topological signatures, we would expect it to work just as well on an individual sample-level.
+    \item \textbf{Repeating the experiments described in this thesis across a range of \ac{NLI} datasets that are in different languages or that are multi-lingual}, to test whether the topological signatures of different entailment classes are universal or language-specific. We would expect the findings in this thesis to hold regardless of the language they are tested in, since the theoretical foundations (e.g., Jennings et al. \citep{leibnizianAnalysis}) that drove our expectation of topological differences between semantic entailment relationships were developed from the field of logical entailment, using \ac{CNF}, hypergraph theory and lattice theory. If our theoretical framework is correct and embedding models result in geometric constraints being imposed upon semantic entailment relationships in a manner analogous to the way logical entailment structures are governed by partial order and subsumption relationships; then the topological differences discovered between semantic entailment relationships should be language-agnostic. 
+    \item \textbf{Conducting sample-based classification accuracy experiments in a significantly compressed latent space}. In Chapter~\ref{ch:topology_compressed_space}, we saw how the class-level experiments from Chapter~\ref{ch:discovering_topology_of_language} that demonstrated the existence of distinct topological signatures for entailment, neutral, and contradiction in an original 1536D embedding space, were able to repeated with near perfect accuracy in a 75D latent space. It would be interesting to train an autoencoder, using reconstruction loss only, to compress the sequence of 768D tokens derived from \ac{SBERT} hidden layers and Order Embedding and Asymmetry models that we used for the individual sample-based classification experiments in Chapter~\ref{ch:topological_classification_clustering}. Given how accurately the `Reconstruction-Only' autoencoder preserved the original class-level topological signatures, it would be of interest to test how well it does so on an individual sample-level.
     \item \textbf{Extending the topological methods and analysis conducted in this thesis to visual entailment datasets, such as SNLI-VE \citep{xie2019visualentailmentnoveltask}}. It would be highly interesting to investigate whether the topological signatures of entailment relationships persist when the premise is represented visually rather than textually. We hypothesise that the distinct topological differences would still emerge, contingent upon the quality of multimodal representation learning. Namely, we believe the success of the topological method with visual entailment would depend on the ability to map both the visual premise and textual hypothesis into a shared embedding space that faithfully preserves the semantic content of images alongside text. Just as our approach relies on encoders to capture the semantic richness of textual premises and hypotheses, for it to apply to visual entailment we would need a robust vision-language model capable of creating semantically meaningful vector representations that harmonise both visual and textual information.
 \end{enumerate}
 
