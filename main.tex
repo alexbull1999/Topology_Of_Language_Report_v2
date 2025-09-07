@@ -1593,7 +1593,7 @@ This project did not collect, process or use any human, personal, or sensitive d
 
 \textbf{Availability of data and materials}
 
-All datasets used in the project are publicly available datasets that were downloaded from the Python Datasets library (\citep{lhoest-etal-2021-datasets}. The exception to this is the \ac{ChaosNLI} datasets, that are publicly available from the GitHub repository: \newline \url{https://github.com/easonnie/ChaosNLI}, under a Creative Commons license. 
+All datasets used in the project are publicly available datasets that were downloaded from the Python Datasets library (\citep{lhoest-etal-2021-datasets}. The exception to this are the \ac{ChaosNLI} datasets, that are publicly available from the GitHub repository: \newline \url{https://github.com/easonnie/ChaosNLI}, under a Creative Commons license. 
 
 As mentioned in Chapter~\ref{ch:background_related_work} of this thesis, we use Birdal et al's implementation of the Persistent Homology Dimension (PHD) metric \citep{birdal2021intrinsicdimensionpersistenthomology}, available at the following GitHub repository: \url{https://github.com/benjiDupuis/data\_dependent\_dimensions} \newline
 
@@ -1616,7 +1616,7 @@ Further instructions for training models and reproducing the experimental result
 \begin{figure}[H]
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/Ch3_Order_Embedding_Model.png}
-\caption[Average forward and backward order violation energy comparisons (\ac{SNLI})]{Average forward and backward order violation energy comparisons (\ac{SNLI});exemplifying the order violation and asymmetry patterns referenced in Chapter~\ref{ch:discovering_topology_of_language}.}
+\caption[Average forward and backward order violation energy comparisons (\ac{SNLI})]{Average forward and backward order violation energy comparisons (\ac{SNLI}); exemplifying the order violation and asymmetry patterns referenced in Chapter~\ref{ch:discovering_topology_of_language}.}
 \label{fig:Ch3_Order_Embedding_Model}
 \end{figure}
 
@@ -1775,8 +1775,8 @@ Bray-Curtis & 64.0\% & 0.520 & 0/10 \\
 \end{tabular}
 \end{table}
 
-Note, that across all three test sets, our unsupervised topological method most frequently struggles with the entailment-neutral classification boundary. Neutral samples are misclassified as entailment at a consistent 2:1 ratio compared to neutral-contradiction misclassifications. This systematic pattern suggests that our topological approach may be capturing a fundamental aspect of semantic relationship structure: the entailment-neutral boundary represents the most ambiguous region in the space of logical relationships, where the distinction between what is logically entailed versus logically plausible becomes geometrically indistinct. In contrast, entailment and neutral examples are very rarely misclassified as contradiction, since the latter maintains clearer topological separation from both entailment and neutral classes, reflecting the more definitive nature of logical incompatibility. This finding aligns with theoretical expectations about the geometry of semantic relationships, where contradiction represents a clear violation of the `entailment-as-lattice' structure, while the entailment-neutral distinction involves more subtle gradations of logical necessity. Indeed, this nuance between entailment and neutral proves challenging even for human annotators, as evidenced by the high disagreement rates documented in \ac{ChaosNLI} for these specific class boundaries. \newline \newline
-While entailment and neutral samples are rarely misclassified as contradiction due to its distinct topological signature (as violation of entailment conditions), which is hard for a true entailment or neutral label to meet, our method does show a tendency to misclassify true contradiction samples as neutral. This asymmetric pattern likely reflects the inherent complexity of contradiction relationships in natural language; where `true' contradiction samples may also not meet the clear logical incompatibility standards that we expect from the theory. Rather than directly violating an `entailment-as-lattice' structure, many contradiction examples in NLI datasets involve subtle semantic conflicts, implicit world knowledge requirements, or contextual contradictions that may not manifest as distinct topological signatures. For instance, contradictions often depend on pragmatic inference ("A man is sleeping" contradicts "A man is playing piano" through temporal impossibility) rather than explicit logical negation. Our results suggest that our topological method may detect these weaker contradiction signals as occupying an intermediate geometric space closer to neutral territory.
+Note, that across all three datasets, our unsupervised topological method most frequently struggles with the entailment-neutral classification boundary. Neutral samples are misclassified as entailment at a consistent 2:1 ratio compared to neutral-contradiction misclassifications. This systematic pattern suggests that our topological approach may be capturing a fundamental aspect of semantic relationship structure: the entailment-neutral boundary represents the most ambiguous region in the space of logical relationships, where the distinction between what is logically entailed versus logically plausible may become geometrically indistinct. In contrast, entailment and neutral examples are very rarely misclassified as contradiction, since the latter maintains clearer topological separation from both entailment and neutral classes, reflecting the more definitive nature of logical incompatibility. This finding aligns with our theoretical hypotheses and expectations about the geometry of semantic relationships, where contradiction would represent a clear violation of the geometric rules we expect to govern semantic entailment relationships, which we suggest are analogous to the `entailment-as-lattice' structuring principles for logical entailment \citep{leibnizianAnalysis}. In contrast, the entailment-neutral distinction involves more subtle gradations of logical necessity. Indeed, the nuance between entailment and neutral proves challenging even for human annotators, as evidenced by the high disagreement rates documented in \ac{ChaosNLI} for these specific class boundaries. \newline \newline
+While entailment and neutral samples are rarely misclassified as contradiction due to its more distinct topological signature (as violation of entailment conditions), which would be hard for a true entailment or neutral label to meet, our method does show a tendency to misclassify true contradiction samples as neutral. This asymmetric pattern likely reflects the inherent complexity of contradiction relationships in natural language (as opposed to in logical entailment); where `true' contradiction samples may also not meet the clear logical incompatibility standards that we expect from theory. Rather than directly violating an `entailment-as-lattice' structure, many contradiction examples in \ac{NLI} datasets involve subtle semantic conflicts, implicit world knowledge requirements, or contextual contradictions that may not manifest as distinct topological signatures. For instance, contradictions often depend on pragmatic inference ("A man is sleeping" contradicts "A man is playing piano" through temporal impossibility) rather than explicit logical negation. We hypothesise that our topological method may detect these weaker contradiction signals as occupying an intermediate geometric space closer to neutral territory, hence the higher rate of contradiction misclassification as neutral, than vice-versa.
 
 
 \section{Supplementary results and graphs from Chapter~\ref{ch:topology_compressed_space}}
@@ -1924,32 +1924,41 @@ Note, the topology of the `reconstruction-only' autoencoder is available in Figu
 \end{figure}
 
 
-\begin{table}[H]
-\centering
-\small 
-\renewcommand{\arraystretch}{0.9}
-\caption{$H_0$ and $H_1$ topological statistics across autoencoder models --- Euclidean}
-\label{tab:autoencoder_topo_stats_euclidean_appendix}
-\adjustbox{width=\textwidth, center}
 {
-% Changed from {lcccccc} to {lccccc} to remove one column
-\begin{tabular}{lccccc} 
+\footnotesize
+\renewcommand{\arraystretch}{0.9}
+\begin{longtable}{lccccc}
+\caption{$H_0$ and $H_1$ topological statistics across autoencoder models --- Euclidean} \label{tab:autoencoder_topo_stats_euclidean_appendix} \\
 \toprule
-% Removed the "% change" column header
 \textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
 \midrule
+\endfirsthead
+
+\multicolumn{6}{c}{\textit{Continued from previous page}} \\
+\toprule
+\textbf{Autoencoder} & \textbf{Metric} & \textbf{Entailment (\%)} & \textbf{Neutral (\%)} & \textbf{Contradiction (\%)} & \textbf{Consistent?} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{6}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
 \multirow{7}{*}{\makecell{Reconstruction \\ Only}}
-& $H_0$ Total Persistence & 2411 (-34\%) & 2488 (-37\%) & 2561 (-37\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+& $H_0$ Total Persistence & 2411 (-34\%) & 2488 (-37\%) & 2561 (-37\%) & \multirow{7}{*}{\makecell{Topological\\simplicity\\hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean\\ persistence\\hierarchy: $\checkmark$}} \\
 & $H_0$ Max. Persistence & 3.36 (-12\%) & 3.24 (-37\%) & 3.48 (-32\%) & \\
 & $H_0$ Mean Persistence & 2.54 (-34\%) & 2.62 (-37\%) & 2.70 (-37\%) & \\
-\cmidrule{2-5} % Changed from {2-6} to {2-5}
+\cmidrule{2-5}
 & $H_1$ Features & 1367 (+1\%) & 1565 (-8\%) & 1830 (-19\%) & \\
 & $H_1$ Total Persistence & 193 (-4\%) & 188 (-14\%) & 191 (-26\%) & \\
 & $H_1$ Max. Persistence & 0.677 (-10\%) & 0.593 (-13\%) & 0.524 (+1\%) & \\
 & $H_1$ Mean Persistence & 0.141 (-5\%) & 0.120 (-7\%) & 0.105 (-9\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive}} 
-& $H_0$ Total Persistence & 108 (-97\%) & 104 (-97\%) & 94 (-98\%) & \multirow{7}{*}{\makecell{Contrastive loss \\ destroys topology: \ding{55}}} \\
+\multirow{7}{*}{\makecell{Reconstruction\\+\\Contrastive}} 
+& $H_0$ Total Persistence & 108 (-97\%) & 104 (-97\%) & 94 (-98\%) & \multirow{7}{*}{\makecell{Contrastive loss\\destroys\\topology: \ding{55}}} \\
 & $H_0$ Max. Persistence & 0.778 (-85\%) & 0.482 (-91\%) & 0.730 (-86\%) & \\
 & $H_0$ Mean Persistence & 0.114 (-97\%) & 0.110 (-97\%) & 0.099 (-98\%) & \\
 \cmidrule{2-5}
@@ -1958,8 +1967,8 @@ Note, the topology of the `reconstruction-only' autoencoder is available in Figu
 & $H_1$ Max. Persistence & 0.055 (-93\%) & 0.033 (-95\%) & 0.030 (-94\%) & \\
 & $H_1$ Mean Persistence & 0.0098 (-93\%) & 0.0079 (-94\%) & 0.0060 (-95\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & 2316 (-36\%) & 2573 (-35\%) & 2738 (-33\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+\multirow{7}{*}{\makecell{Reconstruction\\+\\Moor\\Topological}}
+& $H_0$ Total Persistence & 2316 (-36\%) & 2573 (-35\%) & 2738 (-33\%) & \multirow{7}{*}{\makecell{Topological\\simplicity\\hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean\\ persistence\\hierarchy: $\checkmark$}} \\
 & $H_0$ Max. Persistence & 3.72 (-26\%) & 3.67 (-29\%) & 3.67 (-28\%) & \\
 & $H_0$ Mean Persistence & 2.44 (-36\%) & 2.71 (-35\%) & 2.88 (-33\%) & \\
 \cmidrule{2-5}
@@ -1968,8 +1977,8 @@ Note, the topology of the `reconstruction-only' autoencoder is available in Figu
 & $H_1$ Max. Persistence & 0.942 (+26\%) & 0.833 (+23\%) & 0.809 (+56\%) & \\
 & $H_1$ Mean Persistence & 0.212 (+43\%) & 0.195 (+51\%) & 0.177 (+54\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Contrastive \\ + \\ Moor Topological}}
-& $H_0$ Total Persistence & 1970 (-46\%) & 2303 (-42\%) & 2307 (-44\%) & \multirow{7}{*}{\makecell{Topological simplicity\\ hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean \\ persistence hierarchy: $\checkmark$}} \\
+\multirow{7}{*}{\makecell{Reconstruction\\+\\Contrastive\\+\\Moor\\Topological}}
+& $H_0$ Total Persistence & 1970 (-46\%) & 2303 (-42\%) & 2307 (-44\%) & \multirow{7}{*}{\makecell{Topological\\simplicity\\hierarchy: $\checkmark$ \\ \\ $H_1$ max./mean\\ persistence\\hierarchy: $\checkmark$}} \\
 & $H_0$ Max. Persistence & 3.75 (-25\%) & 3.55 (-31\%) & 3.67 (-28\%) & \\
 & $H_0$ Mean Persistence & 2.08 (-46\%) & 2.43 (-42\%) & 2.43 (-43\%) & \\
 \cmidrule{2-5}
@@ -1978,8 +1987,8 @@ Note, the topology of the `reconstruction-only' autoencoder is available in Figu
 & $H_1$ Max. Persistence & 0.816 (+9\%) & 0.772 (+14\%) & 0.719 (+38\%) & \\
 & $H_1$ Mean Persistence & 0.184 (+24\%) & 0.174 (+35\%) & 0.151 (+31\%) & \\
 \midrule
-\multirow{7}{*}{\makecell{Reconstruction \\ + \\ Gromov-Wasserstein}}
-& $H_0$ Total Persistence & 10.1 (-99\%) & 8.66 (-99\%) & 8.33 (-99\%) & \multirow{7}{*}{\makecell{Gromov-Wasserstein \\ loss fails: \ding{55}}} \\
+\multirow{7}{*}{\makecell{Reconstruction\\+\\Gromov-\\Wasserstein}}
+& $H_0$ Total Persistence & 10.1 (-99\%) & 8.66 (-99\%) & 8.33 (-99\%) & \multirow{7}{*}{\makecell{Gromov-\\Wasserstein\\loss fails: \ding{55}}} \\
 & $H_0$ Max. Persistence & 0.0561 (-99\%) & 0.0510 (-99\%) & 0.0541 (-99\%) & \\
 & $H_0$ Mean Persistence & 0.0106 (-99\%) & 0.0091 (-99\%) & 0.0088 (-99\%) & \\
 \cmidrule{2-5}
@@ -1987,12 +1996,17 @@ Note, the topology of the `reconstruction-only' autoencoder is available in Figu
 & $H_1$ Total Persistence & 0.676 (-99\%) & 0.577 (-99\%) & 0.593 (-99\%) & \\
 & $H_1$ Max. Persistence & 0.0376 (-95\%) & 0.0369 (-95\%) & 0.0257 (-95\%) & \\
 & $H_1$ Mean Persistence & 0.0023 (-98\%) & 0.0019 (-99\%) & 0.0020 (-98\%) & \\
-\bottomrule
-\end{tabular}
-}
-\footnotesize
+\end{longtable}
+\vspace{-2\baselineskip}
 $H_0$ features not included as they are identical for all autoencoders due to the persistence image creation methodology, explained in Table~\ref{tab:cv_results_combined}. \textbf{(\%)} represents percentage change vs. input embedding topology. \textbf{`Consistent?'} refers to whether input topological patterns are preserved.
-\end{table}
+}
+
+
+
+
+
+
+
 
 
 
