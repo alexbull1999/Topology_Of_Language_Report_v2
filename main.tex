@@ -198,7 +198,7 @@ There are two principal methodologies that \ac{TDA} encompasses; persistent homo
 \begin{figure}[H]
 \centering
 \includegraphics[height = 0.5\textwidth]{./figures/PHomology.png}
-\caption[Illustration of 0-, 1-, and 2-simplices and example of a $H_0$ and $H_1$ barcode diagram]{$H_0$ and $H_1$ barcode diagram example; each dimension records the number of connected components and number of holes at different resolutions respectively}
+\caption[Illustration of 0-, 1-, and 2-simplices and example of a $H_0$ and $H_1$ barcode diagram]{$H_0$ and $H_1$ barcode diagram example; $H_0$ records connected components while $H_1$ records holes at different resolutions}
 \label{fig:PersistentHomology}
 \end{figure}
 
@@ -327,7 +327,7 @@ While both order embeddings and hyperbolic entailment cones provide important ge
 
 Natural Language Inference (\ac{NLI}) and \ac{RTE} are the two common names given to evaluation frameworks that aim to assess and measure the semantic understanding of different NLP systems \citep{poliak-2020-survey}, through testing their ability to determine if one sentence can be inferred from another. The following section provides an overview of some of the key datasets that have been used in \ac{NLI} or \ac{RTE} challenges. \par
 
-\textbf{FraCas}. Developed by Cooper et al. in 1996 \citep{CooperFracas}, \textit{FraCas} helped to launch the field of semantic entailment and \ac{NLI}. It is a short dataset of roughly 350 examples of premise-hypothesis pairs, created manually by linguists with the specific aim of testing an \ac{NLP} systems' ability to understand a range of semantic phenomena including generalised quantifiers, plurals, anaphora, ellipsis, adjectives, comparatives, temporal references, verbs, and attitudes \citep{poliak-2020-survey}. \par
+\textbf{FraCas}. Developed by Cooper et al. in 1996 \citep{CooperFracas}, \textit{FraCas} helped to launch the field of semantic entailment and \ac{NLI}. It is a short dataset of roughly 350 examples of premise-hypothesis pairs, created manually by linguists with the specific aim of testing a \ac{NLP} systems' ability to understand a range of semantic phenomena including generalised quantifiers, plurals, anaphora, ellipsis, adjectives, comparatives, temporal references, verbs, and attitudes \citep{poliak-2020-survey}. \par
 
 \textbf{Pascal \ac{RTE} Challenges}. The first Pascal \ac{RTE} challenge, developed by Dagan et al. \citep{dagan2005}, was designed as a generic evaluation framework to assess the inference capabilities of \ac{NLP} models \cite{poliak-2020-survey}. It took more of a real-world applied focus than \textit{FraCas}, with premise-hypothesis pairs frequently taken from the downstream tasks of such \ac{NLP} systems. Since the first Pascal dataset in 2005, there have been eight further iterations, the most recent being in 2013 \citep{dzikovska-etal-2013-semeval}. While the Pascal datasets are somewhat larger than the \textit{FraCas} equivalents, neither are of the size required to train deep learning models on. This brings us onto the more recent, popular and larger \ac{NLI} datasets that have largely been developed in order to train deep learning models.
 
