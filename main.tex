@@ -615,7 +615,7 @@ To validate these results, we also repeated the experiment using both the `\text
 \cmidrule{2-10}
 & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
 \midrule
-\multicolumn{11}{l}{\textbf{SBERT Concatenation}} \\
+\multicolumn{11}{l}{\textbf{Simple Concatenation}} \\
 \midrule
 Euclidean & 15.899 & 19.038 & 22.249 & 14.932 & 21.282 & 22.538 & 15.874 & 21.196 & 23.456 & ($E<N<C$) \\
 Manhattan & 14.392 & 17.674 & 19.085 & 13.947 & 20.193 & 20.463 & 14.377 & 19.894 & 20.679 & ($E<N<C$) \\
@@ -625,7 +625,7 @@ Minkowski 3 & 16.873 & 19.949 & 24.002 & 15.532 & 22.009 & 23.609 & 16.722 & 21.
 Minkowski 4 & 17.469 & 20.451 & 24.910 & 15.909 & 22.545 & 23.974 & 17.217 & 22.409 & 25.340 & ($E<N<C$) \\
 Bray-Curtis & 11.341 & 13.010 & 14.235 & 10.664 & 14.997 & 15.116 & 11.165 & 14.830 & 15.294 & ($E<N<C$) \\
 \midrule
-\multicolumn{11}{l}{\textbf{Lattice Containment}} \\
+\multicolumn{11}{l}{\textbf{Semantic Coherence}} \\
 \midrule
 Euclidean & 27.210 & 33.724 & 49.578 & 24.055 & 36.374 & 49.432 & 28.830 & 36.039 & 53.845 & ($E<N<C$) \\
 Manhattan & 25.193 & 31.770 & 43.059 & 22.649 & 35.217 & 44.734 & 26.839 & 34.307 & 47.464 & ($E<N<C$) \\
@@ -651,11 +651,11 @@ As for the \ac{MNLI} dataset, only the `\textit{Simple Concatenation}' embedding
 \begin{adjustbox}{width=\textwidth,center}
 \begin{tabular}{@{}l|ccc|ccc|ccc|l@{}}
 \toprule
-\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 42}} & \multicolumn{3}{c|}{\textbf{Seed 101}} & \multicolumn{3}{c|}{\textbf{Seed 333}} & \multirow{2}{*}{\textbf{Consistent}} \\
+\multirow{2}{*}{\textbf{Embedding Space/Metric}} & \multicolumn{3}{c|}{\textbf{Seed 1}} & \multicolumn{3}{c|}{\textbf{Seed 2}} & \multicolumn{3}{c|}{\textbf{Seed 3}} & \multirow{2}{*}{\textbf{Consistent}} \\
 \cmidrule{2-10}
 & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \textbf{E} & \textbf{N} & \textbf{C} & \\
 \midrule
-\multicolumn{11}{l}{\textbf{SBERT Concatenation}} \\
+\multicolumn{11}{l}{\textbf{Simple Concatenation}} \\
 \midrule
 Euclidean & 33.724 & 36.535 & 42.964 & 26.814 & 38.455 & 40.755 & 32.452 & 34.490 & 36.567 & ($E<N<C$) \\
 Manhattan & 33.371 & 35.989 & 42.763 & 27.115 & 38.259 & 39.841 & 33.182 & 34.595 & 36.428 & ($E<N<C$) \\
@@ -704,9 +704,9 @@ Experiment 2 was designed to provide conclusive answers to research question \re
     \item For each sample of 1000 points, we:
     \begin{itemize}[nosep]
         \item convert the $H_0$ and $H_1$ persistence diagrams to persistence images, using the Persim library in Python;
-        \item normalize its $H_0$ and $H_1$ persistence images by dividing each pixel value by the image's maximum pixel value;
+        \item normalise its $H_0$ and $H_1$ persistence images by dividing each pixel value by the image's maximum pixel value;
         \item scale its persistence images to a fixed resolution of 20x20, to allow for fair comparison between samples;
-        \item concatenate the $H_0$ and $H_1$ images together, before flattening into a single 400-dimensional vector, that represents this sample in the K-Means Clustering run
+        \item combine $H_0$ and $H_1$ images together, before flattening into a single 400-dimensional vector, that represents this sample in the K-Means Clustering run
     \end{itemize}
     \item For each of the 10 independent tests, the K-Means algorithm hence receives 30 standardised vectors (10 per entailment class), each encoding the complete topological signature of a sample of 1000 points. We use the sci-kit learn implementation of the K-Means algorithm \citep{scikit-learn}, which by default uses Euclidean distance for its clustering algorithm.\footnote{I.e., while a range of distance metrics are used to calculate the $H_0$ and $H_1$ persistence diagrams that form the 30 vectors on which the clustering analysis is conducted, the K-Means clustering of these 30 vectors always uses Euclidean distance} 
     \item After running the experiment 10 times independently, we calculate the mean clustering accuracy and silhouette scores\footnote{A metric that evaluates the quality of a clustering result. It ranges from -1 to +1, with higher scores indicating better-defined, well-separated clusters.} over the 10 tests, alongside how many of the 10 individual experiment runs achieved `perfect clustering' (i.e., 100\% accuracy). 
@@ -972,7 +972,7 @@ To test the performance of persistent homology analyses using the sample-based d
 \begin{itemize}[itemsep=2pt]
     \item compute and then normalise $H_0$ and $H_1$ persistence images per sample by dividing each pixel value by the image's maximum pixel value;
     \item scale the persistence images to a fixed resolution, to allow for fair comparison between samples (note we change the resolution to 30x30, from 20x20 in Section~\ref{subsec:experiment_2_ch3});
-    \item concatenate the $H_0$ and $H_1$ images together, before flattening into a single 900-dimensional vector, that represents the sample in the K-Means Clustering run.
+    \item combine $H_0$ and $H_1$ images together, before flattening into a single 900-dimensional vector, that represents the sample in the K-Means Clustering run.
 \end{itemize}
 
 There are, however, crucial differences between this experiment and the previous clustering experiment. Most importantly, each \textbf{sample} in this clustering experiment is an \textbf{individual} premise-hypothesis pair, for which we compute the persistence images, and then attempt to cluster using K-Means. In contrast, each sample in the previous experiment --- on which the persistence images were computed --- was formed of between 200 and 1000 randomly selected premise and hypothesis pairs from the same class (i.e., entailment, neutral, contradiction). Thus, while the previous experiment was testing whether distinct topological signatures exist on a \textbf{class-level} between entailment, neutral, and contradiction, this experiment tests whether these topological differences also exist and can be detected on the level of individual premises and hypotheses, by using the point cloud generation methodology described above. 
